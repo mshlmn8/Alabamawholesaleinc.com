@@ -100,7 +100,7 @@ test('an import’s Update n products focuses the count line, never the top of t
   await page.goto('/admin/products');
   await expect(page.locator('table.admin-products tbody tr').first()).toBeVisible();
   const [one, two] = seedRows();
-  await page.locator('input[type=file]').setInputFiles({
+  await page.getByLabel('CSV file to import').setInputFiles({
     name: 'products-import2.csv', mimeType: 'text/csv', buffer: Buffer.from(`sku,name\n${one.sku},Renamed one\n${two.sku},Renamed two\n`),
   });
   const preview = page.getByRole('region', { name: /^Import / });
