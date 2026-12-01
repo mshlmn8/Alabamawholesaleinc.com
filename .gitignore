@@ -28,3 +28,6 @@ public/og.jpg
 # The owner's price files (BACKEND.md, "Loading your list prices"). Prices
 # never go in the repository (AW-002, AW-003).
 supabase/private/
+
+# Local Netlify folder
+.netlify

@@ -4,7 +4,7 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { ANNOUNCEMENTS, COMPANY, HOURS, VOLUME_PRICING, hoursLine } from './content.js';
 import {
-  DEFAULT_SITE, SITE_DEFAULTS, currentSite, defaultAnnouncements, normalizePhone, phoneRawOf, readSettings, setCurrentSite, siteFacts,
+  DEFAULT_SITE, SITE_DEFAULTS, currentSite, defaultAnnouncements, normalizePhone, phoneRawOf, pricesUpdatedLabel, readSettings, setCurrentSite, siteFacts,
 } from './siteFacts.js';
 
 const plain = (text) => text.replace(/\u00A0/g, ' ').replace(/\u2060/g, '');
@@ -30,6 +30,7 @@ describe('siteFacts without a row', () => {
     expect(DEFAULT_SITE.hoursCustom).toBe(false);
     expect(DEFAULT_SITE.hours.map((row) => [row.days, row.long])).toEqual(HOURS.map((row) => [row.days, row.long]));
     expect(siteFacts({})).toEqual(DEFAULT_SITE);
+    expect(DEFAULT_SITE.pricesUpdatedAt).toBeNull();
     expect(siteFacts({ phone: null, email: null })).toEqual(DEFAULT_SITE);
   });
 
@@ -57,6 +58,9 @@ describe('siteFacts with staff’s row', () => {
     expect(site.hours[0].time).toBe('6:30\u00A0AM – 6\u00A0PM');
     expect(site.volumePricing).toBe('For volume pricing, email us or call (205) 555-0129.');
     expect(site.name).toBe(COMPANY.name);
+    expect(site.pricesUpdatedAt).toBeNull();
+    expect(siteFacts({ ...ROW, prices_updated_at: '2026-12-01T22:50:12.194Z' }).pricesUpdatedAt).toBe('2026-12-01T22:50:12.194Z');
+    expect(pricesUpdatedLabel('2026-12-01T22:50:12.194Z')).toBe('Prices updated December 1, 2026.');
   });
 
   it('keeps the site’s own messages, naming staff’s phone, until staff write their own', () => {
