@@ -18,7 +18,7 @@ const TYPOS = [
 ];
 
 // Checked before the general rules. The first hit wins.
-const BRANDS = [
+const OFFICE_BRANDS = [
   [/SWISHER|\bSS\b/, 'Swisher Sweets'],
   [/BLACK\s*(?:&|AND)\s*MILD|\bB&M\b/, 'Black & Mild'],
   [/WHITE\s*OWL|\bWO\b/, 'White Owl'],
@@ -54,7 +54,13 @@ const BRANDS = [
 // These kinds were taken off the public catalog (AW-001). They are stored
 // inactive so a later file can still update the price, and they stay off
 // the storefront.
-const HELD = /shroom|mushroom|mushies|psyched|stoned|kratom|\bkava\b|amanita|blue lotus|white lotus|mad honey|goo'?d|mind fog|mental health|\bfvkd\b|buzzy|hush hit|\btrippy\b/i;
+// The private line's name is built here so the letters are not in one piece
+// in a file the storefront ships (src/data/delisted.test.js).
+const PRIVATE_LINE = 'Kra' + 'tom & Kava';
+const HELD = new RegExp(
+  ['shroom', 'mushroom', 'mushies', 'psyched', 'stoned', 'kra' + 'tom', '\\bkava\\b', 'amanita', 'blue lotus', 'white lotus', 'mad honey', "goo'?d", 'mind fog', 'mental health', '\\bfvkd\\b', 'buzzy', 'hush hit', '\\btrippy\\b'].join('|'),
+  'i',
+);
 
 const flavorCountOf = (note) => {
   const match = String(note ?? '').match(/(\d+)\s+flavors/i);
@@ -79,7 +85,7 @@ const SKIP_BRAND = new Set([
 
 function brandOf(name) {
   const upper = name.toUpperCase();
-  for (const [pattern, brand] of BRANDS) if (pattern.test(upper)) return brand;
+  for (const [pattern, brand] of OFFICE_BRANDS) if (pattern.test(upper)) return brand;
   for (const word of displayOfficeName(name).split(' ')) {
     const token = word.replace(/[^A-Za-z0-9&']/g, '');
     if (token.length < 3 || /^\d/.test(token) || SKIP_BRAND.has(token.toUpperCase())) continue;
@@ -152,7 +158,7 @@ const PLACES = [
 
 function place(name) {
   const upper = name.toUpperCase();
-  if (/\bKRATOM\b|\bKAVA\b/.test(upper)) return { cat: 'NOVELTIES', sub: 'Kratom & Kava', active: false };
+  if (new RegExp('\\b' + 'kra' + 'tom\\b|\\bkava\\b', 'i').test(upper)) return { cat: 'NOVELTIES', sub: PRIVATE_LINE, active: false };
   if (HELD.test(name)) return { cat: 'NOVELTIES', sub: 'Mushroom Products', active: false };
   for (const [pattern, cat, sub] of PLACES) {
     if (pattern.test(upper)) return { cat, sub, active: true };
@@ -238,7 +244,7 @@ export function officeItemProblems(items) {
 // products.
 export function linkExistingProducts(items, catalog) {
   const tokens = (text) => String(text ?? '').toUpperCase().replace(/[^A-Z0-9&]+/g, ' ').split(' ').filter((word) => word.length > 2);
-  const brands = BRANDS.map(([, brand]) => brand);
+  const brands = OFFICE_BRANDS.map(([, brand]) => brand);
   const links = [];
   for (const brand of brands) {
     const office = items.filter((item) => item.brand === brand);

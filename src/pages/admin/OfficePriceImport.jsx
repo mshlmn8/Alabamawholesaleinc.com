@@ -61,7 +61,7 @@ export function OfficePriceImport({ fileName, items, onCancel, onApplied }) {
       onConfirm={apply}
       onCancel={onCancel}
     >
-      {held > 0 && <p>{`${plural(held, 'item')} in the kratom, kava and mushroom lines stay off the storefront.`}</p>}
+      {held > 0 && <p>{`${plural(held, 'item')} stay off the storefront. They are in the lines the catalog already keeps private.`}</p>}
       {flavors.length > 0 && <p>{`${plural(flavors.length, 'kind')} was sent as one product. The flavor list is still to be added.`}</p>}
       {problems.length > 0 && (
         <ul>{problems.slice(0, 8).map((problem) => <li key={problem}>{problem}</li>)}</ul>

@@ -32,6 +32,10 @@ describe('prepareOfficeItem', () => {
     expect(vape.active).toBe(false);
     expect(vape.description).toMatch(/Sold in 5 flavors/);
     expect(vape.variant_axis).toBe('Flavor');
+    expect(vape.sub).toBe('Mushroom Products');
+    const leaf = prepareOfficeItem({ item_number: '9001', product_name: 'KRATOM BALI POWDER 100G', price: '8.00', note: '' });
+    expect(leaf.active).toBe(false);
+    expect(leaf.sub).toBe('Kratom & Kava');
   });
 
   it('reads the office file', () => {
