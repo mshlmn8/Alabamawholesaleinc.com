@@ -7,7 +7,16 @@ import { brandLabel } from './format.js';
 import { slugify } from './routes.js';
 
 // How many brands the home page shows. Show all opens /brands.
-export const HOME_BRAND_COUNT = 8;
+export const HOME_BRAND_COUNT = 16;
+
+// A short mark for the brand chip: the name when it is already short,
+// otherwise the first letters. The chip is the brand, not a product photo.
+export function brandMark(label) {
+  const words = String(label ?? '').replace(/&/g, ' ').split(/\s+/).filter(Boolean);
+  if (!words.length) return '';
+  if (words.length === 1 && words[0].length <= 6) return words[0];
+  return words.slice(0, 2).map((word) => word[0]).join('').toUpperCase();
+}
 
 const onSite = (p) => p && p.active !== false && !isDelisted(p);
 
@@ -39,10 +48,9 @@ export function brandPhoto(brand) {
 // The home strip: the brands with the most products, a photo first, then
 // the name. Ties keep A to Z.
 export function homeBrands(products, limit = HOME_BRAND_COUNT) {
-  const ranked = [...catalogBrands(products)].sort((a, b) => b.products.length - a.products.length || a.label.localeCompare(b.label, 'en'));
-  const pictured = ranked.filter((b) => brandPhoto(b));
-  const rest = ranked.filter((b) => !brandPhoto(b));
-  return [...pictured, ...rest].slice(0, limit);
+  return [...catalogBrands(products)]
+    .sort((a, b) => b.products.length - a.products.length || a.label.localeCompare(b.label, 'en'))
+    .slice(0, limit);
 }
 
 export function brandBySlug(products, slug) {

@@ -725,14 +725,15 @@ describe('cards with a stretched link (AW-170, AW-154, AW-304, AW-303)', () => {
     expect(own('.card-grid')['grid-template-columns']).toBe('repeat(4, minmax(0,1fr))');
     expect(own('.card-rail')).toMatchObject({ display: 'flex', 'overflow-x': 'auto', 'scroll-snap-type': 'x mandatory' });
     expect(inBlock(MOBILE_QUERY, '.dept-grid')[0]).toMatchObject({ display: 'flex', 'overflow-x': 'auto', 'overscroll-behavior-x': 'contain', 'scroll-snap-type': 'x mandatory' });
-    expect(inBlock(MOBILE_QUERY, '.dept-grid > .dept-tile')[0]).toMatchObject({ flex: '0 0 78%', 'scroll-snap-align': 'start' });
+    expect(inBlock(MOBILE_QUERY, '.dept-grid > .dept-tile')[0]).toMatchObject({ flex: '0 0 42%', 'scroll-snap-align': 'start' });
+    expect(inBlock(MOBILE_QUERY, '.card-rail > .content-card')[0]).toMatchObject({ flex: '0 0 46%', 'max-width': '11rem' });
     expect(inBlock('print', '.dept-grid')[0]).toMatchObject({ display: 'grid', overflow: 'visible' });
     expect(inBlock('(max-width: 58.5em)', '.card-grid')).toEqual([{ 'grid-template-columns': 'repeat(2, minmax(0,1fr))' }]);
     expect(own('.category-card-grid')['grid-template-columns']).toBe('repeat(auto-fill, minmax(max(12.5rem, (100% - 2 * var(--grid-gap)) / 3), 1fr))');
     // The department grid rule follows the 58.5em block, and the phone rule follows both.
     const at = (text) => css.indexOf(text);
     expect(at('.category-card-grid {')).toBeGreaterThan(at('@media (max-width: 58.5em)'));
-    expect(inBlock('(max-width: 37.5em)', '.card-grid')[0]).toMatchObject({ 'grid-template-columns': 'repeat(2,minmax(0,1fr))' });
+    expect(inBlock('(max-width: 37.5em)', '.card-grid')[0]).toMatchObject({ 'grid-template-columns': 'repeat(2,minmax(0,1fr))', gap: '12px 10px' });
     expect(css.lastIndexOf('.card-grid { grid-template-columns: repeat(2,minmax(0,1fr))')).toBeGreaterThan(at('.category-card-grid {'));
   });
 

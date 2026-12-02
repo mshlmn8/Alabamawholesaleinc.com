@@ -33,7 +33,7 @@ describe('home brands', () => {
   it('shows a few brands and Show all opens the brands page', () => {
     render(<HomePage products={PRODUCTS} departments={departmentsFor(PRODUCTS)} profile={null} account="signed-out" isApprovedBuyer={false} cart={{}} addLine={() => {}} decLine={() => {}} onLoginClick={() => {}} onApplyClick={() => {}} />);
     const section = document.getElementById('brands');
-    const links = [...section.querySelectorAll('.brand-tile')].map((a) => a.textContent);
+    const links = [...section.querySelectorAll('.brand-tile')].map((a) => a.getAttribute('aria-label'));
     expect(links).toEqual(homeBrands(PRODUCTS).map((b) => b.label));
     const showAll = section.querySelector('.section-head a');
     expect(showAll.textContent.replace(/\s+/g, ' ').trim()).toBe('Show all brands');

@@ -806,13 +806,17 @@ p > .text-link { min-height: 0; min-width: 0; }
 .dept-tile-link:focus-visible::after { outline: 3px solid var(--focus-ring); outline-offset: 3px; }
 
 /* Brands: a short row on the home page, and the same tiles on /brands.
-   The name is the link. The photo is one pack from that brand. */
+   The mark is the brand name or its initials, not a product photo. */
 .brand-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--grid-gap); list-style: none; margin: 0; padding: 0; }
 .brand-tile { display: flex; align-items: center; gap: 12px; min-height: var(--tap); min-width: 0; padding: 10px 14px; background: var(--tile); color: var(--ink); border: 1px solid var(--line); border-radius: var(--radius-box); text-decoration: none; }
-.brand-tile-photo { position: relative; flex: 0 0 48px; width: 48px; height: 48px; }
-.brand-tile-photo picture { display: contents; }
-.brand-tile-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.brand-mark { display: grid; place-items: center; flex: 0 0 2.75rem; width: 2.75rem; height: 2.75rem; border-radius: 50%; background: #fff; border: 1px solid var(--line); font-family: var(--display); font-size: .8rem; font-weight: 700; letter-spacing: -.02rem; line-height: 1; text-align: center; }
 .brand-tile-name { min-width: 0; font-family: var(--display); font-size: 1.25rem; font-weight: 700; line-height: 1.05; letter-spacing: -.02rem; }
+/* The home row scrolls sideways. Each chip is the brand mark. */
+.brand-rail { display: flex; gap: 12px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-padding-inline: 2px; scrollbar-width: thin; }
+.brand-rail > li { flex: 0 0 auto; scroll-snap-align: start; }
+.brand-rail .brand-tile { flex-direction: column; justify-content: center; width: 6.5rem; gap: 8px; padding: 12px 8px; text-align: center; }
+.brand-rail .brand-mark { flex-basis: 3.25rem; width: 3.25rem; height: 3.25rem; font-size: .95rem; }
+.brand-rail .brand-tile-name { font-size: .8125rem; }
 .brand-letter { margin: 28px 0 14px; font-size: var(--h3); }
 .brands-page > section:first-of-type .brand-letter { margin-top: 8px; }
 @media (hover: hover) {
@@ -2085,12 +2089,25 @@ input[type=search]::-webkit-search-cancel-button { -webkit-appearance: none; }
   .crumbs ol { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
   .crumbs ol::-webkit-scrollbar { display: none; }
   .crumbs li { flex: none; }
-  .brand-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  /* Shop by department is one sideways row. A tile is never the full width,
-     so the next one peeks in. A sideways swipe stays on the row. */
-  .dept-grid { display: flex; gap: var(--grid-gap); overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-padding-inline: 2px; scrollbar-width: thin; }
-  .dept-grid > .dept-tile { flex: 0 0 78%; width: 78%; max-width: 18rem; scroll-snap-align: start; }
-  .brand-tile { flex-direction: column; justify-content: center; text-align: center; gap: 8px; padding: 14px 10px; }
+  .brand-row:not(.brand-rail) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .brand-row:not(.brand-rail) .brand-tile { flex-direction: column; justify-content: center; text-align: center; gap: 8px; padding: 12px 8px; }
+  .brand-row:not(.brand-rail) .brand-tile-name { font-size: 1rem; }
+  /* Shop by department is one sideways row of small tiles, about two and a
+     half on screen. A sideways swipe stays on the row. */
+  .dept-grid { display: flex; gap: 10px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-padding-inline: 2px; scrollbar-width: thin; }
+  .dept-grid > .dept-tile { flex: 0 0 42%; width: 42%; max-width: 9.5rem; scroll-snap-align: start; }
+  .dept-tile-media { aspect-ratio: 1.2; gap: 4px; padding: 6px; }
+  .dept-tile-body { gap: 2px; padding: 8px 8px 10px; }
+  .dept-tile h3 { font-size: .95rem; }
+  .dept-tile-lines { font-size: .75rem; line-height: 1.35; }
+  /* Product cards: two narrower cards, a shorter photo, a smaller button. */
+  .card-rail > .content-card { flex: 0 0 46%; width: 46%; max-width: 11rem; }
+  .card-block { aspect-ratio: 1.2; margin-bottom: 8px; }
+  .card-block img { inset: 8px; max-width: calc(100% - 16px); max-height: calc(100% - 16px); }
+  .content-card h3 { font-size: .8125rem; margin-bottom: 2px; }
+  .card-kicker { margin-bottom: 2px; gap: 2px 6px; }
+  .card-meta { gap: 4px 8px; min-height: 0; }
+  .content-card .button { padding: 8px 10px; min-height: 2.25rem; font-size: .8125rem; }
   .pd-grid { grid-template-columns: 1fr; row-gap: 16px; }
   /* The product photo is a wide frame no taller than 36% of the screen, so
      the name, the variants and the add button (which comes before the price
@@ -2177,10 +2194,10 @@ input[type=search]::-webkit-search-cancel-button { -webkit-appearance: none; }
   .section-head > :first-child { flex: 1 1 10em; min-width: 0; }
   .section-head .eyebrow { margin-bottom: 8px; }
   .section-head > a { white-space: normal; max-width: none; }
-  .card-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 24px 16px; }
-  .card-block { aspect-ratio: 1.05; margin-bottom: 12px; }
-  .card-initials { font-size: 2.625rem; }
-  .content-card h3 { font-size: var(--text-base); }
+  .card-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px 10px; }
+  .card-block { aspect-ratio: 1.2; margin-bottom: 8px; }
+  .card-initials { font-size: 1.75rem; }
+  .content-card h3 { font-size: .8125rem; }
   .card-actions { flex-direction: column; align-items: stretch; gap: 8px; }
   .card-actions > :first-child { flex-basis: auto; }
   /* At a larger text size the label and the pricing lock wrap inside the
@@ -2189,9 +2206,9 @@ input[type=search]::-webkit-search-cancel-button { -webkit-appearance: none; }
   .card-add { width: 100%; white-space: normal; text-align: center; }
   .card-stepper { width: 100%; justify-content: space-between; }
   .card-stepper input { flex: 1 1 auto; }
-  .dept-tile-media { gap: 6px; padding: 8px; }
-  .dept-tile-body { gap: 4px; padding: 12px 12px 14px; }
-  .dept-tile h3 { font-size: 1.25rem; }
+  .dept-tile-media { aspect-ratio: 1.2; gap: 4px; padding: 6px; }
+  .dept-tile-body { gap: 2px; padding: 8px 8px 10px; }
+  .dept-tile h3 { font-size: .95rem; }
   .editorials { grid-template-columns: 1fr; gap: 16px; }
   .editorial-card { padding: 24px; }
   /* One column under 21.25em (a small phone, or large text); two from
@@ -2903,7 +2920,9 @@ ul.sub-pills { list-style: none; padding: 0; }
   .sku-list a { padding-block: 5px; }
   .nicotine-warning.is-compact { padding: 4px 6px; font-size: var(--text-xs); line-height: 1.35; }
   .home-carousel-stage { max-height: 3.5in; }
-  .brand-row { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .brand-row, .brand-rail { display: grid; overflow: visible; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .brand-rail > li { flex: none; }
+  .brand-rail .brand-tile { width: auto; }
   .dept-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); overflow: visible; }
   .dept-grid > .dept-tile { flex: none; width: auto; max-width: none; }
   .account-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
