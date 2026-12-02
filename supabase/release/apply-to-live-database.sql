@@ -4,8 +4,8 @@
 --
 -- Every database update the live Supabase project doesn't have yet, in order,
 -- in one file. The live project has the updates up to and including
--- 20260927180000_application_documents.sql; this file has the 39 after it
--- (20261008190000 to 20261201160000), then the product seed.
+-- 20260927180000_application_documents.sql; this file has the 43 after it
+-- (20261008190000 to 20261202080000), then the product seed.
 --
 -- How to run it (SETUP.md, part A): back up the database first. Then in
 -- Supabase open SQL Editor, start a new query, paste this whole file and
@@ -65,7 +65,11 @@
 --   37. 20261123164000_drop_sold_by_descriptions.sql
 --   38. 20261127030000_manufacturer_style_descriptions.sql
 --   39. 20261201160000_office_price_import.sql
---   40. products.sql (the product seed)
+--   40. 20261202063000_novelty_packshots.sql
+--   41. 20261202070000_more_packshots.sql
+--   42. 20261202073000_tobacco_packshots_a.sql
+--   43. 20261202080000_candy_packshots.sql
+--   44. products.sql (the product seed)
 
 -- =============================================================================
 -- Check: is this the live database, without these updates yet?
@@ -84,7 +88,7 @@ begin
 end $$;
 
 -- =============================================================================
--- 1 of 40: 20261008190000_quote_tobacco_license.sql
+-- 1 of 44: 20261008190000_quote_tobacco_license.sql
 -- supabase/migrations/20261008190000_quote_tobacco_license.sql, word for word.
 -- =============================================================================
 
@@ -241,7 +245,7 @@ revoke all on function public.submit_quote(text, text, text, text, text, text, d
 grant execute on function public.submit_quote(text, text, text, text, text, text, date, text, text, text, text, text, jsonb, text, text, boolean) to anon, authenticated;
 
 -- =============================================================================
--- 2 of 40: 20261008191000_profile_store_address.sql
+-- 2 of 44: 20261008191000_profile_store_address.sql
 -- supabase/migrations/20261008191000_profile_store_address.sql, word for word.
 -- =============================================================================
 
@@ -287,7 +291,7 @@ end;
 $$;
 
 -- =============================================================================
--- 3 of 40: 20261008192000_profile_self_update_guard.sql
+-- 3 of 44: 20261008192000_profile_self_update_guard.sql
 -- supabase/migrations/20261008192000_profile_self_update_guard.sql, word for word.
 -- =============================================================================
 
@@ -322,7 +326,7 @@ create trigger a_protect_profile_columns
   for each row execute function public.protect_profile_columns();
 
 -- =============================================================================
--- 4 of 40: 20261008193000_profile_approval_audit.sql
+-- 4 of 44: 20261008193000_profile_approval_audit.sql
 -- supabase/migrations/20261008193000_profile_approval_audit.sql, word for word.
 -- =============================================================================
 
@@ -489,7 +493,7 @@ create policy application_documents_owner_delete on storage.objects
   );
 
 -- =============================================================================
--- 5 of 40: 20261008194000_strip_signup_metadata.sql
+-- 5 of 44: 20261008194000_strip_signup_metadata.sql
 -- supabase/migrations/20261008194000_strip_signup_metadata.sql, word for word.
 -- =============================================================================
 
@@ -541,7 +545,7 @@ end;
 $$;
 
 -- =============================================================================
--- 6 of 40: 20261008195000_application_consent.sql
+-- 6 of 44: 20261008195000_application_consent.sql
 -- supabase/migrations/20261008195000_application_consent.sql, word for word.
 -- =============================================================================
 
@@ -608,7 +612,7 @@ end;
 $$;
 
 -- =============================================================================
--- 7 of 40: 20261008200000_variant_prices_and_quote_workflow.sql
+-- 7 of 44: 20261008200000_variant_prices_and_quote_workflow.sql
 -- supabase/migrations/20261008200000_variant_prices_and_quote_workflow.sql, word for word.
 -- =============================================================================
 
@@ -819,7 +823,7 @@ grant execute on function public.admin_price_order(uuid, jsonb) to authenticated
 grant execute on function public.admin_convert_quote(uuid, uuid) to authenticated;
 
 -- =============================================================================
--- 8 of 40: 20261009100000_price_boundary.sql
+-- 8 of 44: 20261009100000_price_boundary.sql
 -- supabase/migrations/20261009100000_price_boundary.sql, word for word.
 -- =============================================================================
 
@@ -1126,7 +1130,7 @@ alter table public.profiles
 -- alter table public.products alter column price set not null;
 
 -- =============================================================================
--- 9 of 40: 20261009110000_variant_model.sql
+-- 9 of 44: 20261009110000_variant_model.sql
 -- supabase/migrations/20261009110000_variant_model.sql, word for word.
 -- =============================================================================
 
@@ -1650,7 +1654,7 @@ where p.id = v.id and p.description = v.old_text;
 -- alter table public.products drop column if exists variant_axis;
 
 -- =============================================================================
--- 10 of 40: 20261009120000_catalog_corrections.sql
+-- 10 of 44: 20261009120000_catalog_corrections.sql
 -- supabase/migrations/20261009120000_catalog_corrections.sql, word for word.
 -- =============================================================================
 
@@ -2581,7 +2585,7 @@ where p.id = v.id
 -- where p.id = v.id and p.sku = v.new_sku;
 
 -- =============================================================================
--- 11 of 40: 20261009130000_submit_quote_v3.sql
+-- 11 of 44: 20261009130000_submit_quote_v3.sql
 -- supabase/migrations/20261009130000_submit_quote_v3.sql, word for word.
 -- =============================================================================
 
@@ -3036,7 +3040,7 @@ grant execute on function public.submit_quote(text, text, text, text, text, text
 -- drop table if exists public.quote_throttle;
 
 -- =============================================================================
--- 12 of 40: 20261009140000_profile_and_document_boundaries.sql
+-- 12 of 44: 20261009140000_profile_and_document_boundaries.sql
 -- supabase/migrations/20261009140000_profile_and_document_boundaries.sql, word for word.
 -- =============================================================================
 
@@ -3439,7 +3443,7 @@ create policy application_documents_owner_update on storage.objects
 --   set search_path = public as $$ select coalesce((select role = 'admin' from public.profiles where id = auth.uid()), false); $$;
 
 -- =============================================================================
--- 13 of 40: 20261009150000_quote_workflow.sql
+-- 13 of 44: 20261009150000_quote_workflow.sql
 -- supabase/migrations/20261009150000_quote_workflow.sql, word for word.
 -- =============================================================================
 
@@ -3701,7 +3705,7 @@ grant execute on function public.admin_convert_quote(uuid, uuid) to authenticate
 --   20261008200000 definition
 
 -- =============================================================================
--- 14 of 40: 20261010120000_admin_product_editor.sql
+-- 14 of 44: 20261010120000_admin_product_editor.sql
 -- supabase/migrations/20261010120000_admin_product_editor.sql, word for word.
 -- =============================================================================
 
@@ -3905,7 +3909,7 @@ create policy product_images_admin_delete on storage.objects
 -- drop sequence if exists public.products_id_seq;
 
 -- =============================================================================
--- 15 of 40: 20261010121000_admin_bulk_products.sql
+-- 15 of 44: 20261010121000_admin_bulk_products.sql
 -- supabase/migrations/20261010121000_admin_bulk_products.sql, word for word.
 -- =============================================================================
 
@@ -4101,7 +4105,7 @@ alter table public.pricing_tiers add constraint pricing_tiers_discount_range
 -- drop function if exists public.admin_bulk_adjust_prices(integer[], numeric, numeric, boolean);
 
 -- =============================================================================
--- 16 of 40: 20261010122000_order_operations.sql
+-- 16 of 44: 20261010122000_order_operations.sql
 -- supabase/migrations/20261010122000_order_operations.sql, word for word.
 -- =============================================================================
 
@@ -4396,7 +4400,7 @@ end $$;
 -- drop table if exists public.order_events;
 
 -- =============================================================================
--- 17 of 40: 20261010130000_catalog_apostrophes.sql
+-- 17 of 44: 20261010130000_catalog_apostrophes.sql
 -- supabase/migrations/20261010130000_catalog_apostrophes.sql, word for word.
 -- =============================================================================
 
@@ -4438,7 +4442,7 @@ update public.products set brand = 'Reese''s' where id = 166 and brand = 'Reeseâ
 -- update public.products set brand = 'Reeseâ€™s' where id = 166 and brand = 'Reese''s';
 
 -- =============================================================================
--- 18 of 40: 20261010131000_photo_filenames.sql
+-- 18 of 44: 20261010131000_photo_filenames.sql
 -- supabase/migrations/20261010131000_photo_filenames.sql, word for word.
 -- =============================================================================
 
@@ -4503,7 +4507,7 @@ update public.products p
 --    and p.img = v.new_img;
 
 -- =============================================================================
--- 19 of 40: 20261011110000_order_item_hints.sql
+-- 19 of 44: 20261011110000_order_item_hints.sql
 -- supabase/migrations/20261011110000_order_item_hints.sql, word for word.
 -- =============================================================================
 
@@ -4651,7 +4655,7 @@ revoke all on function public.enforce_order_item_price() from public, anon, auth
 -- revoke all on function public.enforce_order_item_price() from public, anon, authenticated;
 
 -- =============================================================================
--- 20 of 40: 20261011111000_profile_role_audit.sql
+-- 20 of 44: 20261011111000_profile_role_audit.sql
 -- supabase/migrations/20261011111000_profile_role_audit.sql, word for word.
 -- =============================================================================
 
@@ -4747,7 +4751,7 @@ revoke all on function public.log_profile_status() from public, anon, authentica
 -- alter table public.profile_status_log drop column if exists old_role, drop column if exists new_role;
 
 -- =============================================================================
--- 21 of 40: 20261011130000_catalog_names.sql
+-- 21 of 44: 20261011130000_catalog_names.sql
 -- supabase/migrations/20261011130000_catalog_names.sql, word for word.
 -- =============================================================================
 
@@ -4839,7 +4843,7 @@ update public.products set name = 'Gold Band lubricants' where id = 355 and name
 -- update public.products set name = 'Gold Band' where id = 355 and name = 'Gold Band lubricants';
 
 -- =============================================================================
--- 22 of 40: 20261011131000_home_slides.sql
+-- 22 of 44: 20261011131000_home_slides.sql
 -- supabase/migrations/20261011131000_home_slides.sql, word for word.
 -- =============================================================================
 
@@ -5012,7 +5016,7 @@ where not exists (select 1 from public.home_slides);
 -- drop function if exists public.stamp_home_slide_editor();
 
 -- =============================================================================
--- 23 of 40: 20261012100000_document_storage_lock.sql
+-- 23 of 44: 20261012100000_document_storage_lock.sql
 -- supabase/migrations/20261012100000_document_storage_lock.sql, word for word.
 -- =============================================================================
 
@@ -5079,7 +5083,7 @@ where id = 'application-documents';
 -- where id = 'application-documents';
 
 -- =============================================================================
--- 24 of 40: 20261012110000_carts.sql
+-- 24 of 44: 20261012110000_carts.sql
 -- supabase/migrations/20261012110000_carts.sql, word for word.
 -- =============================================================================
 
@@ -5209,7 +5213,7 @@ grant all on public.carts to service_role;
 -- drop function if exists public.cart_lines_valid(jsonb);
 
 -- =============================================================================
--- 25 of 40: 20261012120000_product_description_hidden.sql
+-- 25 of 44: 20261012120000_product_description_hidden.sql
 -- supabase/migrations/20261012120000_product_description_hidden.sql, word for word.
 -- =============================================================================
 
@@ -5257,7 +5261,7 @@ grant select (description_hidden) on public.products to anon, authenticated;
 -- alter table public.products drop column if exists description_hidden;
 
 -- =============================================================================
--- 26 of 40: 20261012130000_catalog_fixups.sql
+-- 26 of 44: 20261012130000_catalog_fixups.sql
 -- supabase/migrations/20261012130000_catalog_fixups.sql, word for word.
 -- =============================================================================
 
@@ -5365,7 +5369,7 @@ update public.products set sell_unit = 'single' where id in (16, 340) and sell_u
 -- update public.products set sell_unit = '' where id in (16, 340) and sell_unit = 'single';
 
 -- =============================================================================
--- 27 of 40: 20261012140000_admin_import_create.sql
+-- 27 of 44: 20261012140000_admin_import_create.sql
 -- supabase/migrations/20261012140000_admin_import_create.sql, word for word.
 -- =============================================================================
 
@@ -5547,7 +5551,7 @@ grant execute on function public.admin_import_products_v2(jsonb) to authenticate
 -- drop function if exists public.admin_import_products_v2(jsonb);
 
 -- =============================================================================
--- 28 of 40: 20261014100000_delist_kratom_mushroom.sql
+-- 28 of 44: 20261014100000_delist_kratom_mushroom.sql
 -- supabase/migrations/20261014100000_delist_kratom_mushroom.sql, word for word.
 -- =============================================================================
 
@@ -5605,7 +5609,7 @@ where id in (69, 70, 71, 72, 73, 74, 75, 76, 258, 281, 285, 288, 289, 293, 296, 
 --   and not active;
 
 -- =============================================================================
--- 29 of 40: 20261014101000_catalog_owner_answers.sql
+-- 29 of 44: 20261014101000_catalog_owner_answers.sql
 -- supabase/migrations/20261014101000_catalog_owner_answers.sql, word for word.
 -- =============================================================================
 
@@ -5686,7 +5690,7 @@ update public.products set description = 'Uncle Al''s cookies, from the cookie l
 -- update public.products set sub = 'Wellness Pills' where id = 219 and sub = 'Gifts';
 
 -- =============================================================================
--- 30 of 40: 20261014110000_home_slides_warehouse_reel.sql
+-- 30 of 44: 20261014110000_home_slides_warehouse_reel.sql
 -- supabase/migrations/20261014110000_home_slides_warehouse_reel.sql, word for word.
 -- =============================================================================
 
@@ -5775,7 +5779,7 @@ end $$;
 -- end $$;
 
 -- =============================================================================
--- 31 of 40: 20261014111000_orders_approved_accounts_only.sql
+-- 31 of 44: 20261014111000_orders_approved_accounts_only.sql
 -- supabase/migrations/20261014111000_orders_approved_accounts_only.sql, word for word.
 -- =============================================================================
 
@@ -6149,7 +6153,7 @@ grant execute on function public.submit_quote(text, text, text, text, text, text
 -- drop function public.require_ordering_account();
 
 -- =============================================================================
--- 32 of 40: 20261014120000_staff_role.sql
+-- 32 of 44: 20261014120000_staff_role.sql
 -- supabase/migrations/20261014120000_staff_role.sql, word for word.
 -- =============================================================================
 
@@ -6892,7 +6896,7 @@ grant execute on function public.admin_import_products_v2(jsonb) to authenticate
 -- drop function if exists public.is_staff_or_admin();
 
 -- =============================================================================
--- 33 of 40: 20261014121000_site_settings.sql
+-- 33 of 44: 20261014121000_site_settings.sql
 -- supabase/migrations/20261014121000_site_settings.sql, word for word.
 -- =============================================================================
 
@@ -7069,7 +7073,7 @@ insert into public.site_settings (id) values (true) on conflict (id) do nothing;
 -- drop function if exists public.site_settings_lines_ok(text[], integer, integer);
 
 -- =============================================================================
--- 34 of 40: 20261103120000_stage2_product_photos.sql
+-- 34 of 44: 20261103120000_stage2_product_photos.sql
 -- supabase/migrations/20261103120000_stage2_product_photos.sql, word for word.
 -- =============================================================================
 
@@ -7125,7 +7129,7 @@ update public.products p
 --    and p.img = v.new_img;
 
 -- =============================================================================
--- 35 of 40: 20261103140000_stage2_more_photos.sql
+-- 35 of 44: 20261103140000_stage2_more_photos.sql
 -- supabase/migrations/20261103140000_stage2_more_photos.sql, word for word.
 -- =============================================================================
 
@@ -7212,7 +7216,7 @@ update public.products p
 --    and p.img = v.new_img;
 
 -- =============================================================================
--- 36 of 40: 20261106033000_missing_packshots.sql
+-- 36 of 44: 20261106033000_missing_packshots.sql
 -- supabase/migrations/20261106033000_missing_packshots.sql, word for word.
 -- =============================================================================
 
@@ -7260,7 +7264,7 @@ update public.products p
 --    and p.img = v.new_img;
 
 -- =============================================================================
--- 37 of 40: 20261123164000_drop_sold_by_descriptions.sql
+-- 37 of 44: 20261123164000_drop_sold_by_descriptions.sql
 -- supabase/migrations/20261123164000_drop_sold_by_descriptions.sql, word for word.
 -- =============================================================================
 
@@ -7285,7 +7289,7 @@ update public.products set description = 'Paper towel rolls.' where id = 123 and
 update public.products set description = 'Bath tissue in single rolls.' where id = 124 and description = 'Bath tissue in single rolls, sold by the case.';
 
 -- =============================================================================
--- 38 of 40: 20261127030000_manufacturer_style_descriptions.sql
+-- 38 of 44: 20261127030000_manufacturer_style_descriptions.sql
 -- supabase/migrations/20261127030000_manufacturer_style_descriptions.sql, word for word.
 -- =============================================================================
 
@@ -7919,7 +7923,7 @@ update public.products set description = 'Sport water, bottled water.' where id 
 update public.products set description = 'Topo Chico, bottled water.' where id = 620 and description = 'Topo Chico from the water line in our Drinks & Bags department.';
 
 -- =============================================================================
--- 39 of 40: 20261201160000_office_price_import.sql
+-- 39 of 44: 20261201160000_office_price_import.sql
 -- supabase/migrations/20261201160000_office_price_import.sql, word for word.
 -- =============================================================================
 
@@ -8050,7 +8054,450 @@ revoke all on function public.admin_import_office_items(jsonb) from public, anon
 grant execute on function public.admin_import_office_items(jsonb) to authenticated, service_role;
 
 -- =============================================================================
--- 40 of 40: products.sql
+-- 40 of 44: 20261202063000_novelty_packshots.sql
+-- supabase/migrations/20261202063000_novelty_packshots.sql, word for word.
+-- =============================================================================
+
+-- Official packshots for novelty rows that had no photo (2026-12-02).
+--
+-- products.variant_images maps a variant label to a filename in
+-- src/assets/products. The storefront shows that file when the flavor is
+-- chosen (photoForVariant in src/lib/catalogRows.js). The main photo stays
+-- in img, and it is the first flavor when the row has flavors.
+--
+-- Who may do what: everyone reads variant_images, like every products column
+-- but price. Only approved admins change products (products_admin_write).
+--
+-- A row changes only while img is still null, so a photo an admin has set
+-- is kept, and running the update again changes nothing.
+--
+-- Release order: the column can land before the frontend. The frontend asks
+-- for variant_images with featured_rank (CATALOG_RANKED_COLUMNS) and, on a
+-- database without the column, reads the catalog without that tier.
+
+alter table public.products
+  add column if not exists variant_images jsonb not null default '{}'::jsonb;
+
+grant select (variant_images) on public.products to anon, authenticated;
+
+update public.products p
+   set img = v.new_img,
+       variant_images = v.images,
+       updated_at = now()
+  from (values
+    (828, 'p828-pod-salt-hit-40k.jpg', jsonb_build_object(
+      'Cuban Creme (13623)', 'p828-pod-salt-hit-40k.jpg',
+      'Strawberry Milkshake (13619)', 'p828-strawberry-milkshake.jpg',
+      'White Gummy Bear (13638)', 'p828-white-gummy-bear.jpg')),
+    (933, 'p933-onyx-cloud-x.jpg', jsonb_build_object(
+      'Spearmint (13646)', 'p933-onyx-cloud-x.jpg',
+      'White Gummy Bear (13647)', 'p933-white-gummy-bear.jpg')),
+    (975, 'p975-aws-600.jpg', '{}'::jsonb),
+    (1089, 'p1089-pod-salt-air-40k.jpg', jsonb_build_object(
+      'Strawberry Watermelon Kiwi (13661)', 'p1089-pod-salt-air-40k.jpg',
+      'White Gummy Bear (13668)', 'p1089-white-gummy-bear.jpg')),
+    (1104, 'p1104-blade-100.jpg', '{}'::jsonb),
+    (1110, 'p1110-fw-compact-850.jpg', '{}'::jsonb),
+    (1119, 'p1119-axis-100.png', '{}'::jsonb),
+    (1148, 'p1148-aws-250.jpg', '{}'::jsonb),
+    (1205, 'p1205-al-fakher-1kg.jpg', jsonb_build_object(
+      'Blueberry with Mint (12151)', 'p1205-al-fakher-1kg.jpg',
+      'Dream Scape (12148)', 'p1205-dream-scape.jpg',
+      'Harvest Moon (12909)', 'p1205-harvest-moon.jpg',
+      'Magic Love (12153)', 'p1205-magic-love.jpg',
+      'Peach (13700)', 'p1205-peach.jpg')),
+    (1260, 'p1260-aws-220.jpg', '{}'::jsonb),
+    (1437, 'p1437-snoop-dogg-shisha.jpg', jsonb_build_object(
+      'Doggs Delight (12016)', 'p1437-snoop-dogg-shisha.jpg',
+      'Midnight Blues (12014)', 'p1437-midnight-blues.jpg',
+      'Tha Gz Mix (12017)', 'p1437-tha-gz-mix.jpg')),
+    (1498, 'p1498-fumari-charcoal-64.png', '{}'::jsonb),
+    (1760, 'p1760-bcm-150.jpg', '{}'::jsonb),
+    (1766, 'p1766-scoop-300.jpg', '{}'::jsonb),
+    (1883, 'p1883-micro-250.jpg', '{}'::jsonb),
+    (1982, 'p1982-golden-desert-tornado.jpg', '{}'::jsonb),
+    (2166, 'p2166-bolt-250.jpg', '{}'::jsonb),
+    (2208, 'p2208-hemisphere-burner.jpg', '{}'::jsonb),
+    (2313, 'p2313-ooze-booster.jpg', '{}'::jsonb),
+    (2380, 'p2380-note-250.png', '{}'::jsonb),
+    (2530, 'p2530-es-600.jpg', '{}'::jsonb),
+    (2558, 'p2558-seahorse-pro-plus.webp', '{}'::jsonb),
+    (2651, 'p2651-pod-salt-hit-swk.jpg', '{}'::jsonb),
+    (2652, 'p2652-pod-salt-air-mango.jpg', '{}'::jsonb)
+  ) as v(id, new_img, images)
+ where p.id = v.id
+   and p.img is null;
+
+-- ---------------------------------------------------------------------------
+-- Reverse (not run). Clears these photos only where the row still names the
+-- file this migration wrote, then drops the column.
+--
+-- update public.products p
+--    set img = null, variant_images = '{}'::jsonb
+--   from (values
+--     (828, 'p828-pod-salt-hit-40k.jpg'),
+--     (933, 'p933-onyx-cloud-x.jpg'),
+--     (975, 'p975-aws-600.jpg'),
+--     (1089, 'p1089-pod-salt-air-40k.jpg'),
+--     (1104, 'p1104-blade-100.jpg'),
+--     (1110, 'p1110-fw-compact-850.jpg'),
+--     (1119, 'p1119-axis-100.png'),
+--     (1148, 'p1148-aws-250.jpg'),
+--     (1205, 'p1205-al-fakher-1kg.jpg'),
+--     (1260, 'p1260-aws-220.jpg'),
+--     (1437, 'p1437-snoop-dogg-shisha.jpg'),
+--     (1498, 'p1498-fumari-charcoal-64.png'),
+--     (1760, 'p1760-bcm-150.jpg'),
+--     (1766, 'p1766-scoop-300.jpg'),
+--     (1883, 'p1883-micro-250.jpg'),
+--     (1982, 'p1982-golden-desert-tornado.jpg'),
+--     (2166, 'p2166-bolt-250.jpg'),
+--     (2208, 'p2208-hemisphere-burner.jpg'),
+--     (2313, 'p2313-ooze-booster.jpg'),
+--     (2380, 'p2380-note-250.png'),
+--     (2530, 'p2530-es-600.jpg'),
+--     (2558, 'p2558-seahorse-pro-plus.webp'),
+--     (2651, 'p2651-pod-salt-hit-swk.jpg'),
+--     (2652, 'p2652-pod-salt-air-mango.jpg')
+--   ) as v(id, new_img)
+--  where p.id = v.id and p.img = v.new_img;
+-- revoke select (variant_images) on public.products from anon, authenticated;
+-- alter table public.products drop column if exists variant_images;
+
+-- =============================================================================
+-- 41 of 44: 20261202070000_more_packshots.sql
+-- supabase/migrations/20261202070000_more_packshots.sql, word for word.
+-- =============================================================================
+
+-- More official packshots (2026-12-02). Data only. A row changes only while img is still null.
+update public.products p
+   set img = v.new_img,
+       variant_images = case when v.images = '{}'::jsonb then p.variant_images else v.images end,
+       updated_at = now()
+  from (values
+    (630, 'p630-tropical-fantasy-24.jpg', '{}'::jsonb),
+    (634, 'p634-arizona-23.jpg', '{}'::jsonb),
+    (657, 'p657-visine-advanced-028.jpg', '{}'::jsonb),
+    (659, 'p659-maruchan-cup.jpg', '{}'::jsonb),
+    (672, 'p672-welchs-fruit-snacks.jpg', '{}'::jsonb),
+    (683, 'p683-tropicana-15.jpg', '{}'::jsonb),
+    (706, 'p706-imperial-sugar-2lb.jpg', '{}'::jsonb),
+    (721, 'p721-calypso.jpg', jsonb_build_object('Blue (12128)', 'p721-calypso.jpg', 'Lemonade (12635)', 'p721-lemonade.png', 'Triple Melon (12636)', 'p721-triple-melon.jpg')),
+    (741, 'p741-neon-butane-11x.jpg', '{}'::jsonb),
+    (767, 'p767-stp-injector-black.jpg', '{}'::jsonb),
+    (768, 'p768-neon-butane-5x.jpg', '{}'::jsonb),
+    (769, 'p769-powerade-28.jpg', '{}'::jsonb),
+    (770, 'p770-minute-maid-20.jpg', '{}'::jsonb),
+    (772, 'p772-tylenol-extra-strength-2-30.png', '{}'::jsonb),
+    (782, 'p782-imperial-sugar-4lb.jpg', '{}'::jsonb),
+    (785, 'p785-arm-hammer-8oz.jpg', '{}'::jsonb),
+    (807, 'p807-stp-gas-treatment.jpg', '{}'::jsonb),
+    (813, 'p813-alani-12oz.jpg', jsonb_build_object('Cosmic Stardust (12501)', 'p813-alani-12oz.jpg', 'Cotton Candy (12495)', 'p813-cotton-candy.jpg', 'Dream Float (12497)', 'p813-dream-float.jpg', 'Hawaiian Shaved Ice (12498)', 'p813-hawaiian-shaved-ice.jpg', 'Juicy Peach (12496)', 'p813-juicy-peach.jpg', 'Orange Kiss (12499)', 'p813-orange-kiss.jpg')),
+    (829, 'p829-stp-octane.jpg', '{}'::jsonb),
+    (832, 'p832-kingsford-easy-light-4lb.jpg', '{}'::jsonb),
+    (836, 'p836-realemon.png', '{}'::jsonb),
+    (838, 'p838-stp-power-steering.jpg', '{}'::jsonb),
+    (846, 'p846-carmex-classic-jar.jpg', '{}'::jsonb),
+    (851, 'p851-neon-butane-7x.jpg', '{}'::jsonb),
+    (875, 'p875-stp-stop-leak.jpg', '{}'::jsonb),
+    (891, 'p891-chapstick-strawberry-blister.webp', '{}'::jsonb),
+    (908, 'p908-foco-17.jpg', '{}'::jsonb),
+    (947, 'p947-powerade-20.jpg', '{}'::jsonb),
+    (978, 'p978-stp-injector-white.jpg', '{}'::jsonb),
+    (1000, 'p1000-electrolit.jpg', '{}'::jsonb),
+    (1005, 'p1005-alani-24ct.jpg', '{}'::jsonb),
+    (1007, 'p1007-big-hug.jpg', jsonb_build_object('Blue Raspberry (13483)', 'p1007-big-hug.jpg', 'Fruit Punch (13485)', 'p1007-fruit-punch.jpg')),
+    (1014, 'p1014-stp-brake-fluid.jpg', '{}'::jsonb),
+    (1071, 'p1071-welchs-grape.jpg', '{}'::jsonb),
+    (1081, 'p1081-excedrin-extra-strength-50.jpg', '{}'::jsonb),
+    (1093, 'p1093-excedrin-migraine-50.jpg', '{}'::jsonb),
+    (1103, 'p1103-swan-hydrogen-peroxide-16oz.jpg', '{}'::jsonb),
+    (1108, 'p1108-claritin-20.jpg', '{}'::jsonb),
+    (1124, 'p1124-foco-11.jpg', '{}'::jsonb),
+    (1151, 'p1151-brillo-basics-glass-cleaner.jpg', '{}'::jsonb),
+    (1178, 'p1178-pink-pussycat-honey-12.jpg', '{}'::jsonb),
+    (1185, 'p1185-arm-hammer-16oz.jpg', '{}'::jsonb),
+    (1207, 'p1207-aleve-50.jpg', '{}'::jsonb),
+    (1230, 'p1230-eagle-pt116bn.jpg', '{}'::jsonb),
+    (1249, 'p1249-speed-stick-regular.jpg', '{}'::jsonb),
+    (1250, 'p1250-realime.jpg', '{}'::jsonb),
+    (1290, 'p1290-lighter-leash-jar-30.jpg', '{}'::jsonb),
+    (1328, 'p1328-little-trees-black-ice.jpg', '{}'::jsonb),
+    (1350, 'p1350-coke-zero-20.jpg', '{}'::jsonb),
+    (1361, 'p1361-jarritos.jpg', '{}'::jsonb),
+    (1421, 'p1421-hershey-cookies-creme.jpg', '{}'::jsonb),
+    (1423, 'p1423-eagle-pt101m.jpg', '{}'::jsonb),
+    (1456, 'p1456-johnsons-baby-shampoo-100ml.jpg', '{}'::jsonb),
+    (1465, 'p1465-always-maxi-size4-overnight-26.jpg', '{}'::jsonb),
+    (1478, 'p1478-zippo-fuel-12oz.jpg', '{}'::jsonb),
+    (1535, 'p1535-aquafina-20.jpg', '{}'::jsonb),
+    (1572, 'p1572-always-infinity-heavy-16.jpg', '{}'::jsonb),
+    (1582, 'p1582-johnsons-baby-lotion-100ml.jpg', '{}'::jsonb),
+    (1621, 'p1621-eagle-pt116b.jpg', '{}'::jsonb),
+    (1628, 'p1628-eagle-pt101u.jpg', '{}'::jsonb),
+    (1649, 'p1649-swag-incense-72.jpg', '{}'::jsonb),
+    (1678, 'p1678-eagle-pt101gd.jpg', '{}'::jsonb),
+    (1708, 'p1708-listerine-cool-mint-500ml.webp', '{}'::jsonb),
+    (1730, 'p1730-coffee-mate.jpg', '{}'::jsonb),
+    (1740, 'p1740-eagle-pt150ad.jpg', '{}'::jsonb),
+    (1763, 'p1763-grape-dream.jpg', jsonb_build_object('Grape Dream (11890)', 'p1763-grape-dream.jpg', 'Peach Dream (10413)', 'p1763-peach-dream.jpg')),
+    (1788, 'p1788-natural-slugs.jpg', '{}'::jsonb),
+    (1809, 'p1809-tums-extra-berry-12.jpg', '{}'::jsonb),
+    (1813, 'p1813-cocoa-krispies.jpg', '{}'::jsonb),
+    (1815, 'p1815-bayer-50x2.jpg', '{}'::jsonb),
+    (1818, 'p1818-bic-astrology-50.webp', '{}'::jsonb),
+    (1819, 'p1819-gold.webp', jsonb_build_object('Gold Kings (3202)', 'p1819-gold.webp', 'Menthol Kings (3250)', 'p1819-menthol.webp', 'Silver Kings (6223)', 'p1819-silver.webp')),
+    (1826, 'p1826-preroll-tips-21.jpg', '{}'::jsonb),
+    (1829, 'p1829-eagle-pt150adn.jpg', '{}'::jsonb),
+    (1831, 'p1831-berries.jpg', '{}'::jsonb),
+    (1833, 'p1833-dud-650a.jpg', '{}'::jsonb),
+    (1854, 'p1854-eagle-pt132n.jpg', '{}'::jsonb),
+    (1858, 'p1858-advil-liquigel-30.jpg', '{}'::jsonb),
+    (1862, 'p1862-dark-stout.webp', '{}'::jsonb),
+    (1866, 'p1866-sprite-zero.jpg', '{}'::jsonb),
+    (1876, 'p1876-ultra-thin-ks.jpg', '{}'::jsonb),
+    (1877, 'p1877-ultra-thin-125.jpg', '{}'::jsonb),
+    (1881, 'p1881-bic-comfort3-1.jpg', '{}'::jsonb),
+    (1892, 'p1892-bamboo-mini-10.jpg', '{}'::jsonb),
+    (1893, 'p1893-bamboo-114-6.jpg', '{}'::jsonb),
+    (1902, 'p1902-vinut-aloe.jpg', jsonb_build_object('Mango (13743)', 'p1902-vinut-aloe.jpg', 'Original (13745)', 'p1902-original.jpg', 'Pineapple (13742)', 'p1902-pineapple.jpg')),
+    (1911, 'p1911-morton-salt.jpg', '{}'::jsonb),
+    (1933, 'p1933-jamaican-blaze-10.webp', '{}'::jsonb),
+    (1938, 'p1938-peach.webp', jsonb_build_object('Peach (3721)', 'p1938-peach.webp', 'Xtreme Menthol (5845)', 'p1938-xtreme-menthol.webp')),
+    (1972, 'p1972-eagle-pt113gd.jpg', '{}'::jsonb),
+    (1974, 'p1974-armorall-tire-foam.jpg', '{}'::jsonb),
+    (2004, 'p2004-virgin-114-6.jpg', '{}'::jsonb),
+    (2014, 'p2014-mello-yello.jpg', '{}'::jsonb),
+    (2034, 'p2034-ronson-butane-582.jpg', '{}'::jsonb),
+    (2038, 'p2038-grape.webp', jsonb_build_object('Grape (2084)', 'p2038-grape.webp', 'Passion (2087)', 'p2038-passion.webp', 'Sour Apple (2088)', 'p2038-sour-apple.webp')),
+    (2044, 'p2044-ronsonol-12oz.jpg', '{}'::jsonb),
+    (2046, 'p2046-black-tips.png', jsonb_build_object('Black Classic (11081)', 'p2046-black-tips.png', 'Original (2949)', 'p2046-original-tips.png')),
+    (2049, 'p2049-jamaican-blaze.webp', jsonb_build_object('Jamaican Blaze (3413)', 'p2049-jamaican-blaze.webp', 'Sweet Filter (2673)', 'p2049-sweet-filter.webp', 'Sweet Non-Filter (2672)', 'p2049-sweet-nonfilter.webp')),
+    (2050, 'p2050-eagle-pt101i.jpg', '{}'::jsonb),
+    (2057, 'p2057-ks-supreme.png', '{}'::jsonb),
+    (2067, 'p2067-uncle-als-creme-5oz.jpg', '{}'::jsonb),
+    (2068, 'p2068-dark-stout.webp', '{}'::jsonb),
+    (2081, 'p2081-cones-114.jpg', '{}'::jsonb),
+    (2085, 'p2085-hemp-king-3.jpg', '{}'::jsonb),
+    (2086, 'p2086-hemp-114-6.jpg', '{}'::jsonb),
+    (2094, 'p2094-eagle-pt101m.jpg', '{}'::jsonb),
+    (2100, 'p2100-spaceking-xav.jpg', '{}'::jsonb),
+    (2101, 'p2101-phatty-roller.jpg', '{}'::jsonb),
+    (2106, 'p2106-honeygizer-24.jpg', '{}'::jsonb),
+    (2110, 'p2110-johnsens-carb-10.jpg', '{}'::jsonb),
+    (2116, 'p2116-cone-7024.png', '{}'::jsonb),
+    (2119, 'p2119-bc-powder-6pk-24.jpg', '{}'::jsonb),
+    (2122, 'p2122-roller-110.png', '{}'::jsonb),
+    (2144, 'p2144-knockout-wrap.png', '{}'::jsonb),
+    (2145, 'p2145-emperador.png', '{}'::jsonb),
+    (2172, 'p2172-virgin-114-6.jpg', '{}'::jsonb),
+    (2184, 'p2184-arctic-mint.webp', jsonb_build_object('Arctic Mint (12798)', 'p2184-arctic-mint.webp', 'Chill Mist (12799)', 'p2184-chill-mist.webp', 'Citrus Zest (12795)', 'p2184-citrus-zest.webp', 'Fresh Spearmint (12797)', 'p2184-fresh-spearmint.webp', 'Peppermint Frost (12800)', 'p2184-peppermint-frost.webp')),
+    (2186, 'p2186-citrus-zest.webp', jsonb_build_object('Citrus Zest (12810)', 'p2186-citrus-zest.webp', 'Fresh Spearmint (12811)', 'p2186-fresh-spearmint.webp', 'Menthol Ice (12812)', 'p2186-menthol-ice.webp', 'Peppermint Frost (12809)', 'p2186-peppermint-frost.webp', 'Signature Smooth (12805)', 'p2186-signature-smooth.webp')),
+    (2191, 'p2191-tyson-114.jpg', '{}'::jsonb),
+    (2223, 'p2223-trojan-pleasure.jpg', '{}'::jsonb),
+    (2226, 'p2226-pineapple-wraps.webp', '{}'::jsonb),
+    (2236, 'p2236-magnum-gold.jpg', '{}'::jsonb),
+    (2243, 'p2243-slim-2pk.jpg', '{}'::jsonb),
+    (2246, 'p2246-palmolive-10oz.webp', '{}'::jsonb),
+    (2249, 'p2249-excedrin-24.jpg', '{}'::jsonb),
+    (2257, 'p2257-leopard-honey-12.jpg', '{}'::jsonb),
+    (2263, 'p2263-virgin-king-3.jpg', '{}'::jsonb),
+    (2264, 'p2264-virgin-114-tips.jpg', '{}'::jsonb),
+    (2270, 'p2270-cone-roller-110.png', '{}'::jsonb),
+    (2279, 'p2279-virgin-114-32.jpg', '{}'::jsonb),
+    (2283, 'p2283-blunteffects-floor-60.jpg', '{}'::jsonb),
+    (2285, 'p2285-frenchs-mustard.jpg', '{}'::jsonb),
+    (2290, 'p2290-rice-mini-10.jpg', '{}'::jsonb),
+    (2298, 'p2298-mini-grape.webp', '{}'::jsonb),
+    (2304, 'p2304-knockout-og.png', '{}'::jsonb),
+    (2307, 'p2307-listerine-freshburst-250ml.webp', '{}'::jsonb),
+    (2314, 'p2314-job-10.webp', '{}'::jsonb),
+    (2315, 'p2315-watermelon-wave.jpg', '{}'::jsonb),
+    (2335, 'p2335-phatty-papers.png', '{}'::jsonb),
+    (2338, 'p2338-ultra-tips-ks.webp', '{}'::jsonb),
+    (2354, 'p2354-rocket-lemon.png', '{}'::jsonb),
+    (2355, 'p2355-xtra-tips.png', '{}'::jsonb),
+    (2358, 'p2358-eagle-pt101ncr.jpg', '{}'::jsonb),
+    (2359, 'p2359-eagle-pt101i.jpg', '{}'::jsonb),
+    (2377, 'p2377-always-maxi-size5-overnight-14.jpg', '{}'::jsonb),
+    (2383, 'p2383-supernatural.jpg', '{}'::jsonb),
+    (2389, 'p2389-eagle-pt180msn.jpg', '{}'::jsonb),
+    (2394, 'p2394-pink.webp', jsonb_build_object('Pink (12706)', 'p2394-pink.webp')),
+    (2425, 'p2425-hemp-wick-250.png', '{}'::jsonb),
+    (2430, 'p2430-satya-nagchampa-12.jpg', '{}'::jsonb),
+    (2434, 'p2434-zippo-flints-24.png', '{}'::jsonb),
+    (2445, 'p2445-pinesol-lemon-28.jpg', '{}'::jsonb),
+    (2463, 'p2463-hemp-slim.png', '{}'::jsonb),
+    (2469, 'p2469-energy-now-ultra.jpg', '{}'::jsonb),
+    (2474, 'p2474-eagle-pt101mok.jpg', '{}'::jsonb),
+    (2477, 'p2477-connoisseur-114.png', '{}'::jsonb),
+    (2483, 'p2483-dramamine-25.jpg', '{}'::jsonb),
+    (2490, 'p2490-bananagoo.jpg', '{}'::jsonb),
+    (2491, 'p2491-pineapple.png', '{}'::jsonb),
+    (2499, 'p2499-perfecto-tips.png', '{}'::jsonb),
+    (2516, 'p2516-maestro-tips.png', '{}'::jsonb),
+    (2520, 'p2520-eagle-pt161mc.jpg', '{}'::jsonb),
+    (2524, 'p2524-chocolate.webp', '{}'::jsonb),
+    (2555, 'p2555-sb-ultron.jpg', '{}'::jsonb),
+    (2559, 'p2559-lookah-seahorse-2.jpg', '{}'::jsonb),
+    (2560, 'p2560-sb-turbo-curve.jpg', '{}'::jsonb),
+    (2561, 'p2561-blazy-pink-tips-50.jpg', '{}'::jsonb),
+    (2566, 'p2566-virgin-king-24.jpg', '{}'::jsonb),
+    (2581, 'p2581-natural-gold.jpg', '{}'::jsonb),
+    (2585, 'p2585-theraflu-syrup-83.webp', '{}'::jsonb),
+    (2586, 'p2586-ethereal-ks-75.jpg', '{}'::jsonb),
+    (2589, 'p2589-ethereal-tips.jpg', '{}'::jsonb),
+    (2616, 'p2616-foil-black.webp', '{}'::jsonb),
+    (2623, 'p2623-leaf-cognac.webp', '{}'::jsonb),
+    (2624, 'p2624-virgin-cones-6.jpg', '{}'::jsonb),
+    (2628, 'p2628-johnsons-baby-shampoo-50ml.jpg', '{}'::jsonb)
+  ) as v(id, new_img, images)
+ where p.id = v.id and p.img is null;
+
+update public.products set variant_images = jsonb_build_object('Drella Cdt (11886)', 'p2147-drella-cdt.png'), updated_at = now() where id = 2147 and img is null;
+
+-- =============================================================================
+-- 42 of 44: 20261202073000_tobacco_packshots_a.sql
+-- supabase/migrations/20261202073000_tobacco_packshots_a.sql, word for word.
+-- =============================================================================
+
+-- Tobacco packshots, first half (2026-12-02). Data only. A row changes only while img is still null.
+update public.products p
+   set img = v.new_img,
+       variant_images = case when v.images = '{}'::jsonb then p.variant_images else v.images end,
+       updated_at = now()
+  from (values
+    (640, 'p640-game-30-count-2-1-29.png', jsonb_build_object('Black Cherry (10019)', 'p640-game-30-count-2-1-29.png', 'Black Sweet (9966)', 'p640-black-sweet.png', 'Blue (9918)', 'p640-blue.png', 'Diamond (9859)', 'p640-diamond.png', 'Grape (10018)', 'p640-grape.png', 'Green (9861)', 'p640-green.png', 'Honey (9919)', 'p640-honey.png', 'Mango (10510)', 'p640-mango.png', 'Pacific Nectar (13564)', 'p640-pacific-nectar.png', 'Pineapple (9980)', 'p640-pineapple.png', 'Red (9971)', 'p640-red.png', 'Silver (9860)', 'p640-silver.png', 'White Grape (10080)', 'p640-white-grape.png')),
+    (648, 'p648-cp-4kings-wraps-diamond-30pk-2ct.jpg', '{}'::jsonb),
+    (700, 'p700-wild-hemp-wraps-natural-4-99-20ct.jpg', '{}'::jsonb),
+    (711, 'p711-4-kings-wraps-30-pack-4-count.jpg', jsonb_build_object('Blueberry (7331)', 'p711-4-kings-wraps-30-pack-4-count.jpg', 'Green Sweet (10213)', 'p711-green-sweet.jpg', 'Sweet Delicious (7327)', 'p711-sweet-delicious.jpg', 'Watermelon (7328)', 'p711-watermelon.jpg')),
+    (745, 'p745-cp-loose-leaf-cookies-cinnamon-milk.jpg', '{}'::jsonb),
+    (756, 'p756-cgr-ss-leaf-wrap-oringinal-9-2-99-10.jpg', '{}'::jsonb),
+    (804, 'p804-swisher-sweets-leaf-wrap-10-count-3.jpg', jsonb_build_object('Blue Raspberry (13230)', 'p804-swisher-sweets-leaf-wrap-10-count-3.jpg', 'Dark (13231)', 'p804-dark.jpg', 'Irish Cream (13682)', 'p804-irish-cream.jpg', 'Russian Cream (12848)', 'p804-russian-cream.jpg', 'Smooth (13229)', 'p804-smooth.jpg')),
+    (824, 'p824-4k-15-count-4-1-39.jpg', jsonb_build_object('Black Sweet (13030)', 'p824-4k-15-count-4-1-39.jpg', 'Diamond (13726)', 'p824-diamond.jpg', 'Green Sweet (13604)', 'p824-green-sweet.jpg', 'Mango (13232)', 'p824-mango.jpg', 'Napa Grape (13305)', 'p824-napa-grape.jpg', 'Sweet Delicious (13029)', 'p824-sweet-delicious.jpg')),
+    (855, 'p855-grabba-leaf-brwon-small-25ct.png', '{}'::jsonb),
+    (892, 'p892-loose-leaf-dream-20-count.jpg', jsonb_build_object('Banana (11888)', 'p892-loose-leaf-dream-20-count.jpg', 'Strawberry (11832)', 'p892-strawberry.jpg')),
+    (894, 'p894-cp-job-1-5-24ct.jpg', '{}'::jsonb),
+    (896, 'p896-cp-loose-leaf-splits-wrap-diamond-2p.jpg', '{}'::jsonb),
+    (900, 'p900-swisher-sweets-leaf-wrap-3-pack-10-c.jpg', jsonb_build_object('Irish Cream (8570)', 'p900-swisher-sweets-leaf-wrap-3-pack-10-c.jpg')),
+    (915, 'p915-grabba-leaf-whole-leaf-box-10ct.png', '{}'::jsonb),
+    (920, 'p920-camo-natural-wrap-15-count-5-1-85.jpg', jsonb_build_object('Blueberry (12042)', 'p920-camo-natural-wrap-15-count-5-1-85.jpg', 'Honey (12045)', 'p920-honey.jpg', 'Natural (12027)', 'p920-natural.jpg', 'Russian Cream (12041)', 'p920-russian-cream.jpg', 'Strawberry (12039)', 'p920-strawberry.jpg', 'Watermelon (12043)', 'p920-watermelon.jpg')),
+    (942, 'p942-4k-wrap-30-count.jpg', jsonb_build_object('Diamond (11181)', 'p942-4k-wrap-30-count.jpg')),
+    (991, 'p991-gt-flat-wrap-25-count-0-99.jpg', jsonb_build_object('Blueberry (11796)', 'p991-gt-flat-wrap-25-count-0-99.jpg', 'Fruit Punch (11795)', 'p991-fruit-punch.jpg', 'Natrual (11794)', 'p991-natrual.jpg', 'Strawberry Kiwi (12231)', 'p991-strawberry-kiwi.jpg', 'Watermelon (2112)', 'p991-watermelon.jpg')),
+    (998, 'p998-camo-hemp-wrap-25-count.jpg', jsonb_build_object('Banana Custard (13722)', 'p998-camo-hemp-wrap-25-count.jpg', 'Bluberry (11433)', 'p998-bluberry.jpg', 'Cookies and Cream (13724)', 'p998-cookies-and-cream.jpg', 'Green Apple (11762)', 'p998-green-apple.jpg', 'Guava (11423)', 'p998-guava.jpg', 'Mint Chocolate Chip (12165)', 'p998-mint-chocolate-chip.jpg', 'Russain Cream (10987)', 'p998-russain-cream.jpg', 'Strawberry (11421)', 'p998-strawberry.jpg', 'Vanilla (13725)', 'p998-vanilla.jpg', 'Watermelon (11112)', 'p998-watermelon.jpg', 'White Grape (13723)', 'p998-white-grape.jpg')),
+    (1087, 'p1087-4-kings-wraps-30-count.jpg', jsonb_build_object('Blacksweet (10202)', 'p1087-4-kings-wraps-30-count.jpg', 'White Grape (11077)', 'p1087-white-grape.jpg')),
+    (1187, 'p1187-cp-raw-classic-king-size-slim-50ct.png', '{}'::jsonb),
+    (1195, 'p1195-cgr-4k-watermelon-3-1-19-15-4pk.jpg', '{}'::jsonb),
+    (1264, 'p1264-cgr-ss-leaf-russian-cream-3-2-79-10c.jpg', '{}'::jsonb),
+    (1282, 'p1282-cp-job-1-25-24ct.jpg', '{}'::jsonb),
+    (1376, 'p1376-cp-raw-wide-tips-180-per-bag.jpg', '{}'::jsonb),
+    (1579, 'p1579-cp-raw-tips-200ct-bag.png', '{}'::jsonb),
+    (1591, 'p1591-cp-raw-classic-ks-slim-papper-32-pk.png', '{}'::jsonb),
+    (1642, 'p1642-cgr-game-white-peach-2-129-30ct.png', '{}'::jsonb),
+    (1679, 'p1679-cp-raw-pre-rolled-tips-tin-100tip-6c.jpg', '{}'::jsonb),
+    (1688, 'p1688-cp-blazy-susan-pink-cone-king-size-3.webp', '{}'::jsonb),
+    (1703, 'p1703-blazy-susan-cones-1-1-4-6-pack-21-co.webp', jsonb_build_object('Purple (11848)', 'p1703-blazy-susan-cones-1-1-4-6-pack-21-co.webp')),
+    (1762, 'p1762-swisher-sweets-mini-15-count-3-1-79.jpg', jsonb_build_object('Mango Lemonade (10411)', 'p1762-swisher-sweets-mini-15-count-3-1-79.jpg'))
+  ) as v(id, new_img, images)
+ where p.id = v.id and p.img is null;
+
+update public.products set variant_images = variant_images || jsonb_build_object('Diamond (12077)', 'p642-diamond.jpg', 'Green Sweet (10487)', 'p642-green-sweet.jpg', 'Mango (12248)', 'p642-mango.jpg', 'Watermelon (12493)', 'p642-watermelon.jpg', 'White Grape (12233)', 'p642-white-grape.jpg'), updated_at = now() where id = 642 and img is null;
+
+update public.products set variant_images = variant_images || jsonb_build_object('Napa Grape (13567)', 'p1023-napa-grape.jpg', 'Watermelon (13570)', 'p1023-watermelon.jpg'), updated_at = now() where id = 1023 and img is null;
+
+update public.products set variant_images = variant_images || jsonb_build_object('Gold (10549)', 'p1349-gold.jpg'), updated_at = now() where id = 1349 and img is null;
+
+update public.products set variant_images = variant_images || jsonb_build_object('Russian Cream (10341)', 'p1645-russian-cream.jpg'), updated_at = now() where id = 1645 and img is null;
+
+-- =============================================================================
+-- 43 of 44: 20261202080000_candy_packshots.sql
+-- supabase/migrations/20261202080000_candy_packshots.sql, word for word.
+-- =============================================================================
+
+-- Candy packshots (2026-12-02). Data only. A row changes only while img is still null.
+update public.products p
+   set img = v.new_img,
+       variant_images = case when v.images = '{}'::jsonb then p.variant_images else v.images end,
+       updated_at = now()
+  from (values
+    (633, 'p633-haribo-goldbears-5oz.jpg', '{}'::jsonb),
+    (976, 'p976-jolly-rancher-assorted-5lb.jpg', '{}'::jsonb),
+    (1115, 'p1115-chick-o-stick-jar.jpg', '{}'::jsonb),
+    (1125, 'p1125-snickers-king-size.jpg', '{}'::jsonb),
+    (1134, 'p1134-snickers-regular.jpg', '{}'::jsonb),
+    (1145, 'p1145-reeses-king-4cups.jpg', '{}'::jsonb),
+    (1162, 'p1162-peanut-butter-sticks-jar.jpg', '{}'::jsonb),
+    (1288, 'p1288-reeses-cups.jpg', '{}'::jsonb),
+    (1294, 'p1294-extra-gum.png', jsonb_build_object('Peppmnt (546)', 'p1294-extra-gum.png', 'Polr Ice (544)', 'p1294-polar-ice.png', 'Spearmint (542)', 'p1294-spearmint.png', 'Wntfrsh (545)', 'p1294-winterfresh.png')),
+    (1341, 'p1341-blow-pop-assorted.jpg', '{}'::jsonb),
+    (1362, 'p1362-mms-peanut.jpg', '{}'::jsonb),
+    (1390, 'p1390-wrigleys-spearmint-slim.jpg', '{}'::jsonb),
+    (1408, 'p1408-sour-stripes.jpg', jsonb_build_object('Blue Raspberry (12115)', 'p1408-sour-stripes.jpg', 'Cherry (12837)', 'p1408-cherry.jpg', 'Cotton Candy (12450)', 'p1408-cotton-candy.jpg', 'Dreamberry (12465)', 'p1408-dreamberry.jpg', 'Tropical Mango (12464)', 'p1408-tropical-mango.jpg', 'Watermelon (12451)', 'p1408-watermelon.jpg')),
+    (1450, 'p1450-laffy-taffy-banana-jar.jpg', '{}'::jsonb),
+    (1516, 'p1516-rip-rolls.jpg', jsonb_build_object('Bl Raspberry (1543)', 'p1516-rip-rolls.jpg', 'Strawberry (1542)', 'p1516-strawberry.jpg')),
+    (1521, 'p1521-kit-kat.jpg', '{}'::jsonb),
+    (1523, 'p1523-extra-watermelon.png', '{}'::jsonb),
+    (1527, 'p1527-mamba.jpg', jsonb_build_object('Berrytasty (10011)', 'p1527-mamba.jpg', 'Fruit Sour (466)', 'p1527-fruit-sour.jpg', 'Tropical (6858)', 'p1527-tropical.jpg')),
+    (1538, 'p1538-kit-kat-king.jpg', '{}'::jsonb),
+    (1562, 'p1562-twix-caramel.jpg', '{}'::jsonb),
+    (1563, 'p1563-twix-king.jpg', '{}'::jsonb),
+    (1570, 'p1570-reeses-sticks.jpg', '{}'::jsonb),
+    (1611, 'p1611-reeses-big-cup-king.jpg', '{}'::jsonb),
+    (1619, 'p1619-payday.jpg', '{}'::jsonb),
+    (1675, 'p1675-snickers-almond-king.jpg', '{}'::jsonb),
+    (1737, 'p1737-reeses-fast-break.jpg', '{}'::jsonb),
+    (1741, 'p1741-reeses-fast-break-king.jpg', '{}'::jsonb),
+    (1744, 'p1744-sour-punch-long-jar.jpg', '{}'::jsonb),
+    (1794, 'p1794-pop-rocks-green-apple.jpg', '{}'::jsonb),
+    (1802, 'p1802-hersheys-creme.jpg', jsonb_build_object('Milk Chocolate Affogato (13533)', 'p1802-hersheys-creme.jpg', 'Salted Caramel Creme (13534)', 'p1802-salted-caramel.jpg')),
+    (1810, 'p1810-whatchamacallit.jpg', '{}'::jsonb),
+    (1814, 'p1814-blow-pop.jpg', jsonb_build_object('BLK Cherry (3766)', 'p1814-blow-pop.jpg', 'Cherry (1656)', 'p1814-cherry.jpg', 'Kiwiberry (2719)', 'p1814-kiwiberry.jpg', 'Sr Apple (1653)', 'p1814-sour-apple.jpg')),
+    (1823, 'p1823-reeses-big-cup.jpg', '{}'::jsonb),
+    (1865, 'p1865-efrutti-mini-burger.jpg', '{}'::jsonb),
+    (1891, 'p1891-pop-rocks.jpg', jsonb_build_object('Blue Razz (12839)', 'p1891-pop-rocks.jpg', 'Cherry (12840)', 'p1891-cherry.jpg')),
+    (1905, 'p1905-snickers-almond.jpg', '{}'::jsonb),
+    (1907, 'p1907-watermelon-blow-pop.jpg', '{}'::jsonb),
+    (1910, 'p1910-reeses-sticks-king.jpg', '{}'::jsonb),
+    (1926, 'p1926-payday-king.jpg', '{}'::jsonb),
+    (1945, 'p1945-butterfinger-king.jpg', '{}'::jsonb),
+    (2029, 'p2029-jolly-rancher-fruit-chews.jpg', '{}'::jsonb),
+    (2051, 'p2051-almond-joy-king.jpg', '{}'::jsonb),
+    (2053, 'p2053-starburst-original.jpg', '{}'::jsonb),
+    (2059, 'p2059-extra-smooth-mint.png', '{}'::jsonb),
+    (2062, 'p2062-sour-punch-rainbow.jpg', '{}'::jsonb),
+    (2064, 'p2064-efrutti-pizza.jpg', '{}'::jsonb),
+    (2079, 'p2079-blow-pop-black-ice.jpg', '{}'::jsonb),
+    (2128, 'p2128-almond-joy.jpg', '{}'::jsonb),
+    (2189, 'p2189-pop-rocks-mystery.png', '{}'::jsonb),
+    (2195, 'p2195-3-musketeers.jpg', '{}'::jsonb),
+    (2213, 'p2213-zero-bar.jpg', '{}'::jsonb),
+    (2222, 'p2222-charms-cherry-ice.jpg', '{}'::jsonb),
+    (2233, 'p2233-3-musketeers-king.jpg', '{}'::jsonb),
+    (2234, 'p2234-reeses-white-cups.jpg', '{}'::jsonb),
+    (2235, 'p2235-reeses-nutrageous.jpg', '{}'::jsonb),
+    (2325, 'p2325-efrutti-hot-dog.jpg', '{}'::jsonb),
+    (2367, 'p2367-dizzy-dazzle.jpg', '{}'::jsonb),
+    (2436, 'p2436-yoyo-mania.jpg', '{}'::jsonb),
+    (2481, 'p2481-reeses-nutrageous-king.jpg', '{}'::jsonb),
+    (2486, 'p2486-whatchamacallit-king.jpg', '{}'::jsonb),
+    (2487, 'p2487-baby-ruth.jpg', '{}'::jsonb),
+    (2489, 'p2489-bubble-dozer.jpg', '{}'::jsonb),
+    (2505, 'p2505-reeses-pieces.jpg', '{}'::jsonb),
+    (2517, 'p2517-laser-pop.jpg', '{}'::jsonb),
+    (2565, 'p2565-hot-sports-gumball.jpg', '{}'::jsonb),
+    (2573, 'p2573-rock-paper-scissors.jpg', '{}'::jsonb),
+    (2633, 'p2633-gushers.jpg', jsonb_build_object('Flavor Mixers (9771)', 'p2633-gushers.jpg', 'Super Sour Berry (9770)', 'p2633-super-sour-berry.jpg'))
+  ) as v(id, new_img, images)
+ where p.id = v.id and p.img is null;
+
+update public.products set variant_images = variant_images || jsonb_build_object('Blue (476)', 'p1340-blue.jpg', 'St Berry (477)', 'p1340-st-berry.jpg', 'With Melon (478)', 'p1340-watermelon.jpg'), updated_at = now() where id = 1340 and img is null;
+
+update public.products set variant_images = variant_images || jsonb_build_object('Fave Reds (455)', 'p1503-fave-reds.jpg'), updated_at = now() where id = 1503 and img is null;
+
+update public.products set variant_images = variant_images || jsonb_build_object('Mint (590)', 'p1556-mint.jpg', 'Rainbow (589)', 'p1556-rainbow.jpg'), updated_at = now() where id = 1556 and img is null;
+
+-- =============================================================================
+-- 44 of 44: products.sql
 -- supabase/seed/products.sql, word for word: adds the products whose id is new and
 -- never changes a product that is already there (prices, names and the
 -- active flag staff set in Admin stay as they are).
