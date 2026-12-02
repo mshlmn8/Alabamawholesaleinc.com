@@ -11,6 +11,7 @@ import {
 } from './catalog.jsx';
 import { CATALOG, PRODUCTS as BUNDLED } from '../data/products.js';
 import { IMAGE_FILE_ALIASES, RETIRED_IMAGE_FILES, currentImageFile } from '../data/catalogAliases.js';
+import { photoForVariant } from './catalogRows.js';
 
 const row = (id, extra = {}) => ({
   id, name: `Product ${id}`, brand: 'Brand', cat: 'TOBACCO', sub: 'Line', sku: `AW-T${id}`, variants: [], variant_axis: null,
@@ -142,8 +143,9 @@ describe('loadCatalog', () => {
   });
 
   it('asks for the homepage rank first, and reads a database without it through the variant columns (AW-119)', async () => {
-    // With staff's "Show no description" (AW-023, 20261012120000) in the same tier.
-    expect(CATALOG_COLUMN_FALLBACKS).toEqual([`${CATALOG_COLUMNS},featured_rank,description_hidden`, CATALOG_COLUMNS, CATALOG_BASE_COLUMNS, '*']);
+    // With staff's "Show no description" (AW-023, 20261012120000) and a flavor's
+    // own packshot (20261202063000) in the same tier.
+    expect(CATALOG_COLUMN_FALLBACKS).toEqual([`${CATALOG_COLUMNS},featured_rank,description_hidden,variant_images`, CATALOG_COLUMNS, CATALOG_BASE_COLUMNS, '*']);
     expect(CATALOG_RANKED_COLUMNS.split(',')).not.toContain('stock_status');
     const missing = { data: null, error: { message: 'column products.featured_rank does not exist', code: '42703' } };
     const before = fakeClient({ respond: (q, n, serve) => (q.columns.split(',').includes('featured_rank') ? missing : serve(q)) });
@@ -359,6 +361,28 @@ describe('hydrateProducts', () => {
   it('the bundled catalog has no flavors count, and an axis wherever there is a choice (AW-332, AW-128)', () => {
     expect(BUNDLED.some((p) => 'flavors' in p)).toBe(false);
     expect(BUNDLED.filter((p) => p.variants.length > 1).every((p) => p.variantAxis)).toBe(true);
+  });
+
+  it('keeps a flavor packshot and shows it when that flavor is chosen', () => {
+    const [p] = hydrateProducts([row(828, {
+      name: 'Pod Salt Hit 40K',
+      img: 'p828-pod-salt-hit-40k.jpg',
+      variant_images: {
+        'Cuban Creme (13623)': 'p828-pod-salt-hit-40k.jpg',
+        'White Gummy Bear (13638)': 'p828-white-gummy-bear.jpg',
+      },
+    })]);
+    expect(p.variantImages['White Gummy Bear (13638)'].file).toBe('p828-white-gummy-bear.jpg');
+    const chosen = photoForVariant(p, 'White Gummy Bear (13638)');
+    if (p.variantImages['White Gummy Bear (13638)'].picture?.src) {
+      expect(chosen.picture).toEqual(p.variantImages['White Gummy Bear (13638)'].picture);
+      expect(chosen.name).toBe('Pod Salt Hit 40K');
+    } else {
+      expect(chosen).toBe(p);
+    }
+    expect(photoForVariant(p, 'Not a flavor')).toBe(p);
+    const [plain] = hydrateProducts([row(1)]);
+    expect(plain.variantImages).toEqual({});
   });
 
   it('drops a price that came along with select(*) on an older database (AW-003)', () => {

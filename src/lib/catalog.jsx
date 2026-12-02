@@ -85,7 +85,11 @@ export const CATALOG_BASE_COLUMNS = 'id,name,brand,cat,sub,sku,variants,img,tag,
 // 20261010120000; it rides in the same tier rather than adding a round trip
 // to every load of a database without either (NEW-024), so a database with
 // 20261010120000 but not 20261012120000 is read without featured_rank.
-export const CATALOG_RANKED_COLUMNS = `${CATALOG_COLUMNS},featured_rank,description_hidden`;
+// variant_images, a flavor's own packshot (20261202063000_novelty_packshots.sql),
+// rides in this tier. A database without the column is read without
+// featured_rank and description_hidden too, the same way description_hidden
+// shares this list.
+export const CATALOG_RANKED_COLUMNS = `${CATALOG_COLUMNS},featured_rank,description_hidden,variant_images`;
 // What a load tries, in order, while the database answers 42703 (a column
 // it doesn't have, i.e. a missing migration). '*' works only on a database
 // from before 20261009100000, where every column is readable.

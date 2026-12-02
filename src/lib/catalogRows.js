@@ -10,6 +10,29 @@ import { isDelisted } from '../data/delisted.js';
 
 const STATIC_BY_ID = new Map(STATIC_PRODUCTS.map((p) => [Number(p.id), p]));
 
+// A variant label mapped to its packshot ({ file, img, picture, zoom }).
+// variant_images is jsonb on products; a database from before
+// 20261202063000_novelty_packshots.sql has none, and every flavor keeps the
+// product photo.
+function variantImagesOf(raw) {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return {};
+  const out = {};
+  for (const [label, file] of Object.entries(raw)) {
+    const name = currentImageFile(typeof file === 'string' ? file : '');
+    if (!label || !name) continue;
+    out[label] = { file: name, ...productImage(name) };
+  }
+  return out;
+}
+
+// The product as shown for a chosen variant: that flavor's packshot when it
+// has one, otherwise the product's own photo.
+export function photoForVariant(product, label) {
+  const image = label && product?.variantImages?.[label];
+  if (!image?.picture?.src) return product;
+  return { ...product, img: image.img, picture: image.picture, zoom: image.zoom };
+}
+
 // Live rows in the shape the storefront uses. Rows saved before the product
 // copy columns were filled (supabase/migrations/20260927120000_product_copy.sql
 // adds them with '' as the default) take the bundled copy's description and
@@ -51,6 +74,8 @@ export function hydrateProducts(rows, bundled = STATIC_BY_ID) {
       featuredRank: Number.isInteger(p.featured_rank) ? p.featured_rank : null,
       // img is a filename in src/assets/products, or a full URL (e.g. Supabase Storage)
       ...productImage(img),
+      // Per-flavor packshots (20261202063000). Empty until a flavor has its own file.
+      variantImages: variantImagesOf(p.variant_images),
       // Another row uses the same photo file (AW-136).
       sharedPhoto: img != null && shared.has(String(img).trim()),
     };
