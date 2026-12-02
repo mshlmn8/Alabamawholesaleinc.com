@@ -334,13 +334,14 @@ test.describe('the sticky header and the department page', () => {
       const current = page.locator('.sub-pills [aria-current="page"]');
       await expect(current).toBeInViewport({ ratio: 1 });
       // Picking another line keeps the page where it is and centres the pick.
-      const name = await page.locator('.sub-pills .sub-pill:not([aria-current])').last().textContent();
-      const next = page.locator('.sub-pills').getByRole('link', { name, exact: true });
+      const next = page.locator('.sub-pills a.sub-pill:not([aria-current])').last();
+      const label = await next.getAttribute('aria-label');
+      const pick = page.locator('.sub-pills').getByRole('link', { name: label, exact: true });
       await next.evaluate((el) => el.closest('.sub-pills').scrollTo({ left: el.offsetLeft }));
       const y = await page.evaluate(() => window.scrollY);
-      await next.click();
-      await expect(next).toHaveAttribute('aria-current', 'page');
-      await expect(next).toBeInViewport({ ratio: 1 });
+      await pick.click();
+      await expect(pick).toHaveAttribute('aria-current', 'page');
+      await expect(pick).toBeInViewport({ ratio: 1 });
       expect(await page.evaluate(() => window.scrollY)).toBe(y);
     }
     expect(errors).toEqual([]);

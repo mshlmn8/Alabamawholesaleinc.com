@@ -41,7 +41,12 @@ test('a printed page has the letterhead, no header or controls, and the FDA stat
   for (const hidden of ['.site-header', '.footer-grid', '.footer-policies']) await expect(page.locator(hidden), hidden).toBeHidden();
   // No button prints: a button does something on screen only.
   await expect(page.locator('main button:visible')).toHaveCount(0);
-  const warning = page.locator('footer .nicotine-warning');
+  // An outside link prints where it goes.
+  const after = await page.locator('a[href*="google.com/maps"]').evaluate((a) => getComputedStyle(a, '::after').content);
+  expect(after).toContain('https://www.google.com/maps/dir/');
+  // The footer no longer carries the FDA statement. A nicotine product does.
+  await page.goto('/product/14');
+  const warning = page.locator('.pd-info .nicotine-warning');
   await expect(warning).toBeVisible();
   const ink = await warning.evaluate((el) => {
     const probe = document.createElement('i');
@@ -53,9 +58,6 @@ test('a printed page has the letterhead, no header or controls, and the FDA stat
   });
   expect(ink.color).toBe(ink.ink);
   expect(ink.background).toBe('rgba(0, 0, 0, 0)');
-  // An outside link prints where it goes.
-  const after = await page.locator('a[href*="google.com/maps"]').evaluate((a) => getComputedStyle(a, '::after').content);
-  expect(after).toContain('https://www.google.com/maps/dir/');
   expect(errors).toEqual([]);
 });
 

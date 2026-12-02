@@ -2016,6 +2016,10 @@ input[type=search]::-webkit-search-cancel-button { -webkit-appearance: none; }
    MOBILE_QUERY in src/lib/useMediaQuery.js, so JS and CSS switch together. */
 @media (max-width: 53.125em), (hover: none) and (pointer: coarse) and (max-height: 31.25em) {
   .container { width: calc(100% - 32px); }
+  /* The menu mark is the top-left control. A focused skip link in that
+     corner covers it, so on a phone the link sits just under the header.
+     Unfocused it stays off the top of the window (translateY(-200%)). */
+  .skip-link:focus { top: calc(var(--site-header-h, 0px) + 8px); }
   .aw-navigation, .aw-desktop-only, .aw-account-or, .aw-account-actions .aw-desktop-only { display: none; }
   /* One row (AW-153): the pause toggle, the shown message on one line,
      untracked, which scrolls sideways when it is longer than the row
