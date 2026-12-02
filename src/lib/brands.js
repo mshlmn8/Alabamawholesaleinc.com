@@ -9,15 +9,6 @@ import { slugify } from './routes.js';
 // How many brands the home page shows. Show all opens /brands.
 export const HOME_BRAND_COUNT = 16;
 
-// A short mark for the brand chip: the name when it is already short,
-// otherwise the first letters. The chip is the brand, not a product photo.
-export function brandMark(label) {
-  const words = String(label ?? '').replace(/&/g, ' ').split(/\s+/).filter(Boolean);
-  if (!words.length) return '';
-  if (words.length === 1 && words[0].length <= 6) return words[0];
-  return words.slice(0, 2).map((word) => word[0]).join('').toUpperCase();
-}
-
 const onSite = (p) => p && p.active !== false && !isDelisted(p);
 
 // [{ slug, label, products }], A to Z. Products keep catalog order.
