@@ -655,6 +655,14 @@ describe('ProductPage variant photos', () => {
     expect(screen.getByRole('radio', { name: 'Berry' }).getAttribute('aria-checked')).toBe('true');
   });
 
+  it('leaves the office item code off a variety chip', () => {
+    render(page({ products: [{ ...P[0], variants: ['Berry (11065)', 'Wine (11066)', 'Wine, wood tip (673)'] }] }));
+    expect(screen.getByRole('radio', { name: 'Berry' })).toBeTruthy();
+    expect(screen.getByRole('radio', { name: 'Wine' })).toBeTruthy();
+    expect(screen.getByRole('radio', { name: 'Wine, wood tip' })).toBeTruthy();
+    expect(screen.queryByRole('radio', { name: 'Berry (11065)' })).toBeNull();
+  });
+
   it('keeps a single photo, with no next button, when every flavor uses the same picture', () => {
     render(page({ products: [{ ...flavored, variantImages: { Wine: flavored.variantImages.Berry, Grape: flavored.variantImages.Berry } }] }));
     expect(screen.queryByRole('button', { name: 'Next photo' })).toBeNull();

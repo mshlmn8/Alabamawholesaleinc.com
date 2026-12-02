@@ -7,7 +7,7 @@
 // direction, old key to new label and new key to old label.
 
 import { SKU_ALIASES, VARIANT_ALIASES } from '../data/catalogAliases.js';
-import { mergedLine } from '../data/mergedLines.js';
+import { mergedLine, renamedVariant } from '../data/mergedLines.js';
 import { MAX_QTY } from './quantity.js';
 
 // Object.hasOwn is newer than the browsers the build targets (Safari 14).
@@ -17,6 +17,20 @@ export function variantList(product) {
   const raw = product?.variants;
   if (!Array.isArray(raw)) return [];
   return raw.map((v) => String(v).trim()).filter(Boolean);
+}
+
+// A trailing " (11065)" is an office item code, not a quantity. Buyers see
+// the name. The code is left on screen only when dropping it would make two
+// varieties on the same product read the same.
+const ITEM_CODE = /\s*\(\d+\)\s*$/;
+export function shownVariant(label, variants) {
+  const text = String(label ?? '').trim();
+  if (!text) return text;
+  const shown = text.replace(ITEM_CODE, '').trim();
+  if (!shown || shown === text) return text;
+  const list = (Array.isArray(variants) ? variants : []).map((v) => String(v).trim()).filter(Boolean);
+  const twins = (list.length ? list : [text]).filter((v) => v.replace(ITEM_CODE, '').trim().toLowerCase() === shown.toLowerCase());
+  return twins.length === 1 ? shown : text;
 }
 
 export function variantSlug(label) {
@@ -126,6 +140,18 @@ export function matchVariant(product, slugOrLabel) {
   const bySlug = (slug) => labels.find((label) => variantSlug(label) === slug) || null;
   const direct = bySlug(needle);
   if (direct) return { found: true, variant: direct };
+  const renamed = renamedVariant(product?.id, needle);
+  if (renamed) {
+    const label = bySlug(variantSlug(renamed));
+    if (label) return { found: true, variant: label };
+  }
+  // A label whose office code was dropped ("Berry (11065)" is now "Berry").
+  // Only when one variety has that name, so "Wine (673)" is not read as "Wine".
+  const coded = needle.match(/^(.*)-(\d+)$/);
+  if (coded) {
+    const hits = labels.filter((label) => variantSlug(label) === coded[1]);
+    if (hits.length === 1) return { found: true, variant: hits[0] };
+  }
   const aliases = VARIANT_ALIASES[Number(product?.id)];
   if (!aliases) return none;
   if (has(aliases, needle)) {
@@ -505,7 +531,7 @@ export function resolveCartItems(cart, products, { settled = true, known = [], o
       variant,
       needsVariant: false,
       unavailable: offered ? null : 'variant',
-      name: variant ? `${product.name} — ${variant}` : product.name,
+      name: variant ? `${product.name} — ${shownVariant(variant, variants)}` : product.name,
       sku: variantSku(product.sku, variant),
       sellUnit: product.sellUnit || '',
       cat: product.cat,

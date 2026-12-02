@@ -16,7 +16,7 @@ export const MERGED_LINES = Object.freeze({
   626: Object.freeze({ productId: 854, variant: 'Regular (675)' }),
   694: Object.freeze({ productId: 854, variant: 'Regular nice price (12030)' }),
   732: Object.freeze({ productId: 854, variant: 'Sweet plastic (13407)' }),
-  1042: Object.freeze({ productId: 854, variant: 'Wine (9554)' }),
+  1042: Object.freeze({ productId: 854, variant: 'Wine, 99¢' }),
   // Black & Mild 5-pack → #702
   623: Object.freeze({ productId: 702, variant: 'Regular (668)' }),
   653: Object.freeze({ productId: 702, variant: null }),
@@ -27,7 +27,7 @@ export const MERGED_LINES = Object.freeze({
   662: Object.freeze({ productId: 681, variant: 'Wine (11066)' }),
   // Swisher Sweets minis → #712
   1762: Object.freeze({ productId: 712, variant: null }),
-  2298: Object.freeze({ productId: 712, variant: 'Grape (10410)' }),
+  2298: Object.freeze({ productId: 712, variant: 'Grape, 3/$1.79' }),
   1575: Object.freeze({ productId: 712, variant: 'Diamond 6-pack (6074)' }),
   1477: Object.freeze({ productId: 712, variant: 'Buy one get one (1589)' }),
   // Scales, one parent per brand name.
@@ -49,4 +49,35 @@ export const MERGED_LINES = Object.freeze({
 
 export function mergedLine(id) {
   return MERGED_LINES[Number(id)] || null;
+}
+
+// Varieties whose office code was the only thing telling them apart. The
+// stored name is now the tip or the deal. A saved line still carrying the
+// old slug resolves to that name.
+export const VARIANT_RENAMES = Object.freeze({
+  854: Object.freeze({
+    'wine-673': 'Wine, wood tip',
+    'wine-12761': 'Wine, $1.19',
+    'wine-9554': 'Wine, 99¢',
+    'sweet-9344': 'Sweet, plastic tip',
+    'sweet-10356': 'Sweet, plastic tip, $1.19',
+    'sweet-11255': 'Sweet, nice price',
+    'casino-9411': 'Casino, plastic tip',
+    'casino-11439': 'Casino, nice price',
+    'jazz-10311': 'Jazz, plastic tip, $1.19',
+    'jazz-1585': 'Jazz, wood tip',
+    'reg-10432': 'Regular, $1.19',
+  }),
+  702: Object.freeze({
+    'wine-664': 'Wine, wood tip',
+    'original-666': 'Original, wood tip',
+    'original-6257': 'Original, filter tip',
+  }),
+  712: Object.freeze({
+    'grape-10410': 'Grape, 3/$1.79',
+  }),
+});
+
+export function renamedVariant(productId, slug) {
+  return VARIANT_RENAMES[Number(productId)]?.[slug] || null;
 }

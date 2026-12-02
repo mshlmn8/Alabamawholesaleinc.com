@@ -90,7 +90,7 @@
 
 import { useRef, useState } from 'react';
 import {
-  informativeVariant, isVariantAvailable, lineKey, optionCountLabel, requiresVariantChoice, variantAxis, variantList,
+  informativeVariant, isVariantAvailable, lineKey, optionCountLabel, requiresVariantChoice, shownVariant, variantAxis, variantList,
 } from '../lib/lines.js';
 import { PRICE_FAILED_SENTENCE, pctText, priceDidNotLoad, priceLabel, tierName, variantPriceRange } from '../lib/pricing.js';
 import { CHECKING_ACCOUNT_TEXT, PRICES_NEED_PROFILE, PRICE_LOCK, accountStatus } from '../lib/accountStatus.js';
@@ -174,6 +174,7 @@ export function ProductPage({
   // Shown from the bundled copy while the first live load runs (AW-232).
   const provisional = catalogStatus === 'loading' && !catalogSettled;
   const variants = variantList(p);
+  const labelOf = (v) => shownVariant(v, variants);
   const axis = variantAxis(p);
   const available = (v) => isVariantAvailable(p, v);
   const choiceRequired = requiresVariantChoice(p);
@@ -318,7 +319,7 @@ export function ProductPage({
     const added = addLine(p.id, selected, desiredQty);
     if (!added) return;
     const target = BASKET.noun;
-    const what = `${p.name}${selected ? ` — ${selected}` : ''}`;
+    const what = `${p.name}${selected ? ` — ${labelOf(selected)}` : ''}`;
     // A line already near the limit takes only what fits (AW-013).
     const count = added.capped ? Math.max(0, added.qty - qty) : desiredQty;
     const text = count > 0
@@ -358,7 +359,7 @@ export function ProductPage({
     </div>
   ) : addRow;
   const inCartNote = qty > 0
-    ? <p key="in-cart" className="in-cart-note"><span>{`Already in ${BASKET.noun}: `}</span><strong>{qty}</strong><span>{selected ? ` · ${selected}` : ''}</span></p>
+    ? <p key="in-cart" className="in-cart-note"><span>{`Already in ${BASKET.noun}: `}</span><strong>{qty}</strong><span>{selected ? ` · ${labelOf(selected)}` : ''}</span></p>
     : null;
   // Nothing to price or add (NEW-052): in the price slot's frame, a sentence
   // in body type and the trade desk, first in either layout.
@@ -412,12 +413,12 @@ export function ProductPage({
             <div className="variant-chips" role="radiogroup" ref={chipsRef} aria-labelledby="pd-variant-label" aria-required="true"
                  aria-invalid={variantError || undefined} aria-describedby={variantError ? 'pd-variant-error' : undefined} onKeyDown={onChipKeyDown}>
               {variants.map(v => (
-                <button key={v} type="button" role="radio" aria-checked={selected === v} tabIndex={v === tabStop ? 0 : -1} disabled={!available(v)} onClick={() => choose(v)}>{available(v) ? v : `${v} (not available)`}</button>
+                <button key={v} type="button" role="radio" aria-checked={selected === v} tabIndex={v === tabStop ? 0 : -1} disabled={!available(v)} onClick={() => choose(v)}>{available(v) ? labelOf(v) : `${labelOf(v)} (not available)`}</button>
               ))}
             </div>
           )}
           {variantError && <p id="pd-variant-error" className="form-error" role="alert">{`Select a ${axis.noun} before adding this product.`}</p>}
-          {soleShown && <p className="pd-desc">{`${axis.label}: ${soleShown}${soleUnavailable ? ' (not available)' : ''}`}</p>}
+          {soleShown && <p className="pd-desc">{`${axis.label}: ${labelOf(soleShown)}${soleUnavailable ? ' (not available)' : ''}`}</p>}
           {savedQty > 0 && !noneAvailable && <p className="pd-saved">{`From your last visit: quantity ${savedQty}.${choiceRequired ? ` Choose a ${axis.noun}, then add it.` : ''}`}</p>}
           {/* Price, quantity and add, "Already in": price first on a
               desktop, the add row first in the compact layout (AW-150);

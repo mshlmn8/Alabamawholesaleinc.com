@@ -32,7 +32,7 @@
 // is left to fill in, since the list itself goes away.
 
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
-import { resolveSkuLine } from '../../lib/lines.js';
+import { resolveSkuLine, shownVariant } from '../../lib/lines.js';
 import { BASKET } from '../../data/terms.js';
 import { brandLabel, formatMoney } from '../../lib/format.js';
 import { lineTotal, priceLabel } from '../../lib/pricing.js';
@@ -91,7 +91,7 @@ const PASTE_EMPTY = 'Paste at least one line: a SKU, then its quantity.';
 // with nothing typed.
 export function skuResultText(res) {
   switch (res?.status) {
-    case 'ok': return `${res.product.name}${res.variant ? ` — ${res.variant}` : ''} matched.`;
+    case 'ok': return `${res.product.name}${res.variant ? ` — ${shownVariant(res.variant, res.product.variants)}` : ''} matched.`;
     case 'not-found': return 'Not in the catalog.';
     case 'choose-variant': return `Choose a variant of ${res.product.name}.`;
     case 'choose-product': return 'Choose a product: more than one has this code.';
@@ -277,7 +277,7 @@ export function QuickReorder({ products, addLines, onOpenCart, isApprovedBuyer, 
             <div className="qr-status" id={statusId}>
               {res.status === 'ok' && (
                 <p className="qr-match">
-                  <b>{`${res.product.name}${res.variant ? ` — ${res.variant}` : ''}`}</b>
+                  <b>{`${res.product.name}${res.variant ? ` — ${shownVariant(res.variant, res.product.variants)}` : ''}`}</b>
                   {brandLabel(res.product.brand) ? <small>{brandLabel(res.product.brand)}</small> : null}
                   {isApprovedBuyer && <span className="qr-price">{price}</span>}
                 </p>
@@ -302,7 +302,7 @@ export function QuickReorder({ products, addLines, onOpenCart, isApprovedBuyer, 
                   <span>{`${res.product.name} — which variant?`}</span>
                   <select ref={fieldRef(row.key, 'choice')} value="" onChange={(e) => choose(row, { variant: e.target.value })}>
                     <option value="" disabled>Choose a variant…</option>
-                    {res.variants.map((v, vi) => <option key={`${v}-${vi}`} value={v}>{v}</option>)}
+                    {res.variants.map((v, vi) => <option key={`${v}-${vi}`} value={v}>{shownVariant(v, res.variants)}</option>)}
                   </select>
                 </label>
               )}

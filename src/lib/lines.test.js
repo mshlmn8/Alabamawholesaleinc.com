@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import {
   DEFAULT_AXIS, canonicalLineKey, canonicalVariant, informativeVariant, isVariantAvailable, lineKey, linesFromOrder, matchVariant,
   normalizeCart, normalizeOrder, normalizeSku, orderedLineKeys, parseLineKey, resolveCartItems, resolveSkuLine, variantAxis,
-  variantCount, variantSku, requiresVariantChoice,
+  variantCount, variantSku, requiresVariantChoice, shownVariant,
 } from './lines.js';
 import { SKU_ALIASES, VARIANT_ALIASES } from '../data/catalogAliases.js';
 import { ALL_PRODUCTS, PRODUCTS } from '../data/products.js';
@@ -480,6 +480,22 @@ describe('the codes 20261012130000_catalog_fixups.sql completes (AW-135)', () =>
         needsVariant: 0,
       });
     }
+  });
+
+  it('hides an office item code on a variety, and keeps it when two varieties would read the same', () => {
+    expect(shownVariant('Berry (11065)', ['Berry (11065)', 'Wine (11066)'])).toBe('Berry');
+    expect(shownVariant('BCM-150 (10141)', ['BCM-150 (10141)', 'AWS-220 (11192)'])).toBe('BCM-150');
+    expect(shownVariant('Wine (671)', ['Wine (671)', 'Wine (673)'])).toBe('Wine (671)');
+    expect(shownVariant('Wine, wood tip (673)', ['Wine (671)', 'Wine, wood tip (673)'])).toBe('Wine, wood tip');
+    expect(shownVariant('Red', ['Red', 'Diamond'])).toBe('Red');
+  });
+
+  it('resolves a variety that was renamed off a shared office code', () => {
+    const mild = { id: 854, sku: 'AW-LINE-854', name: 'Black & Mild 25 count', active: true, variants: ['Wine', 'Wine, $1.19'] };
+    expect(canonicalVariant(mild, 'Wine (12761)')).toBe('Wine, $1.19');
+    expect(canonicalVariant(mild, 'Wine (671)')).toBe('Wine');
+    const blk = { id: 681, sku: '11065', name: 'Swisher Sweets BLK cigarillos', active: true, variants: ['Berry', 'Wine'] };
+    expect(canonicalVariant(blk, 'Berry (11065)')).toBe('Berry');
   });
 
   it('reorders a folded office row as the parent variety it became', () => {

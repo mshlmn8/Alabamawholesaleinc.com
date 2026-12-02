@@ -4,8 +4,8 @@
 --
 -- Every database update the live Supabase project doesn't have yet, in order,
 -- in one file. The live project has the updates up to and including
--- 20260927180000_application_documents.sql; this file has the 46 after it
--- (20261008190000 to 20261202200000), then the product seed.
+-- 20260927180000_application_documents.sql; this file has the 47 after it
+-- (20261008190000 to 20261202210000), then the product seed.
 --
 -- How to run it (SETUP.md, part A): back up the database first. Then in
 -- Supabase open SQL Editor, start a new query, paste this whole file and
@@ -72,7 +72,8 @@
 --   44. 20261202141500_restore_homepage_tags.sql
 --   45. 20261202150000_clear_homepage_standin_tags.sql
 --   46. 20261202200000_group_variant_lines.sql
---   47. products.sql (the product seed)
+--   47. 20261202210000_hide_variant_item_codes.sql
+--   48. products.sql (the product seed)
 
 -- =============================================================================
 -- Check: is this the live database, without these updates yet?
@@ -91,7 +92,7 @@ begin
 end $$;
 
 -- =============================================================================
--- 1 of 47: 20261008190000_quote_tobacco_license.sql
+-- 1 of 48: 20261008190000_quote_tobacco_license.sql
 -- supabase/migrations/20261008190000_quote_tobacco_license.sql, word for word.
 -- =============================================================================
 
@@ -248,7 +249,7 @@ revoke all on function public.submit_quote(text, text, text, text, text, text, d
 grant execute on function public.submit_quote(text, text, text, text, text, text, date, text, text, text, text, text, jsonb, text, text, boolean) to anon, authenticated;
 
 -- =============================================================================
--- 2 of 47: 20261008191000_profile_store_address.sql
+-- 2 of 48: 20261008191000_profile_store_address.sql
 -- supabase/migrations/20261008191000_profile_store_address.sql, word for word.
 -- =============================================================================
 
@@ -294,7 +295,7 @@ end;
 $$;
 
 -- =============================================================================
--- 3 of 47: 20261008192000_profile_self_update_guard.sql
+-- 3 of 48: 20261008192000_profile_self_update_guard.sql
 -- supabase/migrations/20261008192000_profile_self_update_guard.sql, word for word.
 -- =============================================================================
 
@@ -329,7 +330,7 @@ create trigger a_protect_profile_columns
   for each row execute function public.protect_profile_columns();
 
 -- =============================================================================
--- 4 of 47: 20261008193000_profile_approval_audit.sql
+-- 4 of 48: 20261008193000_profile_approval_audit.sql
 -- supabase/migrations/20261008193000_profile_approval_audit.sql, word for word.
 -- =============================================================================
 
@@ -496,7 +497,7 @@ create policy application_documents_owner_delete on storage.objects
   );
 
 -- =============================================================================
--- 5 of 47: 20261008194000_strip_signup_metadata.sql
+-- 5 of 48: 20261008194000_strip_signup_metadata.sql
 -- supabase/migrations/20261008194000_strip_signup_metadata.sql, word for word.
 -- =============================================================================
 
@@ -548,7 +549,7 @@ end;
 $$;
 
 -- =============================================================================
--- 6 of 47: 20261008195000_application_consent.sql
+-- 6 of 48: 20261008195000_application_consent.sql
 -- supabase/migrations/20261008195000_application_consent.sql, word for word.
 -- =============================================================================
 
@@ -615,7 +616,7 @@ end;
 $$;
 
 -- =============================================================================
--- 7 of 47: 20261008200000_variant_prices_and_quote_workflow.sql
+-- 7 of 48: 20261008200000_variant_prices_and_quote_workflow.sql
 -- supabase/migrations/20261008200000_variant_prices_and_quote_workflow.sql, word for word.
 -- =============================================================================
 
@@ -826,7 +827,7 @@ grant execute on function public.admin_price_order(uuid, jsonb) to authenticated
 grant execute on function public.admin_convert_quote(uuid, uuid) to authenticated;
 
 -- =============================================================================
--- 8 of 47: 20261009100000_price_boundary.sql
+-- 8 of 48: 20261009100000_price_boundary.sql
 -- supabase/migrations/20261009100000_price_boundary.sql, word for word.
 -- =============================================================================
 
@@ -1133,7 +1134,7 @@ alter table public.profiles
 -- alter table public.products alter column price set not null;
 
 -- =============================================================================
--- 9 of 47: 20261009110000_variant_model.sql
+-- 9 of 48: 20261009110000_variant_model.sql
 -- supabase/migrations/20261009110000_variant_model.sql, word for word.
 -- =============================================================================
 
@@ -1657,7 +1658,7 @@ where p.id = v.id and p.description = v.old_text;
 -- alter table public.products drop column if exists variant_axis;
 
 -- =============================================================================
--- 10 of 47: 20261009120000_catalog_corrections.sql
+-- 10 of 48: 20261009120000_catalog_corrections.sql
 -- supabase/migrations/20261009120000_catalog_corrections.sql, word for word.
 -- =============================================================================
 
@@ -2588,7 +2589,7 @@ where p.id = v.id
 -- where p.id = v.id and p.sku = v.new_sku;
 
 -- =============================================================================
--- 11 of 47: 20261009130000_submit_quote_v3.sql
+-- 11 of 48: 20261009130000_submit_quote_v3.sql
 -- supabase/migrations/20261009130000_submit_quote_v3.sql, word for word.
 -- =============================================================================
 
@@ -3043,7 +3044,7 @@ grant execute on function public.submit_quote(text, text, text, text, text, text
 -- drop table if exists public.quote_throttle;
 
 -- =============================================================================
--- 12 of 47: 20261009140000_profile_and_document_boundaries.sql
+-- 12 of 48: 20261009140000_profile_and_document_boundaries.sql
 -- supabase/migrations/20261009140000_profile_and_document_boundaries.sql, word for word.
 -- =============================================================================
 
@@ -3446,7 +3447,7 @@ create policy application_documents_owner_update on storage.objects
 --   set search_path = public as $$ select coalesce((select role = 'admin' from public.profiles where id = auth.uid()), false); $$;
 
 -- =============================================================================
--- 13 of 47: 20261009150000_quote_workflow.sql
+-- 13 of 48: 20261009150000_quote_workflow.sql
 -- supabase/migrations/20261009150000_quote_workflow.sql, word for word.
 -- =============================================================================
 
@@ -3708,7 +3709,7 @@ grant execute on function public.admin_convert_quote(uuid, uuid) to authenticate
 --   20261008200000 definition
 
 -- =============================================================================
--- 14 of 47: 20261010120000_admin_product_editor.sql
+-- 14 of 48: 20261010120000_admin_product_editor.sql
 -- supabase/migrations/20261010120000_admin_product_editor.sql, word for word.
 -- =============================================================================
 
@@ -3912,7 +3913,7 @@ create policy product_images_admin_delete on storage.objects
 -- drop sequence if exists public.products_id_seq;
 
 -- =============================================================================
--- 15 of 47: 20261010121000_admin_bulk_products.sql
+-- 15 of 48: 20261010121000_admin_bulk_products.sql
 -- supabase/migrations/20261010121000_admin_bulk_products.sql, word for word.
 -- =============================================================================
 
@@ -4108,7 +4109,7 @@ alter table public.pricing_tiers add constraint pricing_tiers_discount_range
 -- drop function if exists public.admin_bulk_adjust_prices(integer[], numeric, numeric, boolean);
 
 -- =============================================================================
--- 16 of 47: 20261010122000_order_operations.sql
+-- 16 of 48: 20261010122000_order_operations.sql
 -- supabase/migrations/20261010122000_order_operations.sql, word for word.
 -- =============================================================================
 
@@ -4403,7 +4404,7 @@ end $$;
 -- drop table if exists public.order_events;
 
 -- =============================================================================
--- 17 of 47: 20261010130000_catalog_apostrophes.sql
+-- 17 of 48: 20261010130000_catalog_apostrophes.sql
 -- supabase/migrations/20261010130000_catalog_apostrophes.sql, word for word.
 -- =============================================================================
 
@@ -4445,7 +4446,7 @@ update public.products set brand = 'Reese''s' where id = 166 and brand = 'Reese�
 -- update public.products set brand = 'Reese’s' where id = 166 and brand = 'Reese''s';
 
 -- =============================================================================
--- 18 of 47: 20261010131000_photo_filenames.sql
+-- 18 of 48: 20261010131000_photo_filenames.sql
 -- supabase/migrations/20261010131000_photo_filenames.sql, word for word.
 -- =============================================================================
 
@@ -4510,7 +4511,7 @@ update public.products p
 --    and p.img = v.new_img;
 
 -- =============================================================================
--- 19 of 47: 20261011110000_order_item_hints.sql
+-- 19 of 48: 20261011110000_order_item_hints.sql
 -- supabase/migrations/20261011110000_order_item_hints.sql, word for word.
 -- =============================================================================
 
@@ -4658,7 +4659,7 @@ revoke all on function public.enforce_order_item_price() from public, anon, auth
 -- revoke all on function public.enforce_order_item_price() from public, anon, authenticated;
 
 -- =============================================================================
--- 20 of 47: 20261011111000_profile_role_audit.sql
+-- 20 of 48: 20261011111000_profile_role_audit.sql
 -- supabase/migrations/20261011111000_profile_role_audit.sql, word for word.
 -- =============================================================================
 
@@ -4754,7 +4755,7 @@ revoke all on function public.log_profile_status() from public, anon, authentica
 -- alter table public.profile_status_log drop column if exists old_role, drop column if exists new_role;
 
 -- =============================================================================
--- 21 of 47: 20261011130000_catalog_names.sql
+-- 21 of 48: 20261011130000_catalog_names.sql
 -- supabase/migrations/20261011130000_catalog_names.sql, word for word.
 -- =============================================================================
 
@@ -4846,7 +4847,7 @@ update public.products set name = 'Gold Band lubricants' where id = 355 and name
 -- update public.products set name = 'Gold Band' where id = 355 and name = 'Gold Band lubricants';
 
 -- =============================================================================
--- 22 of 47: 20261011131000_home_slides.sql
+-- 22 of 48: 20261011131000_home_slides.sql
 -- supabase/migrations/20261011131000_home_slides.sql, word for word.
 -- =============================================================================
 
@@ -5019,7 +5020,7 @@ where not exists (select 1 from public.home_slides);
 -- drop function if exists public.stamp_home_slide_editor();
 
 -- =============================================================================
--- 23 of 47: 20261012100000_document_storage_lock.sql
+-- 23 of 48: 20261012100000_document_storage_lock.sql
 -- supabase/migrations/20261012100000_document_storage_lock.sql, word for word.
 -- =============================================================================
 
@@ -5086,7 +5087,7 @@ where id = 'application-documents';
 -- where id = 'application-documents';
 
 -- =============================================================================
--- 24 of 47: 20261012110000_carts.sql
+-- 24 of 48: 20261012110000_carts.sql
 -- supabase/migrations/20261012110000_carts.sql, word for word.
 -- =============================================================================
 
@@ -5216,7 +5217,7 @@ grant all on public.carts to service_role;
 -- drop function if exists public.cart_lines_valid(jsonb);
 
 -- =============================================================================
--- 25 of 47: 20261012120000_product_description_hidden.sql
+-- 25 of 48: 20261012120000_product_description_hidden.sql
 -- supabase/migrations/20261012120000_product_description_hidden.sql, word for word.
 -- =============================================================================
 
@@ -5264,7 +5265,7 @@ grant select (description_hidden) on public.products to anon, authenticated;
 -- alter table public.products drop column if exists description_hidden;
 
 -- =============================================================================
--- 26 of 47: 20261012130000_catalog_fixups.sql
+-- 26 of 48: 20261012130000_catalog_fixups.sql
 -- supabase/migrations/20261012130000_catalog_fixups.sql, word for word.
 -- =============================================================================
 
@@ -5372,7 +5373,7 @@ update public.products set sell_unit = 'single' where id in (16, 340) and sell_u
 -- update public.products set sell_unit = '' where id in (16, 340) and sell_unit = 'single';
 
 -- =============================================================================
--- 27 of 47: 20261012140000_admin_import_create.sql
+-- 27 of 48: 20261012140000_admin_import_create.sql
 -- supabase/migrations/20261012140000_admin_import_create.sql, word for word.
 -- =============================================================================
 
@@ -5554,7 +5555,7 @@ grant execute on function public.admin_import_products_v2(jsonb) to authenticate
 -- drop function if exists public.admin_import_products_v2(jsonb);
 
 -- =============================================================================
--- 28 of 47: 20261014100000_delist_kratom_mushroom.sql
+-- 28 of 48: 20261014100000_delist_kratom_mushroom.sql
 -- supabase/migrations/20261014100000_delist_kratom_mushroom.sql, word for word.
 -- =============================================================================
 
@@ -5612,7 +5613,7 @@ where id in (69, 70, 71, 72, 73, 74, 75, 76, 258, 281, 285, 288, 289, 293, 296, 
 --   and not active;
 
 -- =============================================================================
--- 29 of 47: 20261014101000_catalog_owner_answers.sql
+-- 29 of 48: 20261014101000_catalog_owner_answers.sql
 -- supabase/migrations/20261014101000_catalog_owner_answers.sql, word for word.
 -- =============================================================================
 
@@ -5693,7 +5694,7 @@ update public.products set description = 'Uncle Al''s cookies, from the cookie l
 -- update public.products set sub = 'Wellness Pills' where id = 219 and sub = 'Gifts';
 
 -- =============================================================================
--- 30 of 47: 20261014110000_home_slides_warehouse_reel.sql
+-- 30 of 48: 20261014110000_home_slides_warehouse_reel.sql
 -- supabase/migrations/20261014110000_home_slides_warehouse_reel.sql, word for word.
 -- =============================================================================
 
@@ -5782,7 +5783,7 @@ end $$;
 -- end $$;
 
 -- =============================================================================
--- 31 of 47: 20261014111000_orders_approved_accounts_only.sql
+-- 31 of 48: 20261014111000_orders_approved_accounts_only.sql
 -- supabase/migrations/20261014111000_orders_approved_accounts_only.sql, word for word.
 -- =============================================================================
 
@@ -6156,7 +6157,7 @@ grant execute on function public.submit_quote(text, text, text, text, text, text
 -- drop function public.require_ordering_account();
 
 -- =============================================================================
--- 32 of 47: 20261014120000_staff_role.sql
+-- 32 of 48: 20261014120000_staff_role.sql
 -- supabase/migrations/20261014120000_staff_role.sql, word for word.
 -- =============================================================================
 
@@ -6899,7 +6900,7 @@ grant execute on function public.admin_import_products_v2(jsonb) to authenticate
 -- drop function if exists public.is_staff_or_admin();
 
 -- =============================================================================
--- 33 of 47: 20261014121000_site_settings.sql
+-- 33 of 48: 20261014121000_site_settings.sql
 -- supabase/migrations/20261014121000_site_settings.sql, word for word.
 -- =============================================================================
 
@@ -7076,7 +7077,7 @@ insert into public.site_settings (id) values (true) on conflict (id) do nothing;
 -- drop function if exists public.site_settings_lines_ok(text[], integer, integer);
 
 -- =============================================================================
--- 34 of 47: 20261103120000_stage2_product_photos.sql
+-- 34 of 48: 20261103120000_stage2_product_photos.sql
 -- supabase/migrations/20261103120000_stage2_product_photos.sql, word for word.
 -- =============================================================================
 
@@ -7132,7 +7133,7 @@ update public.products p
 --    and p.img = v.new_img;
 
 -- =============================================================================
--- 35 of 47: 20261103140000_stage2_more_photos.sql
+-- 35 of 48: 20261103140000_stage2_more_photos.sql
 -- supabase/migrations/20261103140000_stage2_more_photos.sql, word for word.
 -- =============================================================================
 
@@ -7219,7 +7220,7 @@ update public.products p
 --    and p.img = v.new_img;
 
 -- =============================================================================
--- 36 of 47: 20261106033000_missing_packshots.sql
+-- 36 of 48: 20261106033000_missing_packshots.sql
 -- supabase/migrations/20261106033000_missing_packshots.sql, word for word.
 -- =============================================================================
 
@@ -7267,7 +7268,7 @@ update public.products p
 --    and p.img = v.new_img;
 
 -- =============================================================================
--- 37 of 47: 20261123164000_drop_sold_by_descriptions.sql
+-- 37 of 48: 20261123164000_drop_sold_by_descriptions.sql
 -- supabase/migrations/20261123164000_drop_sold_by_descriptions.sql, word for word.
 -- =============================================================================
 
@@ -7292,7 +7293,7 @@ update public.products set description = 'Paper towel rolls.' where id = 123 and
 update public.products set description = 'Bath tissue in single rolls.' where id = 124 and description = 'Bath tissue in single rolls, sold by the case.';
 
 -- =============================================================================
--- 38 of 47: 20261127030000_manufacturer_style_descriptions.sql
+-- 38 of 48: 20261127030000_manufacturer_style_descriptions.sql
 -- supabase/migrations/20261127030000_manufacturer_style_descriptions.sql, word for word.
 -- =============================================================================
 
@@ -7926,7 +7927,7 @@ update public.products set description = 'Sport water, bottled water.' where id 
 update public.products set description = 'Topo Chico, bottled water.' where id = 620 and description = 'Topo Chico from the water line in our Drinks & Bags department.';
 
 -- =============================================================================
--- 39 of 47: 20261201160000_office_price_import.sql
+-- 39 of 48: 20261201160000_office_price_import.sql
 -- supabase/migrations/20261201160000_office_price_import.sql, word for word.
 -- =============================================================================
 
@@ -8057,7 +8058,7 @@ revoke all on function public.admin_import_office_items(jsonb) from public, anon
 grant execute on function public.admin_import_office_items(jsonb) to authenticated, service_role;
 
 -- =============================================================================
--- 40 of 47: 20261202063000_novelty_packshots.sql
+-- 40 of 48: 20261202063000_novelty_packshots.sql
 -- supabase/migrations/20261202063000_novelty_packshots.sql, word for word.
 -- =============================================================================
 
@@ -8168,7 +8169,7 @@ update public.products p
 -- alter table public.products drop column if exists variant_images;
 
 -- =============================================================================
--- 41 of 47: 20261202070000_more_packshots.sql
+-- 41 of 48: 20261202070000_more_packshots.sql
 -- supabase/migrations/20261202070000_more_packshots.sql, word for word.
 -- =============================================================================
 
@@ -8360,7 +8361,7 @@ update public.products p
 update public.products set variant_images = jsonb_build_object('Drella Cdt (11886)', 'p2147-drella-cdt.png'), updated_at = now() where id = 2147 and img is null;
 
 -- =============================================================================
--- 42 of 47: 20261202073000_tobacco_packshots_a.sql
+-- 42 of 48: 20261202073000_tobacco_packshots_a.sql
 -- supabase/migrations/20261202073000_tobacco_packshots_a.sql, word for word.
 -- =============================================================================
 
@@ -8413,7 +8414,7 @@ update public.products set variant_images = variant_images || jsonb_build_object
 update public.products set variant_images = variant_images || jsonb_build_object('Russian Cream (10341)', 'p1645-russian-cream.jpg'), updated_at = now() where id = 1645 and img is null;
 
 -- =============================================================================
--- 43 of 47: 20261202080000_candy_packshots.sql
+-- 43 of 48: 20261202080000_candy_packshots.sql
 -- supabase/migrations/20261202080000_candy_packshots.sql, word for word.
 -- =============================================================================
 
@@ -8500,7 +8501,7 @@ update public.products set variant_images = variant_images || jsonb_build_object
 update public.products set variant_images = variant_images || jsonb_build_object('Mint (590)', 'p1556-mint.jpg', 'Rainbow (589)', 'p1556-rainbow.jpg'), updated_at = now() where id = 1556 and img is null;
 
 -- =============================================================================
--- 44 of 47: 20261202141500_restore_homepage_tags.sql
+-- 44 of 48: 20261202141500_restore_homepage_tags.sql
 -- supabase/migrations/20261202141500_restore_homepage_tags.sql, word for word.
 -- =============================================================================
 
@@ -8543,7 +8544,7 @@ update public.products p
    and p.tag is null;
 
 -- =============================================================================
--- 45 of 47: 20261202150000_clear_homepage_standin_tags.sql
+-- 45 of 48: 20261202150000_clear_homepage_standin_tags.sql
 -- supabase/migrations/20261202150000_clear_homepage_standin_tags.sql, word for word.
 -- =============================================================================
 
@@ -8559,7 +8560,7 @@ update public.products
    and tag is not null;
 
 -- =============================================================================
--- 46 of 47: 20261202200000_group_variant_lines.sql
+-- 46 of 48: 20261202200000_group_variant_lines.sql
 -- supabase/migrations/20261202200000_group_variant_lines.sql, word for word.
 -- =============================================================================
 
@@ -8743,7 +8744,130 @@ end
 $group$;
 
 -- =============================================================================
--- 47 of 47: products.sql
+-- 47 of 48: 20261202210000_hide_variant_item_codes.sql
+-- supabase/migrations/20261202210000_hide_variant_item_codes.sql, word for word.
+-- =============================================================================
+
+-- Take the office item code off variety labels ("Berry (11065)" becomes
+-- "Berry"). The storefront was printing that code on the chip. Where two
+-- varieties would then share a name, the tip or the deal is added instead
+-- ("Wine (673)" becomes "Wine, wood tip"), so the chip stays unique.
+--
+-- Prices, photos and unavailable lists move with the label. A label changes
+-- only while it still has the old text, so running this again changes
+-- nothing. A code is left in place when dropping it would make two varieties
+-- on that product read the same.
+--
+-- Reverse for the renamed collisions, while the new words are still these:
+-- update the label back, in products.variants, variant_images,
+-- unavailable_variants and product_variant_prices:
+--   Wine, wood tip (on 854) -> Wine (673)
+--   Wine, $1.19 -> Wine (12761)
+--   Wine, 99¢ -> Wine (9554)
+--   Sweet, plastic tip (on 854) -> Sweet (9344)
+--   Sweet, plastic tip, $1.19 -> Sweet (10356)
+--   Sweet, nice price -> Sweet (11255)
+--   Casino, plastic tip (on 854) -> Casino (9411)
+--   Casino, nice price -> Casino (11439)
+--   Jazz, plastic tip, $1.19 -> Jazz (10311)
+--   Jazz, wood tip -> Jazz (1585)
+--   Regular, $1.19 (on 854) -> Reg (10432)
+--   Wine, wood tip (on 702) -> Wine (664)
+--   Original, wood tip -> Original (666)
+--   Original, filter tip -> Original (6257)
+--   Grape, 3/$1.79 -> Grape (10410)
+-- The other codes were the trailing " (digits)" on an otherwise unique name.
+
+do $rename$
+declare
+  r record;
+begin
+  create temp table variant_rename (
+    product_id int not null,
+    old_label text not null,
+    new_label text not null
+  ) on commit drop;
+
+  insert into variant_rename (product_id, old_label, new_label) values
+    (854, 'Wine (673)', 'Wine, wood tip'),
+    (854, 'Wine (12761)', 'Wine, $1.19'),
+    (854, 'Wine (9554)', 'Wine, 99¢'),
+    (854, 'Sweet (9344)', 'Sweet, plastic tip'),
+    (854, 'Sweet (10356)', 'Sweet, plastic tip, $1.19'),
+    (854, 'Sweet (11255)', 'Sweet, nice price'),
+    (854, 'Casino (9411)', 'Casino, plastic tip'),
+    (854, 'Casino (11439)', 'Casino, nice price'),
+    (854, 'Jazz (10311)', 'Jazz, plastic tip, $1.19'),
+    (854, 'Jazz (1585)', 'Jazz, wood tip'),
+    (854, 'Reg (10432)', 'Regular, $1.19'),
+    (702, 'Wine (664)', 'Wine, wood tip'),
+    (702, 'Original (666)', 'Original, wood tip'),
+    (702, 'Original (6257)', 'Original, filter tip'),
+    (712, 'Grape (10410)', 'Grape, 3/$1.79');
+
+  -- After those, drop a trailing office code when the name left behind is
+  -- the only one on that product. The planned renames above count as the
+  -- name the sibling will have.
+  insert into variant_rename (product_id, old_label, new_label)
+  with labels as (
+    select p.id,
+           v.label,
+           coalesce(planned.new_label, v.label) as after_rename
+      from public.products p
+      cross join lateral jsonb_array_elements_text(p.variants) as v(label)
+      left join variant_rename planned
+        on planned.product_id = p.id and planned.old_label = v.label
+  ), shown as (
+    select id, label, after_rename,
+           regexp_replace(after_rename, '\s*\(\d+\)\s*$', '') as shown
+      from labels
+     where after_rename ~ '\s*\(\d+\)\s*$'
+       and regexp_replace(after_rename, '\s*\(\d+\)\s*$', '') <> ''
+  )
+  select s.id, s.label, s.shown
+    from shown s
+   where (
+     select count(*) from shown t where t.id = s.id and t.shown = s.shown
+   ) = 1;
+
+  for r in select * from variant_rename loop
+    update public.products
+       set variants = (
+             select coalesce(jsonb_agg(
+               case when e.v = r.old_label then r.new_label else e.v end
+               order by e.ord
+             ), '[]'::jsonb)
+             from jsonb_array_elements_text(variants) with ordinality as e(v, ord)
+           ),
+           variant_images = case
+             when variant_images ? r.old_label
+             then (variant_images - r.old_label) || jsonb_build_object(r.new_label, variant_images -> r.old_label)
+             else variant_images
+           end,
+           unavailable_variants = case
+             when unavailable_variants @> jsonb_build_array(r.old_label) then (
+               select jsonb_agg(
+                 case when e.v = r.old_label then r.new_label else e.v end
+                 order by e.ord
+               )
+               from jsonb_array_elements_text(unavailable_variants) with ordinality as e(v, ord)
+             )
+             else unavailable_variants
+           end,
+           updated_at = now()
+     where id = r.product_id
+       and variants @> jsonb_build_array(r.old_label);
+
+    update public.product_variant_prices
+       set variant = r.new_label
+     where product_id = r.product_id
+       and variant = r.old_label;
+  end loop;
+end
+$rename$;
+
+-- =============================================================================
+-- 48 of 48: products.sql
 -- supabase/seed/products.sql, word for word: adds the products whose id is new and
 -- never changes a product that is already there (prices, names and the
 -- active flag staff set in Admin stay as they are).

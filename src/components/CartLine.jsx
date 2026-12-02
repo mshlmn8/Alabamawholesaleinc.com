@@ -49,6 +49,7 @@
 
 import { useId, useState } from 'react';
 import { announce } from '../lib/announce.js';
+import { shownVariant } from '../lib/lines.js';
 import { focusLineSoon } from '../lib/focus.js';
 import { formatMoney } from '../lib/format.js';
 import { lineTotal, priceLabel } from '../lib/pricing.js';
@@ -78,9 +79,12 @@ function VariantChoice({ item: it, onChooseVariant }) {
       <label className="sr-only" htmlFor={id}>{`Choose a ${noun} for ${name}`}</label>
       <select id={id} value={picked} onChange={(event) => setPicked(event.target.value)}>
         <option value="" disabled>{`Choose a ${noun}…`}</option>
-        {it.variants.map((v) => (
-          <option key={v.label} value={v.label} disabled={!v.available}>{v.available ? v.label : `${v.label} (not available)`}</option>
-        ))}
+        {it.variants.map((v) => {
+          const shown = shownVariant(v.label, it.variants.map((row) => row.label));
+          return (
+            <option key={v.label} value={v.label} disabled={!v.available}>{v.available ? shown : `${shown} (not available)`}</option>
+          );
+        })}
       </select>
       <button className="button xs" type="button" disabled={!picked} onClick={set}>{`Set ${noun}`}</button>
     </span>
