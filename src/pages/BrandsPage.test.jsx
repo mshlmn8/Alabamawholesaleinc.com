@@ -1,11 +1,25 @@
 import { render, screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { PRODUCTS } from '../data/products.js';
+import { BrandList } from '../components/BrandList.jsx';
+import { brandLogo } from '../lib/brandLogos.js';
 import { catalogBrands, homeBrands } from '../lib/brands.js';
 import { BrandPage } from './BrandPage.jsx';
 import { BrandsPage } from './BrandsPage.jsx';
 import { HomePage } from './HomePage.jsx';
 import { departmentsFor } from '../lib/departments.js';
+
+describe('BrandList', () => {
+  it('shows the company logo and the brand’s full name, not initials', () => {
+    render(<BrandList brands={[{ slug: 'tide', label: 'Tide' }, { slug: 'swisher-sweets', label: 'Swisher Sweets' }]} />);
+    const tide = screen.getByRole('link', { name: 'Tide' });
+    expect(tide.querySelector('img').getAttribute('src')).toBe(brandLogo('tide'));
+    expect(tide.textContent).toContain('Tide');
+    const swisher = screen.getByRole('link', { name: 'Swisher Sweets' });
+    expect(swisher.textContent).toContain('Swisher Sweets');
+    expect(swisher.textContent).not.toContain('SS');
+  });
+});
 
 describe('BrandsPage', () => {
   it('lists every brand, and each one opens that brand', () => {

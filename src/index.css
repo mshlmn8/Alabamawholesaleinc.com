@@ -806,16 +806,17 @@ p > .text-link { min-height: 0; min-width: 0; }
 .dept-tile-link:focus-visible::after { outline: 3px solid var(--focus-ring); outline-offset: 3px; }
 
 /* Brands: a short row on the home page, and the same tiles on /brands.
-   The mark is the brand name or its initials, not a product photo. */
+   The mark is the company logo. The name stays beside it. */
 .brand-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--grid-gap); list-style: none; margin: 0; padding: 0; }
 .brand-tile { display: flex; align-items: center; gap: 12px; min-height: var(--tap); min-width: 0; padding: 10px 14px; background: var(--tile); color: var(--ink); border: 1px solid var(--line); border-radius: var(--radius-box); text-decoration: none; }
-.brand-mark { display: grid; place-items: center; flex: 0 0 2.75rem; width: 2.75rem; height: 2.75rem; border-radius: 50%; background: #fff; border: 1px solid var(--line); font-family: var(--display); font-size: .8rem; font-weight: 700; letter-spacing: -.02rem; line-height: 1; text-align: center; }
+.brand-mark { display: grid; place-items: center; flex: 0 0 6.5rem; width: 6.5rem; height: 3.25rem; padding: 5px 6px; border-radius: 8px; background: #fff; border: 1px solid var(--line); overflow: hidden; }
+.brand-mark img { display: block; width: 100%; height: 100%; object-fit: contain; }
 .brand-tile-name { min-width: 0; font-family: var(--display); font-size: 1.25rem; font-weight: 700; line-height: 1.05; letter-spacing: -.02rem; }
-/* The home row scrolls sideways. Each chip is the brand mark. */
+/* The home row scrolls sideways. Each chip is the logo and the name. */
 .brand-rail { display: flex; gap: 12px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-padding-inline: 2px; scrollbar-width: thin; }
 .brand-rail > li { flex: 0 0 auto; scroll-snap-align: start; }
-.brand-rail .brand-tile { flex-direction: column; justify-content: center; width: 6.5rem; gap: 8px; padding: 12px 8px; text-align: center; }
-.brand-rail .brand-mark { flex-basis: 3.25rem; width: 3.25rem; height: 3.25rem; font-size: .95rem; }
+.brand-rail .brand-tile { flex-direction: column; justify-content: center; width: 7.5rem; gap: 8px; padding: 12px 8px; text-align: center; }
+.brand-rail .brand-mark { flex-basis: 2.75rem; width: 100%; height: 2.75rem; }
 .brand-rail .brand-tile-name { font-size: .8125rem; }
 .brand-letter { margin: 28px 0 14px; font-size: var(--h3); }
 .brands-page > section:first-of-type .brand-letter { margin-top: 8px; }
@@ -2095,6 +2096,7 @@ input[type=search]::-webkit-search-cancel-button { -webkit-appearance: none; }
   .crumbs li { flex: none; }
   .brand-row:not(.brand-rail) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .brand-row:not(.brand-rail) .brand-tile { flex-direction: column; justify-content: center; text-align: center; gap: 8px; padding: 12px 8px; }
+  .brand-row:not(.brand-rail) .brand-mark { width: 100%; height: 3.25rem; }
   .brand-row:not(.brand-rail) .brand-tile-name { font-size: 1rem; }
   /* Shop by department is one sideways row of small tiles, about two and a
      half on screen. A sideways swipe stays on the row. */

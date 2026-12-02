@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { PRODUCTS } from '../data/products.js';
-import { brandBySlug, brandGroups, brandMark, brandPhoto, catalogBrands, homeBrands, HOME_BRAND_COUNT } from './brands.js';
+import { brandLogo } from './brandLogos.js';
+import { brandBySlug, brandGroups, brandPhoto, catalogBrands, homeBrands, HOME_BRAND_COUNT } from './brands.js';
 
 describe('catalogBrands', () => {
   const brands = catalogBrands(PRODUCTS);
@@ -30,12 +31,9 @@ describe('homeBrands', () => {
     expect(counts).toEqual([...counts].sort((a, b) => b - a));
   });
 
-  it('uses a short name as the mark and initials for a longer one', () => {
-    expect(brandMark('RAW')).toBe('RAW');
-    expect(brandMark("4K's")).toBe("4K's");
-    expect(brandMark('Swisher Sweets')).toBe('SS');
-    expect(brandMark('Black & Mild')).toBe('BM');
-    expect(brandMark('')).toBe('');
+  it('points a known company at its logo file and leaves the others unnamed', () => {
+    expect(brandLogo('tide')).toMatch(/^\/brand-logos\/tide\./);
+    expect(brandLogo('no-such-brand')).toBeNull();
     expect(brandPhoto({ products: [] })).toBeNull();
   });
 });
