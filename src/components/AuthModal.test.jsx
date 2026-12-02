@@ -7,24 +7,7 @@ import { act, fireEvent, render, screen } from '@testing-library/react';
 import { StrictMode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { AuthContext } from '../lib/auth.jsx';
-import { TERMS_VERSION } from '../data/content.js';
-import { FILE_TOO_LARGE_MESSAGE, uploadSelectedProof } from '../lib/documents.js';
 import { AuthModal, CHECKING_TIMEOUT_MS, RESEND_COOLDOWN_MS, RESEND_RATE_LIMITED } from './AuthModal.jsx';
-
-// The application's documents (AW-085): each test says how an upload goes;
-// by default every file goes up.
-const proofMock = vi.hoisted(() => ({ fail: {} }));
-vi.mock('../lib/documents.js', async (importOriginal) => ({
-  ...(await importOriginal()),
-  uploadSelectedProof: vi.fn(async (session, files) => {
-    const results = {};
-    for (const [type, file] of Object.entries(files || {})) {
-      if (!file) continue;
-      results[type] = proofMock.fail[type] ? { ok: false, error: proofMock.fail[type] } : { ok: true, record: { document_type: type } };
-    }
-    return { attempted: Object.keys(results).length > 0, results };
-  }),
-}));
 
 const SESSION = { access_token: 't', user: { id: 'u1', email: 'buyer@example.test' } };
 
@@ -52,15 +35,6 @@ function setup(initial, props = {}) {
   return { onClose, onSignOut, update, get value() { return value; } };
 }
 
-// A phone number the application accepts (AW-247); the form checks it before signUp.
-const typePhone = (value = '205-555-0199') => fireEvent.change(screen.getByLabelText('Phone'), { target: { value } });
-// The three selects start empty and are required (AW-091).
-const chooseSelects = () => {
-  fireEvent.change(screen.getByLabelText('Business type'), { target: { value: 'Smoke Shop' } });
-  fireEvent.change(screen.getByLabelText('Store state'), { target: { value: 'AL' } });
-  fireEvent.change(screen.getByLabelText('Expected monthly volume'), { target: { value: '$15K — $50K' } });
-};
-
 const signInWith = async () => {
   fireEvent.change(screen.getByLabelText('Business email'), { target: { value: 'buyer@example.test' } });
   fireEvent.change(screen.getByLabelText('Password'), { target: { value: 'test-password-1' } });
@@ -69,18 +43,10 @@ const signInWith = async () => {
 
 // Every answer the application requires: it checks them before it sends
 // (AW-173). `answers` replaces any of them, by label.
-const APPLICATION = {
-  'Your name': 'New Buyer', 'Business name': 'New Store', 'Business email': 'new@example.test', Phone: '205-555-0199',
-  Password: 'test-password-1', 'Federal EIN': '12-3456789', 'State retail tobacco license #': 'TL-TEST', 'Resale certificate #': 'RS-TEST',
-  'Store street address': '1 Test Way', City: 'Testville', ZIP: '35203',
-  // The three selects start empty (AW-091).
-  'Business type': 'Smoke Shop', 'Store state': 'AL', 'Expected monthly volume': '$15K — $50K',
-};
+const APPLICATION = { Email: 'new@example.test', Password: 'test-password-1' };
 const fillApplication = (answers = {}) => {
-  for (const [label, value] of Object.entries({ ...APPLICATION, ...answers })) fireEvent.change(screen.getByLabelText(label), { target: { value } });
-  for (const name of [/I agree to the Trade terms/, 'I am 21 or older']) {
-    const box = screen.getByRole('checkbox', { name });
-    if (!box.checked) fireEvent.click(box);
+  for (const [label, value] of Object.entries({ ...APPLICATION, ...answers })) {
+    fireEvent.change(screen.getByLabelText(label), { target: { value } });
   }
 };
 
@@ -140,7 +106,7 @@ describe('AuthModal after sign-in', () => {
     // Said once, in the status line; the description stays as it was (NEW-069).
     expect(screen.getByText(/^Sent again to buyer@example.test\. It can take a few minutes/)).toBeTruthy();
     expect(document.querySelector('[role="dialog"] > .desc').textContent).toBe(desc);
-    expect(desc).toBe('buyer@example.test isn’t confirmed yet. Open the confirmation link we emailed when you applied, or send a new one. Links work once and expire after a while.');
+    expect(desc).toBe('buyer@example.test isn’t confirmed yet. Open the confirmation link we emailed when you opened the account, or send a new one. Links work once and expire after a while.');
     expect(screen.queryByText(/We sent a new confirmation link/)).toBeNull();
   });
 });
@@ -170,107 +136,28 @@ describe('AuthModal and a sign-in in another tab (AW-335)', () => {
 
   it('leaves a half-typed application alone when a session appears', () => {
     const t = setup({}, { initialMode: 'application' });
-    fireEvent.change(screen.getByLabelText('Your name'), { target: { value: 'Typed' } });
+    fireEvent.change(screen.getByLabelText('Email'), { target: { value: 'typed@example.test' } });
     t.update({ session: SESSION, profileReady: true, profile: { id: 'u1', status: 'approved' } });
     expect(t.onClose).not.toHaveBeenCalled();
-    expect(screen.getByLabelText('Your name').value).toBe('Typed');
+    expect(screen.getByLabelText('Email').value).toBe('typed@example.test');
   });
 });
 
-// The application asks for the store address, consent to the Trade terms and
-// Privacy policy, and 21+ (AW-092, AW-019; Cursor's PR #12).
-describe('AuthModal application form', () => {
-  it('asks for the store address, consent and 21+, and sends them with the sign-up', async () => {
+describe('AuthModal account form', () => {
+  it('asks for an email and a password, and sends only those', async () => {
     const signUp = vi.fn(async () => ({ session: null }));
     setup({ signUp }, { initialMode: 'application' });
-    const street = screen.getByLabelText('Store street address');
-    const city = screen.getByLabelText('City');
-    const zip = screen.getByLabelText('ZIP');
-    const terms = screen.getByRole('checkbox', { name: /I agree to the Trade terms/ });
-    const age = screen.getByRole('checkbox', { name: 'I am 21 or older' });
-    for (const input of [street, city, zip, terms, age]) expect(input.required).toBe(true);
-    expect([street.autocomplete, city.autocomplete, zip.autocomplete]).toEqual(['address-line1', 'address-level2', 'postal-code']);
-    expect(zip.getAttribute('pattern')).toBe('[0-9]{5}');
-    // Real links to the policies, opening in a new tab so the form stays.
-    const termsLink = screen.getByRole('link', { name: /Trade terms/ });
-    const privacyLink = screen.getByRole('link', { name: /Privacy policy/ });
-    expect([termsLink.getAttribute('href'), privacyLink.getAttribute('href')]).toEqual(['/terms', '/privacy']);
-    expect(termsLink.getAttribute('target')).toBe('_blank');
-
-    fireEvent.change(street, { target: { value: '1 Test St' } });
-    fireEvent.change(city, { target: { value: 'Birmingham' } });
-    fireEvent.change(zip, { target: { value: '35203' } });
-    typePhone();
-    chooseSelects();
-    fireEvent.click(terms);
-    fireEvent.click(age);
-    fillApplication({ 'Store street address': '1 Test St', City: 'Birmingham' });
-    await act(async () => { fireEvent.submit(street.closest('form')); });
-    expect(signUp).toHaveBeenCalledWith(expect.objectContaining({
-      store_street: '1 Test St', store_city: 'Birmingham', store_zip: '35203',
-      business_type: 'Smoke Shop', state: 'AL', expected_volume: '$15K — $50K',
-      // The day the Privacy policy and Trade terms print (AW-019, AW-027).
-      terms_accepted: true, terms_version: TERMS_VERSION, age_confirmed: true,
-    }));
-  });
-});
-
-describe('AuthModal application form, more cases (AW-092, AW-019)', () => {
-  const fill = (label, value) => fireEvent.change(screen.getByLabelText(label), { target: { value } });
-
-  it('asks for the store address and two required boxes, with the policies in a new tab', () => {
-    setup({}, { initialMode: 'application' });
-    for (const label of ['Store street address', 'City', 'ZIP']) expect(screen.getByLabelText(label).required).toBe(true);
-    expect(screen.getByLabelText('Store street address').getAttribute('autocomplete')).toBe('address-line1');
-    expect(screen.getByLabelText('City').getAttribute('autocomplete')).toBe('address-level2');
-    const zip = screen.getByLabelText('ZIP');
-    expect(zip.getAttribute('autocomplete')).toBe('postal-code');
-    expect(zip.getAttribute('inputmode')).toBe('numeric');
-    expect(new RegExp(`^(?:${zip.getAttribute('pattern')})$`).test('35203')).toBe(true);
-    expect(new RegExp(`^(?:${zip.getAttribute('pattern')})$`).test('3520')).toBe(false);
-    const terms = screen.getByRole('checkbox', { name: /^I agree to the Trade terms.* and Privacy policy/ });
-    const age = screen.getByRole('checkbox', { name: 'I am 21 or older' });
-    expect(terms.required && age.required).toBe(true);
-    expect(terms.checked || age.checked).toBe(false);
-    for (const [name, href] of [[/^Trade terms/, '/terms'], [/^Privacy policy/, '/privacy']]) {
-      const link = screen.getByRole('link', { name });
-      expect(link.getAttribute('href')).toBe(href);
-      expect(link.getAttribute('target')).toBe('_blank');
-    }
-    expect(screen.getByText(/21\+ licensed businesses only/)).toBeTruthy();
-  });
-
-  it('sends the store address and the ticked boxes to signUp', async () => {
-    const t = setup({ signUp: vi.fn(async () => ({ session: null })) }, { initialMode: 'application' });
-    fill('Your name', 'New Buyer');
-    fill('Business name', 'New Store');
-    fill('Business email', 'new@example.test');
-    fill('Phone', '205-555-0199');
-    fill('Password', 'test-password-1');
-    fill('Federal EIN', '12-3456789');
-    fill('State retail tobacco license #', 'TL-TEST');
-    fill('Resale certificate #', 'RS-TEST');
-    fill('Store street address', '1 Test Way');
-    fill('City', 'Testville');
-    fill('ZIP', '35203');
-    fill('Business type', 'Vape Shop');
-    fill('Store state', 'GA');
-    fill('Expected monthly volume', 'Under $5K');
-    fireEvent.click(screen.getByRole('checkbox', { name: /I agree to the Trade terms/ }));
-    fireEvent.click(screen.getByRole('checkbox', { name: 'I am 21 or older' }));
-    await act(async () => { fireEvent.click(screen.getByRole('button', { name: /Submit application/ })); });
-    expect(t.value.signUp).toHaveBeenCalledWith(expect.objectContaining({
-      email: 'new@example.test', name: 'New Buyer', phone: '(205) 555-0199',
-      business_type: 'Vape Shop', state: 'GA', expected_volume: 'Under $5K',
-      store_street: '1 Test Way', store_city: 'Testville', store_zip: '35203',
-      terms_accepted: true, age_confirmed: true,
-    }));
+    const email = screen.getByLabelText('Email');
+    const password = screen.getByLabelText('Password');
+    expect(email.required && password.required).toBe(true);
+    expect(email.getAttribute('autocomplete')).toBe('email');
+    expect(password.getAttribute('autocomplete')).toBe('new-password');
+    expect(screen.queryByLabelText('Federal EIN')).toBeNull();
+    expect(screen.queryByRole('checkbox')).toBeNull();
+    fillApplication();
+    await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Create account' })); });
+    expect(signUp).toHaveBeenCalledWith({ email: 'new@example.test', password: 'test-password-1' });
     expect(screen.getByRole('heading', { name: 'Check your inbox' })).toBeTruthy();
-  });
-
-  it('shows the 21+ fine print only on the application form', () => {
-    setup();
-    expect(screen.queryByText(/21\+ licensed businesses only/)).toBeNull();
   });
 });
 
@@ -293,11 +180,11 @@ describe('AuthModal guards a half-typed application (AW-018)', () => {
     expect(discardBar()).toBeNull();
   });
 
-  it('asks on × and Escape once a name is typed; Keep editing keeps the answers and the focus', () => {
+  it('asks on × and Escape once an email is typed; Keep editing keeps the answers and the focus', () => {
     const t = setup({}, { initialMode: 'application' });
-    const name = screen.getByLabelText('Your name');
+    const name = screen.getByLabelText('Email');
     name.focus();
-    fireEvent.change(name, { target: { value: 'Typed Name' } });
+    fireEvent.change(name, { target: { value: 'typed@example.test' } });
 
     fireEvent.click(closeButton());
     expect(t.onClose).not.toHaveBeenCalled();
@@ -312,8 +199,8 @@ describe('AuthModal guards a half-typed application (AW-018)', () => {
 
     fireEvent.click(keep);
     expect(discardBar()).toBeNull();
-    expect(screen.getByLabelText('Your name').value).toBe('Typed Name');
-    expect(document.activeElement).toBe(screen.getByLabelText('Your name'));
+    expect(screen.getByLabelText('Email').value).toBe('typed@example.test');
+    expect(document.activeElement).toBe(screen.getByLabelText('Email'));
 
     pressEscape();
     expect(t.onClose).not.toHaveBeenCalled();
@@ -322,7 +209,7 @@ describe('AuthModal guards a half-typed application (AW-018)', () => {
     pressEscape();
     expect(discardBar()).toBeNull();
     expect(t.onClose).not.toHaveBeenCalled();
-    expect(document.activeElement).toBe(screen.getByLabelText('Your name'));
+    expect(document.activeElement).toBe(screen.getByLabelText('Email'));
 
     pressEscape();
     fireEvent.click(screen.getByRole('button', { name: 'Discard' }));
@@ -331,31 +218,27 @@ describe('AuthModal guards a half-typed application (AW-018)', () => {
 
   it('ignores a backdrop click while there are typed answers', () => {
     const t = setup({}, { initialMode: 'application' });
-    fireEvent.change(screen.getByLabelText('Federal EIN'), { target: { value: '12-3456789' } });
+    fireEvent.change(screen.getByLabelText('Password'), { target: { value: 'test-password-1' } });
     fireEvent.click(document.querySelector('.overlay'));
     expect(t.onClose).not.toHaveBeenCalled();
     expect(discardBar()).toBeNull();
-    expect(screen.getByLabelText('Federal EIN').value).toBe('12-3456789');
+    expect(screen.getByLabelText('Password').value).toBe('test-password-1');
   });
 
-  it('keeps guarding the answers on the checklist and the sign-in screen', () => {
+  it('keeps guarding the answers on the sign-in screen', () => {
     const t = setup({}, { initialMode: 'application' });
-    fireEvent.change(screen.getByLabelText('Business name'), { target: { value: 'Typed Store' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Back to the checklist' }));
-    fireEvent.click(closeButton());
-    expect(discardBar()).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: 'Keep editing' }));
+    fireEvent.change(screen.getByLabelText('Email'), { target: { value: 'typed@example.test' } });
     fireEvent.click(screen.getByRole('button', { name: 'Already have an account? Sign in' }));
     pressEscape();
     expect(discardBar()).toBeTruthy();
     expect(t.onClose).not.toHaveBeenCalled();
   });
 
-  it('closes without asking once the application is sent', async () => {
+  it('closes without asking once the account is created', async () => {
     const signUp = vi.fn(async () => ({ session: null }));
     const t = setup({ signUp }, { initialMode: 'application' });
     fillApplication();
-    await act(async () => { fireEvent.submit(screen.getByLabelText('Your name').closest('form')); });
+    await act(async () => { fireEvent.submit(screen.getByLabelText('Email').closest('form')); });
     expect(screen.getByRole('heading', { name: 'Check your inbox' })).toBeTruthy();
     fireEvent.click(closeButton());
     expect(discardBar()).toBeNull();
@@ -364,7 +247,7 @@ describe('AuthModal guards a half-typed application (AW-018)', () => {
 
   it('closes without asking after a sign-in here: that account is the one in use', async () => {
     const t = setup({}, { initialMode: 'application' });
-    fireEvent.change(screen.getByLabelText('Your name'), { target: { value: 'Typed' } });
+    fireEvent.change(screen.getByLabelText('Email'), { target: { value: 'typed@example.test' } });
     fireEvent.click(screen.getByRole('button', { name: 'Already have an account? Sign in' }));
     await signInWith();
     t.update({ session: SESSION, profileReady: true, profile: { id: 'u1', status: 'pending', email: 'buyer@example.test' } });
@@ -381,7 +264,7 @@ describe('AuthModal resends the confirmation email (AW-016)', () => {
   const sendApplication = async (overrides = {}) => {
     const t = setup({ signUp: vi.fn(async () => ({ session: null })), ...overrides }, { initialMode: 'application' });
     fillApplication();
-    await act(async () => { fireEvent.submit(screen.getByLabelText('Business email').closest('form')); });
+    await act(async () => { fireEvent.submit(screen.getByLabelText('Email').closest('form')); });
     expect(screen.getByRole('heading', { name: 'Check your inbox' })).toBeTruthy();
     return t;
   };
@@ -479,7 +362,7 @@ describe('AuthModal error messages (AW-084)', () => {
   it('tells an applicant whose email is taken to sign in or reset, never “User already registered”', async () => {
     setup({ signUp: vi.fn(async () => { throw apiError('User already registered', 'user_already_exists', 422); }) }, { initialMode: 'application' });
     fillApplication();
-    await act(async () => { fireEvent.submit(screen.getByLabelText('Business email').closest('form')); });
+    await act(async () => { fireEvent.submit(screen.getByLabelText('Email').closest('form')); });
     expect(document.getElementById('aw-su-email-error').textContent).toBe('An account already uses this email. Sign in or reset your password.');
     expect(screen.queryByText(/User already registered/)).toBeNull();
   });
@@ -488,7 +371,7 @@ describe('AuthModal error messages (AW-084)', () => {
     const weak = Object.assign(new Error('Password should be at least 8 characters.'), { name: 'AuthWeakPasswordError', code: 'weak_password', status: 422, reasons: ['length'] });
     setup({ signUp: vi.fn(async () => { throw weak; }) }, { initialMode: 'application' });
     fillApplication();
-    await act(async () => { fireEvent.submit(screen.getByLabelText('Business email').closest('form')); });
+    await act(async () => { fireEvent.submit(screen.getByLabelText('Email').closest('form')); });
     expect(document.getElementById('aw-su-pass-error').textContent).toBe('Choose a stronger password: at least 8 characters.');
   });
 
@@ -565,15 +448,10 @@ describe('AuthModal step changes (AW-090, AW-096, AW-245)', () => {
     expect(document.activeElement).toBe(screen.getByLabelText('Business email'));
   });
 
-  it('focuses the heading on Back to the checklist, the step it opened on', () => {
+  it('focuses the email field when the account form opens', () => {
     setup({}, { initialMode: 'signup' });
-    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Continue to the application' }));
-    press('Continue to the application');
-    expect(document.activeElement).toBe(title());
-    press('Back to the checklist');
-    expect(title().textContent).toBe('Apply for an account');
-    expect(screen.getByRole('heading', { name: 'What you’ll need' })).toBeTruthy();
-    expect(document.activeElement).toBe(title());
+    expect(document.activeElement).toBe(screen.getByLabelText('Email'));
+    expect(screen.getByRole('heading', { name: 'Apply for an account' })).toBeTruthy();
   });
 
   it('focuses the heading on a return to Sign in', () => {
@@ -589,7 +467,10 @@ describe('AuthModal step changes (AW-090, AW-096, AW-245)', () => {
     setup({}, { initialMode: 'application' });
     const dialog = screen.getByRole('dialog');
     dialog.scrollTop = 500;
-    press('Back to the checklist');
+    press('Already have an account? Sign in');
+    expect(dialog.scrollTop).toBe(0);
+    dialog.scrollTop = 500;
+    press('New here? Apply for an account');
     expect(dialog.scrollTop).toBe(0);
     dialog.scrollTop = 500;
     press('Already have an account? Sign in');
@@ -601,7 +482,7 @@ describe('AuthModal step changes (AW-090, AW-096, AW-245)', () => {
     const dialog = screen.getByRole('dialog');
     dialog.scrollTop = 905;
     fillApplication();
-    await act(async () => { fireEvent.submit(screen.getByLabelText('Your name').closest('form')); });
+    await act(async () => { fireEvent.submit(screen.getByLabelText('Email').closest('form')); });
     expect(screen.getByRole('heading', { name: 'Check your inbox' })).toBeTruthy();
     expect(dialog.scrollTop).toBe(0);
     expect(document.activeElement).toBe(title());
@@ -615,7 +496,7 @@ describe('AuthModal step changes (AW-090, AW-096, AW-245)', () => {
     expect(screen.queryByText('ACCOUNT')).toBeNull();
     expect(document.querySelectorAll('[role="dialog"] .kicker')).toHaveLength(1);
     press('New here? Apply for an account');
-    expect(top.querySelector('.kicker').textContent).toBe('NEW ACCOUNTS · LICENSED RETAILERS ONLY');
+    expect(top.querySelector('.kicker').textContent).toBe('NEW ACCOUNTS');
   });
 });
 
@@ -728,10 +609,10 @@ describe('AuthModal password reset (AW-259)', () => {
 // offers Sign in as a real control, and the status step lists only real
 // tasks.
 describe('AuthModal after the application is sent (AW-260)', () => {
-  const sendApplication = async ({ phone = '205-555-0199' } = {}) => {
+  const sendApplication = async () => {
     const t = setup({ signUp: vi.fn(async () => ({ session: null })) }, { initialMode: 'application' });
-    fillApplication({ Phone: phone });
-    await act(async () => { fireEvent.submit(screen.getByLabelText('Business email').closest('form')); });
+    fillApplication();
+    await act(async () => { fireEvent.submit(screen.getByLabelText('Email').closest('form')); });
     expect(screen.getByRole('heading', { name: 'Check your inbox' })).toBeTruthy();
     return t;
   };
@@ -741,18 +622,12 @@ describe('AuthModal after the application is sent (AW-260)', () => {
     await sendApplication();
     const desc = document.querySelector('[role="dialog"] > .desc');
     expect(desc.querySelector('strong').textContent).toBe('new@example.test');
-    expect(desc.textContent).toBe('We sent a confirmation link to new@example.test. Click it to activate your account — a trade rep will then verify your license.');
+    expect(desc.textContent).toBe('We sent a confirmation link to new@example.test. The account stays pending until it’s approved.');
     expect(steps().join(' ')).not.toContain('new@example.test');
     expect(steps()).toEqual([
       'Confirm your email.Open the link in that email. Not there after a few minutes? Check your spam folder. Already have an account with this email? Sign in below.',
-      'We review your application.A trade rep checks your EIN, state retail tobacco license and resale certificate.',
-      'You hear from us.We’ll email you or call (205) 555-0199 when your account is approved. Wholesale pricing and ordering unlock then.',
+      'We approve the account.It stays pending until then. Prices and ordering unlock once it’s approved.',
     ]);
-  });
-
-  it('names the phone number as it was sent (AW-247)', async () => {
-    await sendApplication({ phone: '+1 205.555.0199' });
-    expect(steps()[2]).toBe('You hear from us.We’ll email you or call (205) 555-0199 when your account is approved. Wholesale pricing and ordering unlock then.');
   });
 
   // One Sign in on the step, under the steps (NEW-069).
@@ -775,349 +650,5 @@ describe('AuthModal after the application is sent (AW-260)', () => {
     expect(screen.queryByText('Browse the catalog.')).toBeNull();
     // The action still offers the catalog.
     expect(screen.getByRole('link', { name: 'Browse the catalog' })).toBeTruthy();
-  });
-});
-
-// AW-091: the three selects start empty and must be chosen. AW-243: the form
-// is grouped under three legends, then the optional documents.
-describe('AuthModal application choices and groups (AW-091, AW-243)', () => {
-  it('starts business type, store state and monthly volume empty, with a Select… option nobody can pick back', () => {
-    setup({}, { initialMode: 'application' });
-    for (const label of ['Business type', 'Store state', 'Expected monthly volume']) {
-      const select = screen.getByLabelText(label);
-      expect(select.value, label).toBe('');
-      expect(select.required, label).toBe(true);
-      const first = select.options[0];
-      expect([first.value, first.textContent, first.disabled], label).toEqual(['', 'Select…', true]);
-      // The real choices keep their values.
-      expect(select.options.length, label).toBeGreaterThan(2);
-      expect(select.validity.valueMissing, label).toBe(true);
-    }
-    // Every state by its code, Alabama first (AW-282).
-    expect([...screen.getByLabelText('Store state').options].slice(1, 3).map((o) => o.value)).toEqual(['AL', 'AK']);
-  });
-
-  it('counts a chosen select as a typed answer, and an untouched form as none', () => {
-    const t = setup({}, { initialMode: 'application' });
-    fireEvent.change(screen.getByLabelText('Store state'), { target: { value: 'MS' } });
-    fireEvent.click(closeButton());
-    expect(discardBar()).toBeTruthy();
-    expect(t.onClose).not.toHaveBeenCalled();
-  });
-
-  it('groups the fields under Your login, Your store and Licensing, then the optional documents', () => {
-    setup({}, { initialMode: 'application' });
-    const form = screen.getByLabelText('Your name').closest('form');
-    expect([...form.querySelectorAll('fieldset > legend')].map((l) => l.textContent)).toEqual(['Your login', 'Your store', 'Licensing', 'Optional documents']);
-    const fields = (name) => [...screen.getByRole('group', { name }).querySelectorAll('input, select')].map((el) => el.id);
-    expect(fields('Your login')).toEqual(['aw-su-name', 'aw-su-email', 'aw-su-phone', 'aw-su-pass']);
-    expect(fields('Your store')).toEqual(['aw-su-business', 'aw-su-type', 'aw-su-state', 'aw-su-street', 'aw-su-city', 'aw-su-zip', 'aw-su-volume']);
-    expect(fields('Licensing')).toEqual(['aw-su-ein', 'aw-su-license', 'aw-su-resale']);
-    // The password and the EIN each take a row of their own.
-    for (const id of ['aw-su-pass', 'aw-su-ein', 'aw-su-volume', 'aw-su-street']) {
-      expect(document.getElementById(id).closest('.form-section > div').className, id).toBe('full');
-    }
-    expect(document.getElementById('aw-su-name').hasAttribute('data-autofocus')).toBe(true);
-    expect(document.activeElement).toBe(screen.getByLabelText('Your name'));
-  });
-});
-
-// AW-247: the phone number is ten digits, checked before anything is sent,
-// with its own error under the field.
-describe('AuthModal application phone number (AW-247)', () => {
-  const phone = () => screen.getByLabelText('Phone');
-  const submit = () => act(async () => { fireEvent.submit(phone().closest('form')); });
-
-  it('says what it wants: an example, a hint, a phone keypad and a pattern the browser can use', () => {
-    setup({}, { initialMode: 'application' });
-    expect(phone().getAttribute('placeholder')).toBe('(205) 555-0123');
-    expect(phone().getAttribute('inputmode')).toBe('tel');
-    expect(phone().getAttribute('title')).toBe('Enter a 10-digit US phone number.');
-    expect(phone().getAttribute('aria-describedby')).toBe('aw-su-phone-hint');
-    expect(document.getElementById('aw-su-phone-hint').textContent).toBe('Ten digits, the number we should call about this account.');
-    // The browser compiles the pattern with the v flag; an invalid one is ignored.
-    const html = new RegExp(`^(?:${phone().getAttribute('pattern')})$`, 'v');
-    expect([html.test('(205) 555-0123'), html.test('abc')]).toEqual([true, false]);
-  });
-
-  // The rest of the application is filled in: the form's own check (AW-173)
-  // names every field that stops it.
-  it('refuses a number that is not ten digits: no signUp, the field marked, described and focused', async () => {
-    const t = setup({ signUp: vi.fn(async () => ({ session: null })) }, { initialMode: 'application' });
-    fillApplication({ Phone: '205-555-012' });
-    screen.getByLabelText('Your name').focus();
-    await submit();
-    expect(t.value.signUp).not.toHaveBeenCalled();
-    expect(phone().getAttribute('aria-invalid')).toBe('true');
-    expect(phone().getAttribute('aria-describedby')).toBe('aw-su-phone-hint aw-su-phone-error');
-    expect(document.getElementById('aw-su-phone-error').textContent).toBe('Enter a 10-digit phone number, area code first.');
-    expect(document.activeElement).toBe(phone());
-    // Nothing in the form's own error line: the field says it.
-    expect(screen.getAllByRole('alert').map((el) => el.textContent).join('')).toBe('');
-    // Editing the number clears the error.
-    typePhone('205-555-0123');
-    expect(phone().hasAttribute('aria-invalid')).toBe(false);
-    expect(phone().getAttribute('aria-describedby')).toBe('aw-su-phone-hint');
-    expect(document.getElementById('aw-su-phone-error').textContent).toBe('');
-  });
-
-  it('reads the error out when the phone field already had focus', async () => {
-    vi.useFakeTimers();
-    setup({}, { initialMode: 'application' });
-    fillApplication({ Phone: 'abc' });
-    phone().focus();
-    await submit();
-    act(() => { vi.advanceTimersByTime(200); });
-    expect(document.getElementById('aw-announcer').textContent).toBe('Enter a 10-digit phone number, area code first.');
-  });
-
-  it('sends the number formatted', async () => {
-    const t = setup({ signUp: vi.fn(async () => ({ session: null })) }, { initialMode: 'application' });
-    fillApplication({ Phone: '1 205 555 0123' });
-    await submit();
-    expect(t.value.signUp).toHaveBeenCalledWith(expect.objectContaining({ phone: '(205) 555-0123' }));
-  });
-});
-
-// AW-248: every password box can be shown, and the new ones say when the
-// length rule is met.
-describe('AuthModal password fields (AW-248)', () => {
-  it('shows and hides the sign-in password, and hides it again on submit', async () => {
-    setup({ signIn: vi.fn(async () => { throw Object.assign(new Error('Invalid login credentials'), { code: 'invalid_credentials', status: 400 }); }) });
-    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
-    const pass = screen.getByLabelText('Password');
-    expect([pass.id, pass.type, pass.getAttribute('autocomplete')]).toEqual(['aw-pass', 'password', 'current-password']);
-    fireEvent.click(screen.getByRole('button', { name: 'Show password' }));
-    expect(pass.type).toBe('text');
-    expect(screen.getByRole('button', { name: 'Hide password' }).getAttribute('aria-controls')).toBe('aw-pass');
-    await signInWith();
-    expect(screen.getByLabelText('Password').type).toBe('password');
-    expect(screen.getByRole('button', { name: 'Show password' })).toBeTruthy();
-    warn.mockRestore();
-  });
-
-  it('gives the application password the live length rule, in place of the hint', () => {
-    setup({}, { initialMode: 'application' });
-    const pass = screen.getByLabelText('Password');
-    expect([pass.id, pass.minLength, pass.getAttribute('autocomplete'), pass.getAttribute('aria-describedby')]).toEqual(['aw-su-pass', 8, 'new-password', 'aw-su-pass-rule']);
-    const rule = document.getElementById('aw-su-pass-rule');
-    expect(rule.textContent).toBe('At least 8 characters');
-    fireEvent.change(pass, { target: { value: 'eight888' } });
-    expect(rule.textContent).toBe('At least 8 characters: done');
-    expect(rule.querySelector('svg.icon')).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Show password' }).getAttribute('aria-controls')).toBe('aw-su-pass');
-  });
-});
-
-// AW-085: the application's documents upload after a sign-up with a session,
-// with Try again for one that failed; without a session they are held in the
-// dialog and upload when the applicant's own session reaches this tab.
-describe('AuthModal application documents (AW-085)', () => {
-  const NEW = { access_token: 'n', user: { id: 'u-new', email: 'new@example.test' } };
-  const TOO_LARGE = { statusCode: '413', status: 400, message: 'The object exceeded the maximum allowed size' };
-  // Real PDF headers: a picked file is checked by its content (AW-347).
-  const license = new File(['%PDF-1.7\nl'], 'license.pdf', { type: 'application/pdf' });
-  const resale = new File(['%PDF-1.7\nr'], 'resale.pdf', { type: 'application/pdf' });
-  const choose = async (id, file) => {
-    await act(async () => { fireEvent.change(document.getElementById(id), { target: { files: [file] } }); });
-  };
-  const apply = async (signUp) => {
-    const t = setup({ signUp }, { initialMode: 'application' });
-    fillApplication({ 'Business email': 'New@Example.test' });
-    await choose('aw-doc-tobacco_license', license);
-    await choose('aw-doc-resale_certificate', resale);
-    await act(async () => { fireEvent.submit(screen.getByLabelText('Business email').closest('form')); });
-    return t;
-  };
-  const proofLine = () => document.querySelector('[role="dialog"] .proof-status');
-
-  beforeEach(() => {
-    proofMock.fail = {};
-    uploadSelectedProof.mockClear();
-  });
-
-  it('uploads both files after a sign-up with a session, and lists one that failed with Try again', async () => {
-    proofMock.fail = { tobacco_license: TOO_LARGE };
-    const t = await apply(vi.fn(async () => ({ session: NEW })));
-    expect(screen.getByRole('heading', { name: 'Your account is pending approval' })).toBeTruthy();
-    expect(uploadSelectedProof).toHaveBeenCalledWith(NEW, { tobacco_license: license, resale_certificate: resale });
-    expect(proofLine().textContent).toBe('Your resale certificate is uploaded. Your state retail tobacco license didn’t upload.');
-    const items = [...document.querySelectorAll('.proof-failed-list li')].map((li) => [...li.children].map((el) => el.textContent));
-    expect(items).toEqual([['State retail tobacco license: license.pdf', FILE_TOO_LARGE_MESSAGE]]);
-    expect(screen.getByRole('link', { name: 'My account' }).getAttribute('href')).toBe('/account#documents');
-    expect(document.querySelector('.proof-failed .checklist-note').textContent).toBe('Try again or add it from My account.');
-    // Try again sends only the one that failed, with the sign-up's session.
-    proofMock.fail = {};
-    t.update({ session: NEW });
-    const retry = screen.getByRole('button', { name: 'Try again' });
-    retry.focus();
-    await act(async () => { fireEvent.click(retry); });
-    expect(uploadSelectedProof).toHaveBeenLastCalledWith(NEW, { tobacco_license: license });
-    expect(proofLine().textContent).toBe('Your state retail tobacco license is uploaded.');
-    expect(document.querySelector('.proof-failed')).toBeNull();
-    // The button is gone; focus is on the heading, not <body>.
-    expect(document.activeElement).toBe(screen.getByRole('heading', { name: 'Your account is pending approval' }));
-  });
-
-  it('holds the files without a session, and never uploads them for another account', async () => {
-    const setItem = vi.spyOn(Storage.prototype, 'setItem');
-    const t = await apply(vi.fn(async () => ({ session: null })));
-    expect(screen.getByRole('heading', { name: 'Check your inbox' })).toBeTruthy();
-    expect(uploadSelectedProof).not.toHaveBeenCalled();
-    const note = screen.getByText(/^Your documents aren’t sent yet\./);
-    expect(note.textContent).toMatch(/Keep this page open: once you confirm your email in this browser, they upload here\. Otherwise, add them later from My account, under License documents, or email them to .+\.$/);
-    expect(note.querySelector('a').getAttribute('href')).toMatch(/^mailto:/);
-    // Another account signs in (in another tab): nothing goes up.
-    t.update({ session: { access_token: 'o', user: { id: 'u-other', email: 'other@example.test' } } });
-    await act(async () => {});
-    expect(uploadSelectedProof).not.toHaveBeenCalled();
-    expect(screen.getByRole('heading', { name: 'Check your inbox' })).toBeTruthy();
-    // The files were never written to browser storage.
-    for (const [, value] of setItem.mock.calls) expect(String(value)).not.toMatch(/license\.pdf|resale\.pdf/);
-    setItem.mockRestore();
-  });
-
-  it('uploads the held files once when the applicant’s own session appears, whatever the email’s case', async () => {
-    const t = await apply(vi.fn(async () => ({ session: null })));
-    t.update({ session: NEW });
-    await act(async () => {});
-    expect(uploadSelectedProof).toHaveBeenCalledTimes(1);
-    expect(uploadSelectedProof).toHaveBeenCalledWith(NEW, { tobacco_license: license, resale_certificate: resale });
-    expect(proofLine().textContent).toBe('Your documents are uploaded.');
-    expect(screen.queryByText(/^Your documents aren’t sent yet\./)).toBeNull();
-    // A refreshed session is not a second upload.
-    t.update({ session: { ...NEW, access_token: 'n2' } });
-    await act(async () => {});
-    expect(uploadSelectedProof).toHaveBeenCalledTimes(1);
-  });
-
-  it('lists a held file that failed, with Try again', async () => {
-    proofMock.fail = { resale_certificate: { status: 500, message: 'Internal Server Error' } };
-    const t = await apply(vi.fn(async () => ({ session: null })));
-    t.update({ session: NEW });
-    await act(async () => {});
-    expect(proofLine().textContent).toBe('Your state retail tobacco license is uploaded. Your resale certificate didn’t upload.');
-    expect(screen.getByText('Resale certificate: resale.pdf')).toBeTruthy();
-    proofMock.fail = {};
-    await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Try again' })); });
-    expect(uploadSelectedProof).toHaveBeenLastCalledWith(NEW, { resale_certificate: resale });
-    expect(proofLine().textContent).toBe('Your resale certificate is uploaded.');
-  });
-
-  // NEW-015: the held files are not dropped by Done, × or Sign in, and the
-  // inbox step follows a confirmation that reaches this tab.
-  const heldBar = () => screen.queryByRole('group', { name: /^Your documents haven’t been sent\./ });
-  const firstStep = () => document.querySelector('[role="dialog"] .next-steps li').textContent;
-
-  it('uploads the held files when the applicant signs in from Check your inbox, and the status step says how it went (NEW-015)', async () => {
-    const t = await apply(vi.fn(async () => ({ session: null })));
-    fireEvent.click(document.querySelector('[role="dialog"] .dialog-actions .text-link'));
-    expect(screen.getByRole('heading', { name: 'Sign in' })).toBeTruthy();
-    expect(document.getElementById('aw-email').value).toBe('New@Example.test');
-    fireEvent.change(screen.getByLabelText('Password'), { target: { value: 'test-password-1' } });
-    await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Sign in' })); });
-    expect(screen.getByRole('heading', { name: 'Signing you in…' })).toBeTruthy();
-    // The sign-in's session is the applicant's: the held files go up now.
-    t.update({ session: NEW });
-    await act(async () => {});
-    expect(uploadSelectedProof).toHaveBeenCalledTimes(1);
-    expect(uploadSelectedProof).toHaveBeenCalledWith(NEW, { tobacco_license: license, resale_certificate: resale });
-    t.update({ profileReady: true, profile: { id: 'u-new', status: 'pending', email: 'new@example.test' } });
-    expect(screen.getByRole('heading', { name: 'Your account is pending approval' })).toBeTruthy();
-    expect(proofLine().textContent).toBe('Your documents are uploaded.');
-    // Nothing is held any more, so Close closes.
-    fireEvent.click(closeButton());
-    expect(t.onClose).toHaveBeenCalledTimes(1);
-  });
-
-  it('shows a held file that failed on the status step after that sign-in, with Try again (NEW-015)', async () => {
-    proofMock.fail = { tobacco_license: TOO_LARGE };
-    const t = await apply(vi.fn(async () => ({ session: null })));
-    fireEvent.click(document.querySelector('[role="dialog"] .dialog-actions .text-link'));
-    fireEvent.change(screen.getByLabelText('Password'), { target: { value: 'test-password-1' } });
-    await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Sign in' })); });
-    t.update({ session: NEW });
-    await act(async () => {});
-    t.update({ profileReady: true, profile: { id: 'u-new', status: 'pending', email: 'new@example.test' } });
-    expect(proofLine().textContent).toBe('Your resale certificate is uploaded. Your state retail tobacco license didn’t upload.');
-    expect(screen.getByText('State retail tobacco license: license.pdf')).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Try again' })).toBeTruthy();
-  });
-
-  it('says Email confirmed and stops offering Resend when the confirmation reaches the open step (NEW-015)', async () => {
-    const t = await apply(vi.fn(async () => ({ session: null })));
-    expect(firstStep()).toMatch(/^Confirm your email\./);
-    const resend = screen.getByRole('button', { name: 'Resend confirmation email' });
-    resend.focus();
-    t.update({ session: NEW });
-    await act(async () => {});
-    expect(uploadSelectedProof).toHaveBeenCalledTimes(1);
-    expect(proofLine().textContent).toBe('Your documents are uploaded.');
-    expect(firstStep()).toBe('Email confirmed.Thanks. Your account is active.');
-    expect(screen.queryByRole('button', { name: 'Resend confirmation email' })).toBeNull();
-    // Signed in as the applicant: no Sign in to offer.
-    expect(document.querySelector('[role="dialog"] .dialog-actions').textContent).toBe('Done');
-    // Focus on Resend, now gone, went to the heading, not <body>.
-    expect(document.activeElement).toBe(screen.getByRole('heading', { name: 'Check your inbox' }));
-    // A later sign-out elsewhere doesn't make the email unconfirmed.
-    t.update({ session: null });
-    expect(firstStep()).toBe('Email confirmed.Thanks. Your account is active.');
-    expect(screen.queryByRole('button', { name: 'Resend confirmation email' })).toBeNull();
-  });
-
-  it('says Email confirmed for an application without documents too (NEW-015)', async () => {
-    const t = setup({ signUp: vi.fn(async () => ({ session: null })) }, { initialMode: 'application' });
-    fillApplication();
-    await act(async () => { fireEvent.submit(screen.getByLabelText('Business email').closest('form')); });
-    t.update({ session: { access_token: 'n', user: { id: 'u-new', email: 'new@example.test' } } });
-    expect(firstStep()).toBe('Email confirmed.Thanks. Your account is active.');
-    expect(uploadSelectedProof).not.toHaveBeenCalled();
-  });
-
-  it('asks before Done, × or Escape drop documents that are not sent yet (NEW-015)', async () => {
-    const t = await apply(vi.fn(async () => ({ session: null })));
-    const done = screen.getByRole('button', { name: 'Done' });
-    done.focus();
-    fireEvent.click(done);
-    expect(t.onClose).not.toHaveBeenCalled();
-    expect(heldBar().textContent).toBe('Your documents haven’t been sent. Close anyway? You can add them from My account.Keep it openClose anyway');
-    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Keep it open' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Keep it open' }));
-    expect(heldBar()).toBeNull();
-    expect(document.activeElement).toBe(done);
-    // A stray click on the backdrop does nothing either.
-    fireEvent.click(document.querySelector('.overlay'));
-    expect(t.onClose).not.toHaveBeenCalled();
-    fireEvent.click(closeButton());
-    expect(heldBar()).toBeTruthy();
-    pressEscape();
-    expect(heldBar()).toBeNull();
-    pressEscape();
-    expect(heldBar()).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: 'Close anyway' }));
-    expect(t.onClose).toHaveBeenCalledTimes(1);
-    expect(uploadSelectedProof).not.toHaveBeenCalled();
-  });
-
-  it('drops the question once the documents start uploading, with focus on the heading (NEW-015)', async () => {
-    const t = await apply(vi.fn(async () => ({ session: null })));
-    fireEvent.click(screen.getByRole('button', { name: 'Done' }));
-    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Keep it open' }));
-    t.update({ session: NEW });
-    await act(async () => {});
-    expect(heldBar()).toBeNull();
-    expect(uploadSelectedProof).toHaveBeenCalledTimes(1);
-    expect(document.activeElement).toBe(screen.getByRole('heading', { name: 'Check your inbox' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Done' }));
-    expect(t.onClose).toHaveBeenCalledTimes(1);
-  });
-
-  it('points View account status at the documents on My account', () => {
-    const t = setup();
-    t.update({ session: SESSION, profileReady: true, profile: { id: 'u1', status: 'pending', email: 'buyer@example.test' } });
-    expect(screen.getByRole('link', { name: 'View account status' }).getAttribute('href')).toBe('/account#documents');
-    // Signed in without an application here: no upload line to read.
-    expect(proofLine().textContent).toBe('');
-    expect(document.querySelector('.proof-failed')).toBeNull();
   });
 });

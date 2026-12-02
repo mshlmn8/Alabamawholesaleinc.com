@@ -97,14 +97,13 @@ function AccountSection({ signedIn, onApplyClick }) {
         </div>
         <ol className="apply-steps">
           <li>
-            <h3>Apply online</h3>
-            <p>Tell us about your store — business name, EIN, state retail tobacco license number and resale certificate. Takes a few minutes.</p>
+            <h3>Open an account</h3>
+            <p>Enter your email and a password. Takes a few minutes.</p>
           </li>
           <li>
-            <h3>We verify</h3>
-            {/* No approval time is promised (AW-246, owner answer 2026-10).
-                TODO(owner): Does the team check each license with the state? Kept as published. (AW-281) */}
-            <p>Our team checks your license with the state before approving your account. Wholesale pricing and ordering unlock when you sign in.</p>
+            <h3>We approve it</h3>
+            {/* No approval time is promised (AW-246, owner answer 2026-10). */}
+            <p>The account stays pending until it’s approved. Wholesale pricing and ordering unlock when you sign in.</p>
           </li>
           <li>
             <h3>Order &amp; receive</h3>

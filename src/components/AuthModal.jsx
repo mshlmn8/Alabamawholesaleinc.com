@@ -1,7 +1,7 @@
-// Sign-in (email + password), sign-up (business onboarding), pending-approval
-// and password-reset screens on the 2A dialog shell. On sign-up a profile row
-// is created as a pending customer. Owner access is a separate admin step, not
-// part of public signup.
+// Sign-in (email + password), opening an account (email + password), pending
+// approval and password-reset screens on the 2A dialog shell. On sign-up a
+// profile row is created as a pending customer. The owner approves it from
+// the email sent to their inbox. Admin can still approve it too.
 //
 // After a sign-in the dialog waits for the account's profile: a pending or
 // suspended account sees its status, an approved one closes the dialog, and a
@@ -11,67 +11,33 @@
 //
 // The dialog owns its ModalLayer. Every way out (×, Escape, Back, the
 // backdrop, Done) goes through requestClose, which asks before a half-typed
-// application is thrown away (AW-018); the backdrop is ignored while there
-// are typed answers. The answers are not kept between openings on purpose:
-// an EIN and licence numbers held in memory or sessionStorage would show to
-// the next person on a shared store computer.
+// account is thrown away (AW-018); the backdrop is ignored while there
+// are typed answers. The answers are not kept between openings on purpose,
+// so a shared store computer does not keep the last person's email.
 //
 // 'Check your inbox' and 'Confirm your email first' can send the
 // confirmation email again, once a minute (AW-016); the password reset step
 // can send its link again, on its own minute (AW-259).
 //
-// License documents chosen on the application (AW-085) upload right after a
-// sign-up that returns a session; one that fails is listed with Try again.
-// With email confirmation on there is no session yet: the files stay in
-// this dialog's state (never in localStorage or sessionStorage) and upload
-// here once the applicant confirms the email in this browser, which signs
-// in another tab and reaches this one (AW-335). A session for any other
-// email never gets them.
-//
-// The sign-in, application and reset forms check themselves before sending
+// The sign-in, account and reset forms check themselves before sending
 // (AW-173): what is missing or mistyped shows under its field, and the first
-// one takes focus (Field and ValidatedForm, ./Field.jsx). The application's
-// phone must have ten digits (AW-247), checked the same way.
+// one takes focus (Field and ValidatedForm, ./Field.jsx).
 
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useAuth } from '../lib/auth.jsx';
-import { TERMS_VERSION } from '../data/content.js';
 import { applicationTimeoutMessage, isRateLimitError } from '../lib/errors.js';
 import { isTimeoutError } from '../lib/network.js';
 import { friendlyAuthError } from '../lib/authErrors.js';
-import { PHONE_ERROR, PHONE_EXAMPLE, PHONE_PATTERN, PHONE_REQUIRED, PHONE_TITLE, usPhone } from '../lib/phone.js';
-import { LICENSE_REQUIRED, RESALE_REQUIRED } from '../lib/fieldErrors.js';
 import { Link, restoreOverlayEntry } from '../lib/router.js';
 import { announce } from '../lib/announce.js';
-import { APPLICATION_CHECKLIST } from '../data/onboarding.js';
-import { DELIVERY_ROUTE_STATES } from '../data/quoteRules.js';
 import { APPLY_INSTEAD, APPLY_LABEL, SIGN_IN_INSTEAD } from '../data/terms.js';
-import { US_STATES, stateName } from '../data/usStates.js';
-import { DOCUMENT_TYPES, documentErrorMessage, shortFileName, uploadSelectedProof } from '../lib/documents.js';
 import { ServiceUnavailable } from './ServiceUnavailable.jsx';
-import { CallOrEmail, EmailLink } from './ContactLinks.jsx';
+import { CallOrEmail } from './ContactLinks.jsx';
 import { useSite } from '../lib/siteSettings.js';
-import { DocumentUploads } from './DocumentUploads.jsx';
 import { Field, ValidatedForm } from './Field.jsx';
 import { Icon } from './Icon.jsx';
 import { ModalLayer } from './ModalLayer.jsx';
 import { PASSWORD_MIN_LENGTH, PasswordField } from './PasswordField.jsx';
-
-const BUSINESS_TYPES = ['Convenience Store','Smoke Shop','Vape Shop','Liquor Store','Grocery / Bodega','Auto Parts','Hookah Lounge','Other'];
-// The values stored in profiles.expected_volume stay as they were; the
-// options show them with the site's unspaced en dash, '$5K–$15K' (AW-282).
-const VOLUMES = ['Under $5K','$5K — $15K','$15K — $50K','$50K — $100K','$100K+'];
-const volumeLabel = (value) => value.replace(' — ', '–');
-// A store outside the delivery routes is told how orders would reach it,
-// instead of the list offering only nearby states and 'Other' (AW-282). No
-// state chosen yet (an empty default) is no store off the routes.
-// TODO(owner): Do you accept accounts from stores outside AL, MS and GA, for will-call only? (AW-282)
-const ROUTE_STATE_NAMES = DELIVERY_ROUTE_STATES.map(stateName);
-// No Array.prototype.at: the build targets Safari 14, which lacks it (NEW-019).
-const ROUTE_STATES_TEXT = `${ROUTE_STATE_NAMES.slice(0, -1).join(', ')} and ${ROUTE_STATE_NAMES[ROUTE_STATE_NAMES.length - 1]}`;
-const outOfAreaHint = (code) => (!code || DELIVERY_ROUTE_STATES.includes(code)
-  ? null
-  : `Our delivery routes cover ${ROUTE_STATES_TEXT}. For a store in ${stateName(code) || 'another state'}, ask the trade desk how orders would reach you.`);
 
 // How long "Signing you in…" waits for the account before saying so.
 export const CHECKING_TIMEOUT_MS = 10000;
@@ -102,19 +68,7 @@ function refusedField(err, { email, password }) {
   return null;
 }
 
-// TODO(owner): Approve the consent checkbox wording. The Trade terms / Privacy
-// version it records is TERMS_VERSION in ../data/content.js. (AW-019)
-
-// The three selects start empty and are required, so an answer is one the
-// applicant chose, not a default nobody looked at (AW-091).
-const EMPTY_SIGNUP = {
-  email: '', password: '', name: '', business: '', phone: '',
-  ein: '', license_no: '', resale_cert_no: '',
-  business_type: '', state: '', expected_volume: '',
-  // The store's address (AW-092) and the two required boxes (AW-019).
-  store_street: '', store_city: '', store_zip: '',
-  agreeTerms: false, ageConfirmed: false,
-};
+const EMPTY_SIGNUP = { email: '', password: '' };
 
 // True for RESEND_COOLDOWN_MS after start(); each start begins a new minute.
 function useCooldown() {
@@ -127,26 +81,6 @@ function useCooldown() {
   return [round > 0, () => setRound((r) => r + 1)];
 }
 
-// A select's first, unpickable option, shown until the applicant chooses (AW-091).
-const choose = <option value="" disabled>Select…</option>;
-
-// The chosen files of `types`, for uploadSelectedProof.
-const filesOf = (proof, types) => Object.fromEntries(types.map((type) => [type, proof[type]]));
-const PROOF_UPLOADING = 'Uploading your documents…';
-// What an upload of the application's documents came to (AW-085): per
-// failed document type its sentence, and one line for the status.
-function proofOutcome(results) {
-  const done = DOCUMENT_TYPES.filter((doc) => results?.[doc.id]?.ok);
-  const missed = DOCUMENT_TYPES.filter((doc) => results?.[doc.id] && !results[doc.id].ok);
-  const failed = Object.fromEntries(missed.map((doc) => [doc.id, documentErrorMessage(results[doc.id].error)]));
-  const name = (doc) => doc.label.toLowerCase();
-  let status = '';
-  if (done.length && missed.length) status = `Your ${name(done[0])} is uploaded. Your ${name(missed[0])} didn’t upload.`;
-  else if (missed.length) status = missed.length === 1 ? `Your ${name(missed[0])} didn’t upload.` : 'Your documents didn’t upload.';
-  else if (done.length) status = done.length === 1 ? `Your ${name(done[0])} is uploaded.` : 'Your documents are uploaded.';
-  return { failed, status };
-}
-
 export function AuthModal({ initialMode = 'signin', onClose, onSignOut, signingOut = false }) {
   // The trade desk's phone and email, as staff set them (AW-030).
   const site = useSite();
@@ -154,10 +88,10 @@ export function AuthModal({ initialMode = 'signin', onClose, onSignOut, signingO
     signIn, signUp, resetPassword, resendConfirmation, refreshProfile,
     session, profile, profileReady, profileRefreshing, loading, isBackendConfigured,
   } = useAuth();
-  // signin | checklist | signup | sent | status | checking | profile-error
+  // signin | signup | sent | status | checking | profile-error
   // | reset | reset-sent | unconfirmed
-  // initialMode 'signup' starts at the checklist; 'application' skips straight to the form.
-  const [mode, setMode] = useState(initialMode === 'signup' ? 'checklist' : initialMode === 'application' ? 'signup' : initialMode);
+  // initialMode 'signup' and 'application' both open the email and password form.
+  const [mode, setMode] = useState(initialMode === 'signup' || initialMode === 'application' ? 'signup' : initialMode);
   const [afterSignup, setAfterSignup] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   // Counts the sends that have ended, so the focus effect below runs after
@@ -170,20 +104,10 @@ export function AuthModal({ initialMode = 'signin', onClose, onSignOut, signingO
   // the link is for this account: its email is filled in (NEW-067).
   const [resetEmail, setResetEmail] = useState(() => (initialMode === 'reset' && session?.user?.email) || '');
   const [signup, setSignup] = useState(EMPTY_SIGNUP);
-  // The application's refusal that is about one field, { id, message },
+  // The sign-up's refusal that is about one field, { id, message },
   // said under that field until it changes (NEW-003).
   const [signupRefusal, setSignupRefusal] = useState(null);
   const refusalFor = (id) => (signupRefusal?.id === id ? signupRefusal.message : '');
-  const [proof, setProof] = useState({});
-  const [proofErrors, setProofErrors] = useState({});
-  // Files chosen on an application that returned no session, held until
-  // the applicant's own session reaches this tab (AW-085).
-  const [proofWaiting, setProofWaiting] = useState(false);
-  // Per document type, why its file didn't upload; the line that says how
-  // the last upload went; and a Try again running.
-  const [proofFailed, setProofFailed] = useState({});
-  const [proofStatus, setProofStatus] = useState('');
-  const [proofBusy, setProofBusy] = useState(false);
   // A confirmation email sent again: to whom, and whether the minute before
   // the next one is still running (AW-016). The reset link has its own
   // minute, and resetAgain says the last one went from Send again (AW-259).
@@ -208,10 +132,6 @@ export function AuthModal({ initialMode = 'signin', onClose, onSignOut, signingO
   // below.
   const submittingFrom = useRef(null);
   const refusedAt = useRef(null);
-  // The session the application's files went up with, for Try again; and
-  // whether the held files have been sent.
-  const proofSession = useRef(null);
-  const heldSent = useRef(false);
   const onCloseRef = useRef(onClose);
   // Keep the latest onClose for the timers and effects below.
   useLayoutEffect(() => { onCloseRef.current = onClose; });
@@ -299,41 +219,19 @@ export function AuthModal({ initialMode = 'signin', onClose, onSignOut, signingO
     refusedAt.current = null;
   };
 
-  // Held files go up once, when a session for the email that applied
-  // appears (AW-085): a confirmation in this browser while 'Check your inbox'
-  // is open, or a sign-in here from that step, on any step after it
-  // (NEW-015). The status step then says how the upload went.
+  // Once this account's session reaches this tab, the email is confirmed:
+  // 'Check your inbox' says so and stops offering Resend (NEW-015).
   const heldEmail = signup.email.trim().toLowerCase();
   const sessionEmail = String(session?.user?.email || '').toLowerCase();
   const applicantSession = afterSignup && !!session?.user?.id && sessionEmail !== '' && sessionEmail === heldEmail;
-  const heldReady = proofWaiting && applicantSession;
-  // Once the applicant's session has reached this tab, the email is
-  // confirmed: 'Check your inbox' says so and stops offering Resend (NEW-015).
   const [emailConfirmed, setEmailConfirmed] = useState(false);
   if (applicantSession && !emailConfirmed) setEmailConfirmed(true);
-  useEffect(() => {
-    if (!heldReady || heldSent.current) return;
-    heldSent.current = true;
-    proofSession.current = session;
-    const types = DOCUMENT_TYPES.filter((doc) => proof[doc.id]).map((doc) => doc.id);
-    uploadSelectedProof(session, filesOf(proof, types)).then(({ results }) => {
-      const outcome = proofOutcome(results);
-      setProofFailed(outcome.failed);
-      setProofStatus(outcome.status);
-      setProofWaiting(false);
-    });
-  }, [heldReady, session, proof]);
 
-  // Typed application answers (AW-018). Guarded in every mode, so they stay
-  // guarded after 'Back to the checklist' or 'Already have an account? Sign in',
-  // until the application is sent or a sign-in here makes it moot.
-  const touched = Object.keys(EMPTY_SIGNUP).some((k) => signup[k] !== EMPTY_SIGNUP[k]) || Object.values(proof).some(Boolean);
+  // Typed answers (AW-018). Guarded until the account is opened or a sign-in
+  // here makes it moot.
+  const touched = signup.email !== '' || signup.password !== '';
   const dirty = touched && !afterSignup && !SIGNED_IN_MODES.includes(mode);
-  // Held documents not sent yet are guarded too (NEW-015): they live only in
-  // this dialog, so closing it loses them. Once their upload has started,
-  // closing no longer stops it.
-  const heldUnsent = proofWaiting && !heldReady;
-  const guarded = dirty || heldUnsent;
+  const guarded = dirty;
   if (confirming && !guarded) setConfirming(false);
   // The bar's first button takes focus, which also scrolls the bar into view.
   // A bar that goes away by itself (the documents started uploading) hands
@@ -426,54 +324,22 @@ export function AuthModal({ initialMode = 'signin', onClose, onSignOut, signingO
     refreshProfile();
   };
 
-  const onProof = (type, file, problem) => {
-    setProofErrors(prev => ({ ...prev, [type]: problem }));
-    setProof(prev => ({ ...prev, [type]: file }));
-  };
-
-  // The form's own check (ValidatedForm): the browser's pattern lets through
-  // text with the right characters only; the phone needs ten digits (AW-247).
-  // An empty phone gets its own 'Enter a phone number.' (data-required-message).
-  const validateSignup = () => (signup.phone.trim() && !usPhone(signup.phone) ? { 'aw-su-phone': PHONE_ERROR } : {});
-
   const handleSignup = async (e) => {
     e.preventDefault();
     setError(null);
-    // A number staff can call (AW-247): ten digits, sent as (205) 555-0123.
-    // validateSignup has said so under the field; this is only a guard.
-    const phone = usPhone(signup.phone);
-    if (!phone) return;
     noteSubmitFocus();
     setSignupRefusal(null);
     setSubmitting(true);
     try {
-      const data = await signUp({
-        ...signup,
-        phone: phone.formatted,
-        terms_accepted: signup.agreeTerms,
-        terms_version: TERMS_VERSION,
-        age_confirmed: signup.ageConfirmed,
-      });
-      const chosen = DOCUMENT_TYPES.filter(doc => proof[doc.id]).map(doc => doc.id);
-      // Each chosen file goes up now when there is a session; one that fails
-      // doesn't stop the other (AW-085). Email confirmation leaves no
-      // session: the files are held, and storage isn't called.
-      if (data?.session && chosen.length) {
-        proofSession.current = data.session;
-        const { results } = await uploadSelectedProof(data.session, filesOf(proof, chosen));
-        const outcome = proofOutcome(results);
-        setProofFailed(outcome.failed);
-        setProofStatus(outcome.status);
-      }
-      setProofWaiting(chosen.length > 0 && !data?.session);
+      const data = await signUp({ email: signup.email, password: signup.password });
       setAfterSignup(true);
       setMode(data?.session ? 'status' : 'sent');
     }
     catch (err) {
-      // A timed-out application may have gone through (AW-194): its
-      // confirmation email says so.
+      // A timed-out sign-up may have gone through (AW-194): its confirmation
+      // email says so.
       const message = isTimeoutError(err) ? applicationTimeoutMessage()
-        : friendlyAuthError(err, { what: 'The online application', fallback: 'We couldn’t send your application. Try again in a moment.' });
+        : friendlyAuthError(err, { what: 'Opening an account', fallback: 'We couldn’t open your account. Try again in a moment.' });
       // An email already in use, or a weak password, is said under that
       // field, which takes focus (NEW-003); anything else in the form's alert.
       const id = refusedField(err, { email: 'aw-su-email', password: 'aw-su-pass' });
@@ -485,25 +351,6 @@ export function AuthModal({ initialMode = 'signin', onClose, onSignOut, signingO
       }
     }
     finally { endSend(); }
-  };
-
-  // Try again for the application's files that didn't upload: only those,
-  // with the session they went up with (the current one, once refreshed).
-  // When none is left to retry, focus goes to the heading, as the button
-  // that had it is gone.
-  const retryProof = async () => {
-    const types = DOCUMENT_TYPES.filter((doc) => proofFailed[doc.id] && proof[doc.id]).map((doc) => doc.id);
-    const held = proofSession.current;
-    const withSession = session?.user?.id && session.user.id === held?.user?.id ? session : held;
-    if (proofBusy || !types.length || !withSession) return;
-    setProofBusy(true);
-    setProofStatus(PROOF_UPLOADING);
-    const { results } = await uploadSelectedProof(withSession, filesOf(proof, types));
-    const outcome = proofOutcome(results);
-    setProofFailed(outcome.failed);
-    setProofStatus(outcome.status);
-    setProofBusy(false);
-    if (!Object.keys(outcome.failed).length) titleRef.current?.focus({ preventScroll: true });
   };
 
   // Sends the password reset link to resetEmail, from the form or from Send
@@ -543,11 +390,9 @@ export function AuthModal({ initialMode = 'signin', onClose, onSignOut, signingO
   };
 
   const status = profile?.status || 'pending';
-  const stateHint = outOfAreaHint(signup.state);
   const kicker = {
     signin: 'EXISTING ACCOUNTS',
-    checklist: 'NEW ACCOUNTS · LICENSED RETAILERS ONLY',
-    signup: 'NEW ACCOUNTS · LICENSED RETAILERS ONLY',
+    signup: 'NEW ACCOUNTS',
     sent: 'CONFIRM YOUR EMAIL',
     status: status === 'suspended' ? 'ACCOUNT ON HOLD' : 'APPLICATION UNDER REVIEW',
     checking: 'EXISTING ACCOUNTS',
@@ -558,7 +403,6 @@ export function AuthModal({ initialMode = 'signin', onClose, onSignOut, signingO
   }[mode];
   const title = {
     signin: 'Sign in',
-    checklist: APPLY_LABEL,
     signup: APPLY_LABEL,
     sent: 'Check your inbox',
     status: status === 'suspended' ? 'Your account needs attention' : 'Your account is pending approval',
@@ -569,12 +413,10 @@ export function AuthModal({ initialMode = 'signin', onClose, onSignOut, signingO
     unconfirmed: 'Confirm your email first',
   }[mode];
   // One string, so Google Translate cannot strand a piece of it (AW-039).
-  const applicantName = profile?.name || signup.name;
-  const applicantBusiness = profile?.business || signup.business;
+  const applicantName = profile?.name || '';
   const statusMessage = `${afterSignup ? 'Thanks' : 'Welcome back'}${applicantName ? `, ${applicantName}` : ''}. `
-    + `${applicantBusiness ? `We have the application for ${applicantBusiness}. ` : ''}`
-    + `A trade rep is reviewing your license information and will contact you at ${profile?.email || signup.email} when your account is approved. Wholesale pricing and ordering unlock at that point.`;
-  const unavailableWhat = { signin: 'Account sign-in', checking: 'Account sign-in', checklist: 'The online application', signup: 'The online application', reset: 'Password reset', unconfirmed: 'Email confirmation' }[mode];
+    + 'Your account is pending approval. Wholesale pricing and ordering unlock once it’s approved.';
+  const unavailableWhat = { signin: 'Account sign-in', checking: 'Account sign-in', signup: 'Opening an account', reset: 'Password reset', unconfirmed: 'Email confirmation' }[mode];
   // Said once a confirmation email has gone again, until Resend can be used again.
   const resendStatus = cooling
     ? `Sent again to ${resentTo}. It can take a few minutes; check your spam folder too. You can ask for another in a minute.`
@@ -583,32 +425,6 @@ export function AuthModal({ initialMode = 'signin', onClose, onSignOut, signingO
   // can't be used yet; after Send again, also that it went (AW-259).
   let resetStatus = '';
   if (resetCooling) resetStatus = resetAgain ? `Sent again to ${resetEmail}. You can ask for another in a minute.` : 'You can ask for another link in a minute.';
-
-  // The application's files that didn't upload, each with its reason, then
-  // Try again or My account (AW-085). Shown on 'Check your inbox' after the
-  // held files went up, and on the status step after a sign-up.
-  const failedProof = DOCUMENT_TYPES.filter((doc) => proofFailed[doc.id]);
-  const proofProblem = failedProof.length > 0 && (
-    <div className="proof-failed">
-      <ul className="proof-failed-list">
-        {failedProof.map((doc) => (
-          <li key={doc.id}>
-            <b title={proof[doc.id]?.name}>{`${doc.label}: ${shortFileName(proof[doc.id]?.name)}`}</b>
-            <span>{proofFailed[doc.id]}</span>
-          </li>
-        ))}
-      </ul>
-      <p className="checklist-note">
-        <button className="text-link" type="button" onClick={retryProof} aria-disabled={proofBusy ? 'true' : undefined}>
-          <span>{proofBusy ? 'Trying again…' : 'Try again'}</span>
-        </button>
-        {' '}<span>{failedProof.length === 1 ? 'or add it from' : 'or add them from'}</span>{' '}
-        <Link to="/account#documents" onClick={onClose}>My account</Link>.
-      </p>
-    </div>
-  );
-  // Always rendered on those two steps, so each outcome is read out.
-  const proofLine = <p className="checklist-note proof-status" role="status">{heldReady ? PROOF_UPLOADING : proofStatus}</p>;
 
   const dialog = (
     // Backdrop click is a mouse shortcut; Escape (ModalLayer) and the Close button are the keyboard paths.
@@ -626,9 +442,7 @@ export function AuthModal({ initialMode = 'signin', onClose, onSignOut, signingO
         </div>
         {confirming && (
           <div className="notice discard-confirm" role="group" aria-labelledby="aw-discard-title">
-            <p id="aw-discard-title">{dirty
-              ? 'Discard your application? What you’ve typed will be lost.'
-              : 'Your documents haven’t been sent. Close anyway? You can add them from My account.'}</p>
+            <p id="aw-discard-title">Discard your application? What you’ve typed will be lost.</p>
             <div className="discard-actions">
               <button ref={keepEditingRef} className="button ghost sm" type="button" aria-describedby="aw-discard-title" onClick={keepEditing}>{dirty ? 'Keep editing' : 'Keep it open'}</button>
               <button className="button sm" type="button" onClick={onClose}>{dirty ? 'Discard' : 'Close anyway'}</button>
@@ -638,18 +452,17 @@ export function AuthModal({ initialMode = 'signin', onClose, onSignOut, signingO
         <h2 id="auth-title" ref={titleRef} tabIndex={-1}>{title}</h2>
 
         {mode === 'signin' && <p className="desc">Sign in to view wholesale pricing, build orders and see your order history.</p>}
-        {mode === 'checklist' && <p className="desc">Alabama Wholesale sells exclusively to licensed retail businesses. Have these on hand before you start. The application takes a few minutes.</p>}
         {/* No approval time and no Net-30 terms are offered (AW-246, AW-272,
             AW-025, owner answers 2026-10). */}
         {/* TODO(owner): A Cloudflare Turnstile site key, so Supabase can require a CAPTCHA on sign-up. (AW-206) */}
-        {mode === 'signup' && <p className="desc">Alabama Wholesale sells exclusively to licensed retail businesses.</p>}
-        {mode === 'sent' && <p className="desc">We sent a confirmation link to <strong>{signup.email}</strong>. Click it to activate your account — a trade rep will then verify your license.</p>}
+        {mode === 'signup' && <p className="desc">Enter your email and a password. The account stays pending until it’s approved, and then you can see prices and place orders.</p>}
+        {mode === 'sent' && <p className="desc">We sent a confirmation link to <strong>{signup.email}</strong>. The account stays pending until it’s approved.</p>}
         {mode === 'checking' && <p className="desc" aria-live="polite">One moment while we load your account.</p>}
         {mode === 'profile-error' && <p className="desc">We signed you in but couldn’t load your account. <CallOrEmail before="Try again, or call" after=" and a trade rep will help you." /></p>}
         {/* Unchanged after a send: the status line under the button says it
             went, once (NEW-069). */}
         {mode === 'unconfirmed' && (
-          <p className="desc">{`${signin.email} isn’t confirmed yet. Open the confirmation link we emailed when you applied, or send a new one. Links work once and expire after a while.`}</p>
+          <p className="desc">{`${signin.email} isn’t confirmed yet. Open the confirmation link we emailed when you opened the account, or send a new one. Links work once and expire after a while.`}</p>
         )}
         {mode === 'reset' && <p className="desc">Enter the business email on your account and we’ll send a link to choose a new password.</p>}
         {mode === 'reset-sent' && <p className="desc">If an account exists for <strong>{resetEmail}</strong>, a password reset link is on its way. The link works once. If it doesn’t arrive within a few minutes, check your spam folder. <CallOrEmail before="Still nothing? Call" /></p>}
@@ -673,7 +486,7 @@ export function AuthModal({ initialMode = 'signin', onClose, onSignOut, signingO
             <div className="dialog-actions">
               <button ref={submitRef} className="button" type="submit" disabled={submitting || !isBackendConfigured}><span>{submitting ? 'Signing in…' : 'Sign in'}</span></button>
               <button className="text-link" type="button" onClick={() => { setResetEmail(signin.email || resetEmail); switchMode('reset'); }}>Forgot password?</button>
-              <button className="text-link" type="button" onClick={() => switchMode('checklist')}>{APPLY_INSTEAD}</button>
+              <button className="text-link" type="button" onClick={() => switchMode('signup')}>{APPLY_INSTEAD}</button>
             </div>
           </ValidatedForm>
         )}
@@ -710,104 +523,17 @@ export function AuthModal({ initialMode = 'signin', onClose, onSignOut, signingO
           </>
         )}
 
-        {mode === 'checklist' && (
-          <>
-            <h3 className="checklist-heading">What you’ll need</h3>
-            <ul className="checklist">
-              {APPLICATION_CHECKLIST.map(item => (
-                <li key={item.title}><b>{item.title}</b><span>{item.detail}</span></li>
-              ))}
-            </ul>
-            <p className="checklist-note">Missing one of these? <CallOrEmail after=" and a trade rep can talk you through the application." /></p>
-            <div className="dialog-actions">
-              <button className="button" type="button" onClick={() => switchMode('signup')} data-autofocus>Continue to the application</button>
-              <button className="text-link" type="button" onClick={() => switchMode('signin')}>{SIGN_IN_INSTEAD}</button>
-            </div>
-          </>
-        )}
-
         {mode === 'signup' && (
-          <ValidatedForm onSubmit={handleSignup} validate={validateSignup} onChange={(e) => { if (signupRefusal && e.target.id === signupRefusal.id) setSignupRefusal(null); }}>
-            <p className="form-note">All fields are required unless marked optional.</p>
-            {/* Three groups, each under its legend, then the optional
-                documents (AW-243). */}
-            <fieldset className="form-grid form-section">
-              <legend>Your login</legend>
-              <Field id="aw-su-name" label="Your name" full>
-                <input id="aw-su-name" name="name" value={signup.name} onChange={setU('name')} required autoComplete="name" data-autofocus />
-              </Field>
-              <Field id="aw-su-email" label="Business email" error={refusalFor('aw-su-email')}>
-                <input id="aw-su-email" type="email" name="email" value={signup.email} onChange={setU('email')} required autoComplete="email" inputMode="email" />
-              </Field>
-              <Field id="aw-su-phone" label="Phone" hint="Ten digits, the number we should call about this account.">
-                <input
-                  id="aw-su-phone" type="tel" name="tel" value={signup.phone} onChange={setU('phone')}
-                  required autoComplete="tel" inputMode="tel" placeholder={PHONE_EXAMPLE} pattern={PHONE_PATTERN} title={PHONE_TITLE}
-                  data-required-message={PHONE_REQUIRED}
-                />
+          <ValidatedForm onSubmit={handleSignup} onChange={(e) => { if (signupRefusal && e.target.id === signupRefusal.id) setSignupRefusal(null); }}>
+            <div className="form-grid">
+              <Field id="aw-su-email" label="Email" error={refusalFor('aw-su-email')} full>
+                <input id="aw-su-email" type="email" name="email" value={signup.email} onChange={setU('email')} required autoComplete="email" inputMode="email" data-autofocus />
               </Field>
               <PasswordField id="aw-su-pass" className="full" label="Password" name="new-password" value={signup.password} onChange={setU('password')} required minLength={PASSWORD_MIN_LENGTH} autoComplete="new-password" showRule error={refusalFor('aw-su-pass')} />
-            </fieldset>
-            <fieldset className="form-grid form-section">
-              <legend>Your store</legend>
-              <Field id="aw-su-business" label="Business name" full>
-                <input id="aw-su-business" name="organization" value={signup.business} onChange={setU('business')} required autoComplete="organization" />
-              </Field>
-              <Field id="aw-su-type" label="Business type">
-                <select id="aw-su-type" name="business_type" value={signup.business_type} onChange={setU('business_type')} required autoComplete="off">{choose}{BUSINESS_TYPES.map(o => <option key={o}>{o}</option>)}</select>
-              </Field>
-              <Field id="aw-su-state" label="Store state" hint={stateHint}>
-                <select id="aw-su-state" name="state" value={signup.state} onChange={setU('state')} required autoComplete="address-level1" aria-describedby={stateHint ? 'aw-su-state-hint' : undefined}>{choose}{US_STATES.map(s => <option key={s.code} value={s.code}>{s.name}</option>)}</select>
-              </Field>
-              <Field id="aw-su-street" label="Store street address" full>
-                <input id="aw-su-street" name="address-line1" value={signup.store_street} onChange={setU('store_street')} required maxLength={200} autoComplete="address-line1" />
-              </Field>
-              <Field id="aw-su-city" label="City">
-                <input id="aw-su-city" name="address-level2" value={signup.store_city} onChange={setU('store_city')} required maxLength={100} autoComplete="address-level2" />
-              </Field>
-              <Field id="aw-su-zip" label="ZIP">
-                <input id="aw-su-zip" name="postal-code" value={signup.store_zip} onChange={setU('store_zip')} required maxLength={5} inputMode="numeric" pattern="[0-9]{5}" autoComplete="postal-code" title="Enter a 5-digit ZIP code." />
-              </Field>
-              <Field id="aw-su-volume" label="Expected monthly volume" full>
-                <select id="aw-su-volume" name="expected_volume" value={signup.expected_volume} onChange={setU('expected_volume')} required autoComplete="off">{choose}{VOLUMES.map(v => <option key={v} value={v}>{volumeLabel(v)}</option>)}</select>
-              </Field>
-            </fieldset>
-            <fieldset className="form-grid form-section">
-              <legend>Licensing</legend>
-              <Field id="aw-su-ein" label="Federal EIN" hint="9 digits, for example 12-3456789." full>
-                <input id="aw-su-ein" name="ein" value={signup.ein} onChange={setU('ein')} required inputMode="numeric" pattern="[0-9]{2}-?[0-9]{7}" title="Enter the 9-digit EIN, for example 12-3456789." placeholder="12-3456789" autoComplete="off" aria-describedby="aw-su-ein-hint" />
-              </Field>
-              {/* TODO(owner): Is a tobacco license required for every account, or only for tobacco, vapor, and nicotine? This field stays required for every application until you decide. (AW-129) */}
-              <Field id="aw-su-license" label="State retail tobacco license #" hint="From the state where the store is licensed.">
-                <input id="aw-su-license" name="license_no" value={signup.license_no} onChange={setU('license_no')} required autoComplete="off" aria-describedby="aw-su-license-hint" data-required-message={LICENSE_REQUIRED} />
-              </Field>
-              <Field id="aw-su-resale" label="Resale certificate #" hint="Sales tax resale or exemption certificate.">
-                <input id="aw-su-resale" name="resale_cert_no" value={signup.resale_cert_no} onChange={setU('resale_cert_no')} required autoComplete="off" aria-describedby="aw-su-resale-hint" data-required-message={RESALE_REQUIRED} />
-              </Field>
-            </fieldset>
-            <DocumentUploads
-              disabled={submitting || !isBackendConfigured}
-              files={proof}
-              errors={proofErrors}
-              onPick={onProof}
-            />
-            {/* Consent and 21+ (AW-019). The policies open in a new tab so the
-                answers typed here stay put. */}
-            <div className="consent-block">
-              <Field id="aw-su-terms" inline label={<>
-                  I agree to the <Link to={{ page: 'terms' }} target="_blank" rel="noopener noreferrer" onClick={e => e.stopPropagation()}>Trade terms<span className="sr-only"> (opens in a new tab)</span></Link>
-                  {' '}and <Link to={{ page: 'privacy' }} target="_blank" rel="noopener noreferrer" onClick={e => e.stopPropagation()}>Privacy policy<span className="sr-only"> (opens in a new tab)</span></Link>
-                </>}>
-                <input id="aw-su-terms" name="agreeTerms" type="checkbox" checked={signup.agreeTerms} onChange={e => setSignup({ ...signup, agreeTerms: e.target.checked })} required />
-              </Field>
-              <Field id="aw-su-age" label="I am 21 or older" inline>
-                <input id="aw-su-age" name="ageConfirmed" type="checkbox" checked={signup.ageConfirmed} onChange={e => setSignup({ ...signup, ageConfirmed: e.target.checked })} required />
-              </Field>
             </div>
             <p className="form-error" role="alert">{error}</p>
             <div className="dialog-actions">
-              <button ref={submitRef} className="button" type="submit" disabled={submitting || !isBackendConfigured}><span>{submitting ? 'Submitting…' : 'Submit application'}</span></button>
-              <button className="text-link" type="button" onClick={() => switchMode('checklist')}>Back to the checklist</button>
+              <button ref={submitRef} className="button" type="submit" disabled={submitting || !isBackendConfigured}><span>{submitting ? 'Creating…' : 'Create account'}</span></button>
               <button className="text-link" type="button" onClick={() => switchMode('signin')}>{SIGN_IN_INSTEAD}</button>
             </div>
           </ValidatedForm>
@@ -819,20 +545,12 @@ export function AuthModal({ initialMode = 'signin', onClose, onSignOut, signingO
             <ol className="next-steps">
               {/* Done once the applicant's session reaches this tab (NEW-015). */}
               {emailConfirmed ? (
-                <li><b>Email confirmed.</b><span>Thanks. Your account is active.</span></li>
+                <li><b>Email confirmed.</b><span>Thanks. The account stays pending until it’s approved.</span></li>
               ) : (
                 <li><b>Confirm your email.</b><span>Open the link in that email. Not there after a few minutes? Check your spam folder. Already have an account with this email? Sign in below.</span></li>
               )}
-              <li><b>We review your application.</b><span>A trade rep checks your EIN, state retail tobacco license and resale certificate.</span></li>
-              {/* The application went with a checked number (AW-247), shown as sent. */}
-              <li><b>You hear from us.</b><span>{`We’ll email you or call ${usPhone(signup.phone)?.formatted ?? signup.phone} when your account is approved. Wholesale pricing and ordering unlock then.`}</span></li>
+              <li><b>We approve the account.</b><span>It stays pending until then. Prices and ordering unlock once it’s approved.</span></li>
             </ol>
-            {/* The files aren't sent yet (AW-085). */}
-            {proofWaiting && (
-              <p className="checklist-note">Your documents aren’t sent yet. Keep this page open: once you confirm your email in this browser, they upload here. Otherwise, add them later from My account, under License documents, or email them to <EmailLink />.</p>
-            )}
-            {proofLine}
-            {proofProblem}
             {/* No email? Send it again, once a minute (AW-016). Not once the
                 email is confirmed (NEW-015). */}
             {!emailConfirmed && (
@@ -856,13 +574,11 @@ export function AuthModal({ initialMode = 'signin', onClose, onSignOut, signingO
         {mode === 'status' && (
           <>
             {error && <p className="form-error" role="alert">{error}</p>}
-            {proofLine}
-            {proofProblem}
             {status !== 'suspended' && (
               <>
                 <h3 className="checklist-heading">While you wait</h3>
                 <ul className="checklist">
-                  <li><b>Pricing unlocks on approval.</b><span>Wholesale prices and checkout appear as soon as a trade rep approves the account.</span></li>
+                  <li><b>Pricing unlocks on approval.</b><span>Wholesale prices and checkout appear once the account is approved.</span></li>
                   <li><b>Questions?</b><span><CallOrEmail /></span></li>
                 </ul>
               </>
@@ -919,7 +635,6 @@ export function AuthModal({ initialMode = 'signin', onClose, onSignOut, signingO
           </>
         )}
 
-        {mode === 'signup' && <p className="fine">21+ licensed businesses only. By applying you confirm all store staff handling tobacco products meet federal and state age requirements.</p>}
       </div>
     </div>
   );

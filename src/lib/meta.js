@@ -322,7 +322,8 @@ function pageText(route, products, departments, facts = DEFAULT_SITE) {
   if (route.page === 'contact') return { title: `Contact & visit · ${site}`, description: clip(`Call ${facts.phone} or visit ${facts.addressShort}. ${facts.hoursCustom ? facts.hoursLines.map(plainText).join(', ') : HOURS.map(r => hoursLine(r, { nowrap: false })).join(', ')}.`) };
   if (route.page === 'delivery') return { title: `Delivery & service area · ${site}`, description: 'Next-day delivery on our own trucks when your stop is on a route in Alabama, Mississippi or Georgia, plus will-call pickup at the Birmingham warehouse.' };
   if (POLICY_TITLES[route.page]) return { title: `${POLICY_TITLES[route.page]} · ${site}`, description: clip(POLICY_INTROS[route.page]) };
-  if (route.page === 'apply') return { title: `${APPLY_TITLES[route.applyAs] || APPLY_TITLES.guest} · ${site}`, description: `What licensed retailers need to open an ${site} account: EIN, state retail tobacco license, resale certificate and store details.` };
+  if (route.page === 'apply') return { title: `${APPLY_TITLES[route.applyAs] || APPLY_TITLES.guest} · ${site}`, description: `Open an ${site} account with an email and a password. It stays pending until it is approved.` };
+  if (route.page === 'approve-account') return { title: `Approve an account · ${site}`, description: `Approve a pending ${site} account.` };
   // The reset page's title follows what it shows (AW-255): App sets
   // route.view from the page's resetView().
   if (route.page === 'reset-password') return { title: `${resetTitle(route.view)} · ${site}`, description: `Choose a new password for your ${site} account.` };

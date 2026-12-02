@@ -10,7 +10,6 @@
 // offered Try again and Sign out, never the guest's Apply and Sign in
 // (NEW-002). App titles the page the same way (meta.js, route.applyAs).
 
-import { APPLICATION_CHECKLIST } from '../../data/onboarding.js';
 import { ACCOUNT_EYEBROWS, accountStatus, accountView } from '../../lib/accountStatus.js';
 import { APPLY_LABEL, SIGN_IN_INSTEAD, TRADE_ACCOUNT_LABEL } from '../../data/terms.js';
 import { ServiceUnavailable } from '../../components/ServiceUnavailable.jsx';
@@ -23,7 +22,7 @@ import { accountStatusLabel } from '../../lib/accountLabels.js';
 import { APPLY_TITLES } from '../../lib/meta.js';
 import { PageHead, SupportLayout, ContactStrip, supportApplyLabel } from './SupportShell.jsx';
 
-const INTRO_21 = 'Alabama Wholesale sells exclusively to licensed retail businesses — 21+, no consumer sales.';
+const INTRO_21 = 'Open an account with your email and a password. It stays pending until it’s approved.';
 
 // Per view ('guest', 'loading', 'no-profile' and the three account
 // statuses): the eyebrow and the contact strip. A strip left out is the
@@ -48,7 +47,7 @@ export const applyView = accountView;
 function ApplyIntro({ view }) {
   if (view === 'loading' || view === 'no-profile') return <p>{INTRO_21}</p>;
   if (view === 'pending') {
-    return <p>Your application is with a trade rep. Here is where it stands, and the license documents you can add while you wait.</p>;
+    return <p>Your account is pending approval. Here is where it stands. You can add license documents while you wait.</p>;
   }
   if (view === 'approved') {
     return (
@@ -62,7 +61,7 @@ function ApplyIntro({ view }) {
   if (view === 'suspended') {
     return <p>Ordering is paused on this account. <CallOrEmail after=" and a trade rep will help you sort it out." /></p>;
   }
-  return <p>{`${INTRO_21} Here is what to have ready, and what happens after you apply.`}</p>;
+  return <p>{`${INTRO_21} Here is what you need, and what happens next.`}</p>;
 }
 
 // onRetry, retrying, onSignOut and signingOut are App's accountProps, for a
@@ -120,17 +119,12 @@ export function ApplyPage({
         <div className="apply-layout">
           <section className="checklist-card" aria-labelledby="checklist-title">
             <p className="eyebrow">WHAT YOU’LL NEED</p>
-            <h2 id="checklist-title">Application checklist</h2>
+            <h2 id="checklist-title">Email and a password</h2>
             <ul className="checklist big">
-              {APPLICATION_CHECKLIST.map(item => (
-                <li key={item.title}>
-                  <b>{item.title}</b>
-                  <span>{item.detail}</span>
-                </li>
-              ))}
+              <li><b>Email</b><span>The address you will sign in with.</span></li>
+              <li><b>Password</b><span>At least 8 characters. You can reset it later.</span></li>
             </ul>
-            <p className="checklist-note">Missing one of these? <CallOrEmail before="Call" after=" and a trade rep can talk you through it." /></p>
-            <p className="checklist-note">Read the <Link className="text-link" to={{ page: 'terms' }}>Trade terms</Link> and <Link className="text-link" to={{ page: 'privacy' }}>Privacy policy</Link> before you apply.</p>
+            <p className="checklist-note">Read the <Link className="text-link" to={{ page: 'terms' }}>Trade terms</Link> and <Link className="text-link" to={{ page: 'privacy' }}>Privacy policy</Link>.</p>
             <div className="dialog-actions">
               {applyAction}
               <button className="text-link" type="button" onClick={onLoginClick}>{SIGN_IN_INSTEAD}</button>
@@ -141,8 +135,8 @@ export function ApplyPage({
             <p className="eyebrow">HOW IT WORKS</p>
             <h2 id="how-apply-title">Three steps to wholesale pricing</h2>
             <ol className="next-steps">
-              <li><b>Apply online.</b><span>Enter your business details, EIN, state retail tobacco license number and resale certificate number. It takes a few minutes. You will get an email to confirm your address.</span></li>
-              <li><b>We verify.</b><span>A trade rep reviews the application and checks your license and resale certificate. Your account shows as pending until then — you can browse and build your order in the meantime, and place it once the account is approved.</span></li>
+              <li><b>Open an account.</b><span>Enter your email and a password. It takes a few minutes. You will get an email to confirm your address.</span></li>
+              <li><b>We approve it.</b><span>The account stays pending until then. You can browse and build an order in the meantime, and place it once the account is approved.</span></li>
               <li><b>Order and receive.</b><span>Once approved, wholesale pricing and checkout unlock. Order online or by phone for delivery on our trucks when your stop is on a route in Alabama, Mississippi or Georgia, or will-call at the Birmingham warehouse.</span></li>
             </ol>
             <p className="support-note">Already have a login but can’t get in? <button className="text-link" type="button" onClick={onResetClick}>Reset your password</button>.</p>
@@ -169,7 +163,7 @@ function StatusPanel({ profile }) {
         <p className="eyebrow">{status === 'pending' ? STATUS_PANEL_EYEBROW.pending : STATUS_PANEL_EYEBROW.account}</p>
         <h2 id="status-title">{label}</h2>
         {status === 'pending' && (
-          <p>{`Thanks${profile.name ? `, ${profile.name}` : ''}. We have the application${profile.business ? ` for ${profile.business}` : ''}. A trade rep is reviewing your license information and will contact you at ${profile.email} when the account is approved. Wholesale pricing and ordering unlock at that point.`}</p>
+          <p>{`Thanks${profile.name ? `, ${profile.name}` : ''}. Your account is pending approval. We’ll contact you at ${profile.email} when it’s approved. Wholesale pricing and ordering unlock at that point.`}</p>
         )}
         {status === 'approved' && (
           <p>{`${profile.business || profile.name} is approved for wholesale pricing and ordering. Prices show on every product while you are signed in.`}</p>

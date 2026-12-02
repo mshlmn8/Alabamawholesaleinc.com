@@ -45,7 +45,7 @@ describe('parseUrl', () => {
     expect(parseUrl({ pathname: '/search', search: '?q=kite' })).toEqual({ page: 'search', q: 'kite' });
     expect(parseUrl({ pathname: '/brands' })).toEqual({ page: 'brands' });
     expect(parseUrl({ pathname: '/brands/swisher-sweets' })).toEqual({ page: 'brand', slug: 'swisher-sweets' });
-    for (const page of ['checkout', 'account', 'admin', 'catalog', 'contact', 'delivery', 'shipping', 'privacy', 'terms', 'apply', 'reset-password', 'new-arrivals', 'hot-sellers', 'bestsellers', 'new-deals']) {
+    for (const page of ['checkout', 'account', 'admin', 'catalog', 'contact', 'delivery', 'shipping', 'privacy', 'terms', 'apply', 'approve-account', 'reset-password', 'new-arrivals', 'hot-sellers', 'bestsellers', 'new-deals']) {
       expect(parseUrl({ pathname: `/${page}` })).toEqual({ page });
     }
   });
@@ -75,7 +75,7 @@ describe('parseUrl', () => {
   });
 
   it('answers only the first segments in PATH_SECTIONS, the paths netlify.toml rewrites (NEW-088)', () => {
-    expect(PATH_SECTIONS).toEqual(['product', 'category', 'brands', 'search', 'checkout', 'account', 'admin', 'catalog', 'contact', 'delivery', 'shipping', 'privacy', 'terms', 'apply', 'reset-password', 'new-arrivals', 'hot-sellers', 'bestsellers', 'new-deals']);
+    expect(PATH_SECTIONS).toEqual(['product', 'category', 'brands', 'search', 'checkout', 'account', 'admin', 'catalog', 'contact', 'delivery', 'shipping', 'privacy', 'terms', 'apply', 'approve-account', 'reset-password', 'new-arrivals', 'hot-sellers', 'bestsellers', 'new-deals']);
     for (const section of ['products', 'categories', 'home', 'index', 'cart', '404', 'sitemap.xml']) {
       expect([section, parseUrl({ pathname: `/${section}` })]).toEqual([section, { page: 'not-found' }]);
     }

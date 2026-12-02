@@ -22,7 +22,8 @@ describe('HomePage application panel (AW-281)', () => {
     expect(onApplyClick).toHaveBeenCalledTimes(1);
     const steps = [...document.querySelectorAll('.apply-steps li p')].map(text);
     expect(steps[0]).toMatch(/ Takes a few minutes\.$/);
-    expect(steps.join(' ')).not.toMatch(/price list|five minutes|email/i);
+    expect(steps[0]).toMatch(/email and a password/i);
+    expect(steps.join(' ')).not.toMatch(/price list|five minutes/i);
     expect(screen.queryByText(/Become a retail account|Start application/)).toBeNull();
   });
 });

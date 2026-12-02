@@ -25,7 +25,7 @@ export const slowMessage = (what) =>
 
 // What to say when the application (sign-up) timed out: it may have gone
 // through, and its confirmation email says so.
-export const applicationTimeoutMessage = () => `The application is taking too long to send. Check your inbox: if a confirmation email arrives, it went through. Otherwise try again, or call ${currentSite().phone}.`;
+export const applicationTimeoutMessage = () => `Opening the account is taking too long. Check your inbox: if a confirmation email arrives, it went through. Otherwise try again, or call ${currentSite().phone}.`;
 
 // The message to show for a failed request: the offline copy while the
 // browser is offline, the "taking too long" copy for a timeout, the

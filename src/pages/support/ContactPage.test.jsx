@@ -107,7 +107,7 @@ describe('ContactPage account call to action', () => {
 
   it.each([
     ['approved', 'ACCOUNT ACTIVE', ['A', 'My account', '/account', 'button'], /^Your account is active\./],
-    ['pending', 'APPLICATION UNDER REVIEW', ['A', 'Application status', '/apply', 'button'], /^Your application is with a trade rep\./],
+    ['pending', 'APPLICATION UNDER REVIEW', ['A', 'Application status', '/apply', 'button'], /^Your account is pending approval\./],
     ['suspended', 'ACCOUNT ON HOLD', ['A', 'Application status', '/apply', 'button'], /^Ordering is paused on this account\./],
   ])('offers a signed-in %s account its own account, not Apply', (status, eyebrow, link, text) => {
     const onApplyClick = vi.fn();

@@ -40,7 +40,7 @@ describe('errors', () => {
   });
 
   it('says a timed-out application may have gone through (AW-194)', () => {
-    expect(applicationTimeoutMessage()).toBe(`The application is taking too long to send. Check your inbox: if a confirmation email arrives, it went through. Otherwise try again, or call ${COMPANY.phone}.`);
+    expect(applicationTimeoutMessage()).toBe(`Opening the account is taking too long. Check your inbox: if a confirmation email arrives, it went through. Otherwise try again, or call ${COMPANY.phone}.`);
   });
 
   it('recognises Supabase’s email rate limit (AW-016)', () => {

@@ -32,6 +32,7 @@ export const LAZY_CHUNKS = Object.freeze({
   delivery: 'src/pages/support/DeliveryPage.jsx',
   policy: 'src/pages/support/PolicyPage.jsx',
   apply: 'src/pages/support/ApplyPage.jsx',
+  approve: 'src/pages/support/ApproveAccountPage.jsx',
   reset: 'src/pages/support/ResetPasswordPage.jsx',
 });
 

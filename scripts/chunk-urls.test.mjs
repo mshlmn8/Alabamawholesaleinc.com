@@ -38,7 +38,7 @@ describe('chunkUrlMap', () => {
   });
 
   it('names every page and dialog App.jsx loads on demand', () => {
-    expect(Object.keys(LAZY_CHUNKS)).toEqual(['quote', 'account', 'admin', 'auth', 'contact', 'delivery', 'policy', 'apply', 'reset']);
+    expect(Object.keys(LAZY_CHUNKS)).toEqual(['quote', 'account', 'admin', 'auth', 'contact', 'delivery', 'policy', 'apply', 'approve', 'reset']);
   });
 });
 

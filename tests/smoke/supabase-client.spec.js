@@ -98,18 +98,9 @@ test('an application goes through auth-js: POST /auth/v1/signup with the anon ke
   await page.locator('.page-head').getByRole('button', { name: 'Apply for an account' }).click();
   const dialog = page.getByRole('dialog', { name: 'Apply for an account' });
   await expect(dialog).toBeVisible();
-  const fields = {
-    'Your name': 'New Buyer', 'Business name': 'New Store', 'Business email': 'new@example.test', Phone: '205-555-0199',
-    Password: 'smoke-password-1', 'Federal EIN': '12-3456789', 'State retail tobacco license #': 'TL-TEST', 'Resale certificate #': 'RS-TEST',
-    'Store street address': '1 Test Way', City: 'Testville', ZIP: '35203',
-  };
-  for (const [label, value] of Object.entries(fields)) await dialog.getByLabel(label, { exact: true }).fill(value);
-  await dialog.getByLabel('Business type').selectOption('Smoke Shop');
-  await dialog.getByLabel('Store state').selectOption('AL');
-  await dialog.getByLabel('Expected monthly volume').selectOption('$15K — $50K');
-  await dialog.getByRole('checkbox', { name: /I agree to the Trade terms/ }).check();
-  await dialog.getByRole('checkbox', { name: 'I am 21 or older' }).check();
-  await dialog.getByRole('button', { name: 'Submit application' }).click();
+  await dialog.getByLabel('Email', { exact: true }).fill('new@example.test');
+  await dialog.getByLabel('Password', { exact: true }).fill('smoke-password-1');
+  await dialog.getByRole('button', { name: 'Create account' }).click();
   // The dialog is named by its title, which is now this.
   await expect(page.getByRole('dialog', { name: 'Check your inbox' })).toBeVisible();
 
@@ -119,7 +110,8 @@ test('an application goes through auth-js: POST /auth/v1/signup with the anon ke
   expect(sent.headers.apikey).toBeTruthy();
   expect(sent.headers.authorization).toBe(`Bearer ${sent.headers.apikey}`);
   expect(sent.headers['x-client-info']).toBe(CLIENT_INFO);
-  expect(sent.body).toMatchObject({ email: 'new@example.test', password: 'smoke-password-1', data: { business: 'New Store', store_zip: '35203', terms_accepted: true, age_confirmed: true } });
+  expect(sent.body).toMatchObject({ email: 'new@example.test', password: 'smoke-password-1' });
+  expect(sent.body.data?.business).toBeUndefined();
   expect(errors).toEqual([]);
 });
 
