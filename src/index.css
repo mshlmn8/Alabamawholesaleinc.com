@@ -775,9 +775,10 @@ p > .text-link { min-height: 0; min-width: 0; }
 .editorial-card .text-link:focus-visible { outline: none; text-decoration-thickness: 2px; }
 .editorial-card .text-link:focus-visible::after { outline: 3px solid var(--focus-ring); outline-offset: 3px; }
 
-/* Shop by department (AW-060, AW-061): four tiles a row, two in the compact
-   layout. Each is a square group of packshots over a solid purple band with
-   the name and the biggest lines; no text sits on the photos (AW-055). */
+/* Shop by department (AW-060, AW-061): four tiles a row on a wide screen.
+   On a phone the row scrolls sideways (the compact block below). Each tile
+   is a square group of packshots over a solid purple band with the name and
+   the biggest lines; no text sits on the photos (AW-055). */
 .dept-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--grid-gap); }
 /* The name is the link, stretched over the tile by its ::after (AW-170). */
 .dept-tile { position: relative; display: flex; flex-direction: column; min-width: 0; background: var(--purple); color: #fff; border-radius: var(--radius-box); }
@@ -2084,7 +2085,11 @@ input[type=search]::-webkit-search-cancel-button { -webkit-appearance: none; }
   .crumbs ol { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
   .crumbs ol::-webkit-scrollbar { display: none; }
   .crumbs li { flex: none; }
-  .dept-grid, .brand-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .brand-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  /* Shop by department is one sideways row. A tile is never the full width,
+     so the next one peeks in. A sideways swipe stays on the row. */
+  .dept-grid { display: flex; gap: var(--grid-gap); overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-padding-inline: 2px; scrollbar-width: thin; }
+  .dept-grid > .dept-tile { flex: 0 0 78%; width: 78%; max-width: 18rem; scroll-snap-align: start; }
   .brand-tile { flex-direction: column; justify-content: center; text-align: center; gap: 8px; padding: 14px 10px; }
   .pd-grid { grid-template-columns: 1fr; row-gap: 16px; }
   /* The product photo is a wide frame no taller than 36% of the screen, so
@@ -2898,7 +2903,9 @@ ul.sub-pills { list-style: none; padding: 0; }
   .sku-list a { padding-block: 5px; }
   .nicotine-warning.is-compact { padding: 4px 6px; font-size: var(--text-xs); line-height: 1.35; }
   .home-carousel-stage { max-height: 3.5in; }
-  .dept-grid, .brand-row { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .brand-row { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .dept-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); overflow: visible; }
+  .dept-grid > .dept-tile { flex: none; width: auto; max-width: none; }
   .account-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .info-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 12px; }
   .info-card { padding: 14px 16px; gap: 6px; }

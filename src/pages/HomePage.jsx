@@ -21,8 +21,9 @@ import { ProductCard } from '../components/ProductCard.jsx';
 import { PART_SEPARATOR } from '../components/TextParts.jsx';
 
 // A department tile's photo frame is a quarter of the container on wide
-// screens and half the screen in the compact layout (.dept-grid in index.css).
-const DEPT_SIZES = '(max-width: 53.125em) 22vw, (max-width: 84em) 12vw, 150px';
+// screens. On a phone the row scrolls and a tile is most of the width
+// (.dept-grid in index.css).
+const DEPT_SIZES = '(max-width: 53.125em) 70vw, (max-width: 84em) 12vw, 150px';
 
 // New arrivals and Bestsellers show one row of cards: two by two on phones (AW-060).
 export const RAIL_LENGTH = 4;
