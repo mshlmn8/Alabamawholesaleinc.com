@@ -43,14 +43,14 @@ describe('ProductCard', () => {
   it('shows "From" the lowest price when the variants are priced differently (AW-030)', () => {
     const p = { ...base, variants: ['Red', 'Grape'], variantAxis: 'Flavor' };
     const view = render(card(p, { ...APPROVED, priceOf: (id, v) => (v === 'Red' ? 9.5 : 12.25) }));
-    expect(price()).toBe('From $9.50');
+    expect(price()).toBe('From $9.50 + tax');
     view.rerender(card(p, { ...APPROVED, priceOf: () => 12.25 }));
-    expect(price()).toBe('$12.25');
+    expect(price()).toBe('$12.25 + tax');
     // A variant that can't be ordered doesn't set the "From" price.
     view.rerender(card({ ...p, unavailableVariants: ['Red'] }, { ...APPROVED, priceOf: (id, v) => (v === 'Red' ? 9.5 : 12.25) }));
-    expect(price()).toBe('$12.25');
+    expect(price()).toBe('$12.25 + tax');
     view.rerender(card({ ...base, variants: ['Green'] }, { ...APPROVED, priceOf: (id, v) => (v === 'Green' ? 7.1 : null) }));
-    expect(price()).toBe('$7.10');
+    expect(price()).toBe('$7.10 + tax');
   });
 
   it('can’t add a product whose only variant is marked not available (AW-030)', () => {
@@ -90,7 +90,7 @@ describe('ProductCard', () => {
     // One variant back: "Select options" again.
     view.rerender(card({ ...p, unavailableVariants: ['Red'] }, { ...APPROVED, priceOf: () => 12.25 }));
     expect(screen.getByRole('link', { name: 'Select options, Swisher Sweets cigarillos' })).toBeTruthy();
-    expect(price()).toBe('$12.25');
+    expect(price()).toBe('$12.25 + tax');
   });
 
   // Cursor's PR #13 (AW-057, AW-029, AW-136, AW-286).
@@ -390,8 +390,8 @@ describe('ProductCard feedback', () => {
     const add = screen.getByRole('button', { name: 'Add to order, Kite cigarette tobacco' });
     add.focus();
     fireEvent.click(add);
-    expect(getToast()).toMatchObject({ text: 'Added Kite cigarette tobacco to your order.', action: { id: 'open-cart', label: 'View order' } });
-    expect(announced()).toEqual(['Added Kite cigarette tobacco to your order.']);
+    expect(getToast()).toMatchObject({ text: 'Added Kite cigarette tobacco to your order. Tax is added after the price.', action: { id: 'open-cart', label: 'View order' } });
+    expect(announced()).toEqual(['Added Kite cigarette tobacco to your order. Tax is added after the price.']);
     const input = screen.getByRole('textbox', { name: 'Quantity of Kite cigarette tobacco' });
     expect(document.activeElement).toBe(input);
     expect(document.activeElement).not.toBe(document.body);
@@ -400,7 +400,7 @@ describe('ProductCard feedback', () => {
   it('says "order" to an approved buyer', () => {
     render(<Shelf approved />);
     fireEvent.click(screen.getByRole('button', { name: 'Add to order, Kite cigarette tobacco' }));
-    expect(getToast()).toMatchObject({ text: 'Added Kite cigarette tobacco to your order.', action: { label: 'View order' } });
+    expect(getToast()).toMatchObject({ text: 'Added Kite cigarette tobacco to your order. Tax is added after the price.', action: { label: 'View order' } });
   });
 
   it('focuses + instead of the number box after a tap, so a phone’s keyboard stays shut', () => {

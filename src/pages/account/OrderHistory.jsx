@@ -23,6 +23,8 @@ import { supabase } from '../../lib/supabase.js';
 import { BASKET } from '../../data/terms.js';
 import { linesFromOrder } from '../../lib/lines.js';
 import { formatMoney } from '../../lib/format.js';
+import { taxableOrderLine } from '../../lib/priceTaxCatalog.js';
+import { moneyWithTax, priceAddsTax } from '../../lib/priceTax.js';
 import { lineTotal } from '../../lib/pricing.js';
 import { announce } from '../../lib/announce.js';
 import { REQUEST_TIMEOUT_MS, isOffline, isTimeoutError, timeoutSignal } from '../../lib/network.js';
@@ -304,7 +306,8 @@ function OrderCard({ order: o, headingId, onReorder, onOpenCart, note, noteHasLi
   const items = o.order_items || [];
   const shown = open ? items : items.slice(0, ITEMS_SHOWN);
   const listId = `${headingId}-items`;
-  const facts = [placedDate(o.created_at), plural(o.total_units ?? 0, 'unit'), o.subtotal != null ? formatMoney(o.subtotal) : PRICE_PENDING]
+  const addsTax = items.some((it) => priceAddsTax(taxableOrderLine(it)));
+  const facts = [placedDate(o.created_at), plural(o.total_units ?? 0, 'unit'), o.subtotal != null ? moneyWithTax(formatMoney(o.subtotal), addsTax ? { cat: 'TOBACCO' } : null) : PRICE_PENDING]
     .filter(Boolean).join(' · ');
   const delivery = [shipLine(o), requestedDate(o)].filter(Boolean).join(' · ');
   return (
@@ -330,7 +333,7 @@ function OrderCard({ order: o, headingId, onReorder, onOpenCart, note, noteHasLi
         {shown.map((it) => (
           <li key={it.id}>
             <span>{`${it.qty} × ${it.product_name}`}</span>
-            <span className={`line-total${it.unit_price == null ? ' is-pending' : ''}`}>{it.unit_price != null ? formatMoney(lineTotal(it.unit_price, it.qty)) : PRICE_PENDING}</span>
+            <span className={`line-total${it.unit_price == null ? ' is-pending' : ''}`}>{it.unit_price != null ? moneyWithTax(formatMoney(lineTotal(it.unit_price, it.qty)), taxableOrderLine(it)) : PRICE_PENDING}</span>
           </li>
         ))}
       </ul>

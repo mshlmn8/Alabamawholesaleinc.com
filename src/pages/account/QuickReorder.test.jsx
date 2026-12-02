@@ -11,8 +11,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { MAX_PASTE_LINES, QuickReorder, SKU_PAUSE_MS, parsePastedList, pastedQty, skuResultText } from './QuickReorder.jsx';
 
 const PRODUCTS = [
-  { id: 14, sku: 'AW-KITE', name: 'Kite cigarette tobacco', brand: 'Kite', sub: 'Cigarettes', variants: [] },
-  { id: 1, sku: 'AW-SS', name: 'Swisher Sweets cigarillos', brand: 'Swisher Sweets', sub: 'Cigars', variants: ['Diamond', 'Red'] },
+  { id: 14, sku: 'AW-KITE', name: 'Kite cigarette tobacco', brand: 'Kite', cat: 'TOBACCO', sub: 'Cigarettes', variants: [] },
+  { id: 1, sku: 'AW-SS', name: 'Swisher Sweets cigarillos', brand: 'Swisher Sweets', cat: 'TOBACCO', sub: 'Cigars', variants: ['Diamond', 'Red'] },
 ];
 
 const HINT = 'Enter a whole number from 1 to 100,000.';
@@ -135,9 +135,9 @@ describe('QuickReorder prices (AW-109)', () => {
   it('shows an approved buyer the unit price and the line total of a matched row', () => {
     setup({ priceOf, pricesStatus: 'ready' });
     fillRow(0, 'AW-KITE', '4');
-    expect(priceLine(0)).toBe('$10.25 each · $41.00');
+    expect(priceLine(0)).toBe('$10.25 each · $41.00 + tax');
     fireEvent.change(qtyBoxes()[0], { target: { value: '0' } });
-    expect(priceLine(0)).toBe('$10.25 each');
+    expect(priceLine(0)).toBe('$10.25 each + tax');
     // No price for this line: said, never $0.00.
     fillRow(1, 'AW-SS-RED', '2');
     expect(priceLine(1)).toBe('Price on request');

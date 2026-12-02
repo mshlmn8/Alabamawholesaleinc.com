@@ -26,15 +26,15 @@ describe('CartDrawer totals (AW-103)', () => {
   it('shows "each" and a line total, and a total of the lines that can be ordered', () => {
     render(drawer([KITE]));
     // The detail line wraps between its values (AW-304): one span each.
-    expect(screen.getByText((_, el) => el.matches('.info > small') && el.textContent === '$13.40 each')).toBeTruthy();
-    expect(document.querySelector('.drawer-line .line-total').textContent).toBe('$40.20');
-    expect(totalRow()).toBe('Estimated total$40.20');
+    expect(screen.getByText((_, el) => el.matches('.info > small') && el.textContent === '$13.40 each + tax')).toBeTruthy();
+    expect(document.querySelector('.drawer-line .line-total').textContent).toBe('$40.20 + tax');
+    expect(totalRow()).toBe('Estimated total$40.20 + tax');
     expect(note()).toBeNull();
   });
 
   it('leaves a line waiting for its variant out of the total, with no line total, and says so under the total', () => {
     render(drawer([BARE, KITE]));
-    expect(totalRow()).toBe('Estimated total$40.20');
+    expect(totalRow()).toBe('Estimated total$40.20 + tax');
     expect(document.querySelectorAll('.drawer-line .line-total')).toHaveLength(1);
     expect(note().textContent).toBe('1 line needs a variant and isn’t in this total.');
     expect(note().tagName).toBe('P');
@@ -43,7 +43,7 @@ describe('CartDrawer totals (AW-103)', () => {
   it('names a price-on-request line beside the figure, and shows a dash, not $0.00, when no line counts (NEW-063)', () => {
     const gushers = { lineKey: '187::regular', productId: 187, variant: 'Regular', name: 'Gushers box — Regular', sku: 'AW-GUSHER-BOX-REGULAR', cat: 'CANDIES', qty: 1, price: null };
     const view = render(drawer([gushers, KITE]));
-    expect(totalRow()).toBe('Estimated total$40.20');
+    expect(totalRow()).toBe('Estimated total$40.20 + tax');
     expect(note().textContent).toBe('1 line is priced by the trade desk and isn’t in this total.');
     // While the prices load, nothing is said to be on request.
     view.rerender(drawer([gushers, { ...KITE, price: null }], { pricesStatus: 'loading' }));

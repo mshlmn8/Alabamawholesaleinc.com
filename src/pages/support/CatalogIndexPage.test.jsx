@@ -124,7 +124,7 @@ describe('CatalogIndexPage', () => {
 
   it('shows approved buyers their prices on the cards, and the pricing prompt to everyone else (AW-274)', () => {
     const { unmount } = page(CATALOG, { signedIn: true, profile: { id: 'b', status: 'approved' }, account: 'ready', isApprovedBuyer: true, priceOf: () => 12.5, pricesStatus: 'ready' });
-    expect(within(section('Tobacco')).getAllByText('$12.50')).toHaveLength(4);
+    expect(within(section('Tobacco')).getAllByText('$12.50 + tax')).toHaveLength(4);
     expect(document.querySelector('.pricing-notice')).toBeNull();
     unmount();
     page();

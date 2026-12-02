@@ -4,7 +4,7 @@ import { act, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { CartLine } from './CartLine.jsx';
 
-const item = { lineKey: '14', productId: 14, variant: null, needsVariant: false, name: 'Kite', sku: 'AW-KITE', qty: 40, img: null, price: 12.34 };
+const item = { lineKey: '14', productId: 14, variant: null, needsVariant: false, name: 'Kite', sku: 'AW-KITE', cat: 'TOBACCO', qty: 40, img: null, price: 12.34 };
 const handlers = () => ({ onSetQty: vi.fn(), onRemove: vi.fn(), onChoose: vi.fn(), onChooseVariant: vi.fn() });
 const renderLine = (props) => render(<ul><CartLine {...props} /></ul>);
 // The SKU line is in parts that wrap between them (TextParts, AW-304): the
@@ -18,10 +18,10 @@ describe('CartLine', () => {
   it('drawer layout: "each" price after the SKU and a line total (AW-103)', () => {
     const h = handlers();
     renderLine({ item, layout: 'drawer', showPrice: true, ...h });
-    expect(detailLine('$12.34 each')).toBeTruthy();
+    expect(detailLine('$12.34 each + tax')).toBeTruthy();
     const total = document.querySelector('.line-total');
     expect(total.tagName).toBe('B');
-    expect(total.textContent).toBe('$493.60');
+    expect(total.textContent).toBe('$493.60 + tax');
     fireEvent.click(screen.getByRole('button', { name: 'Increase quantity of Kite' }));
     fireEvent.click(screen.getByRole('button', { name: 'Decrease quantity of Kite' }));
     fireEvent.click(screen.getByRole('button', { name: 'Remove Kite' }));
@@ -60,19 +60,19 @@ describe('CartLine', () => {
     expect(document.querySelector('.info .sku-part')).toBeNull();
     expect(screen.queryByText(/AW-MENTAL/)).toBeNull();
     expect(screen.queryByText(/Sold by the/)).toBeNull();
-    expect(detailLine('$12.34 each')).toBeTruthy();
+    expect(detailLine('$12.34 each + tax')).toBeTruthy();
   });
 
   it('checkout layout: "each" price and a line total', () => {
     renderLine({ item, layout: 'checkout', showPrice: true, ...handlers() });
-    expect(detailLine('$12.34 each')).toBeTruthy();
-    expect(screen.getByText('$493.60')).toBeTruthy();
+    expect(detailLine('$12.34 each + tax')).toBeTruthy();
+    expect(screen.getByText('$493.60 + tax')).toBeTruthy();
   });
 
   it('gives a line still waiting for its variant no line total, in either layout (AW-103)', () => {
     const bare = { ...item, needsVariant: true, qty: 8, variants: [{ label: 'Red', available: true }], variantPrice: { unit: 12.34, from: false } };
     const view = renderLine({ item: bare, layout: 'drawer', showPrice: true, ...handlers() });
-    expect(detailLine('$12.34 each')).toBeTruthy();
+    expect(detailLine('$12.34 each + tax')).toBeTruthy();
     expect(document.querySelector('.line-total')).toBeNull();
     view.rerender(<ul><CartLine item={bare} layout="checkout" showPrice {...handlers()} /></ul>);
     expect(document.querySelector('.line-total')).toBeNull();
@@ -82,11 +82,11 @@ describe('CartLine', () => {
     // The product's own price is $11.50; its varieties cost more or less.
     const bare = { ...item, sku: 'AW-TWEAKER', needsVariant: true, qty: 2, price: 11.5, variants: [{ label: 'Berry', available: true }, { label: 'Grape', available: true }] };
     const view = renderLine({ item: { ...bare, variantPrice: { unit: 11.5, from: true } }, layout: 'drawer', showPrice: true, ...handlers() });
-    expect(detailLine('From $11.50')).toBeTruthy();
+    expect(detailLine('From $11.50 + tax')).toBeTruthy();
     expect(screen.queryByText(/\$11\.50 each/)).toBeNull();
     // All the same: "each".
     view.rerender(<ul><CartLine item={{ ...bare, variantPrice: { unit: 12, from: false } }} layout="checkout" showPrice {...handlers()} /></ul>);
-    expect(detailLine('$12.00 each')).toBeTruthy();
+    expect(detailLine('$12.00 each + tax')).toBeTruthy();
     // None has a price: nothing, not the product's, and no "Price on request".
     view.rerender(<ul><CartLine item={{ ...bare, variantPrice: { unit: null, from: false } }} layout="checkout" showPrice pricesStatus="ready" {...handlers()} /></ul>);
     expect(document.querySelector('.info > small').textContent).toBe('');
@@ -98,8 +98,8 @@ describe('CartLine', () => {
   it('the line total is each x quantity to the cent (AW-077)', () => {
     // 0.10 x 3 is 0.30000000000000004 in floats.
     renderLine({ item: { ...item, price: 0.1, qty: 3 }, layout: 'checkout', showPrice: true, ...handlers() });
-    expect(detailLine('$0.10 each')).toBeTruthy();
-    expect(document.querySelector('.line-total').textContent).toBe('$0.30');
+    expect(detailLine('$0.10 each + tax')).toBeTruthy();
+    expect(document.querySelector('.line-total').textContent).toBe('$0.30 + tax');
   });
 
   it('says why an approved buyer’s line has no price', () => {
@@ -143,10 +143,10 @@ describe('CartLine', () => {
   it('does not say what quantity 1 means, in either layout', () => {
     const boxed = { ...item, sku: 'AW-TUBES', name: 'Tubes', sellUnit: 'box of 200' };
     const view = renderLine({ item: boxed, layout: 'drawer', showPrice: true, ...handlers() });
-    expect(detailLine('$12.34 each')).toBeTruthy();
+    expect(detailLine('$12.34 each + tax')).toBeTruthy();
     expect(screen.queryByText(/Sold by the/)).toBeNull();
     view.rerender(<ul><CartLine item={boxed} layout="checkout" showPrice {...handlers()} /></ul>);
-    expect(detailLine('$12.34 each')).toBeTruthy();
+    expect(detailLine('$12.34 each + tax')).toBeTruthy();
     view.rerender(<ul><CartLine item={boxed} layout="checkout" showPrice={false} {...handlers()} /></ul>);
     expect(document.querySelector('.info > small').textContent).toBe('');
     view.rerender(<ul><CartLine item={{ ...boxed, sellUnit: '' }} layout="drawer" showPrice={false} {...handlers()} /></ul>);

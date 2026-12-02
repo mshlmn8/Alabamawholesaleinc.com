@@ -92,6 +92,7 @@ import { useRef, useState } from 'react';
 import {
   informativeVariant, isVariantAvailable, lineKey, optionCountLabel, requiresVariantChoice, variantAxis, variantList,
 } from '../lib/lines.js';
+import { addedWithTax, moneyWithTax } from '../lib/priceTax.js';
 import { PRICE_FAILED_SENTENCE, pctText, priceDidNotLoad, priceLabel, tierName, variantPriceRange } from '../lib/pricing.js';
 import { CHECKING_ACCOUNT_TEXT, PRICES_NEED_PROFILE, PRICE_LOCK, accountStatus } from '../lib/accountStatus.js';
 import { brandLabel, catLabel, formatMoney, photoAlt } from '../lib/format.js';
@@ -283,7 +284,7 @@ export function ProductPage({
     // A line already near the limit takes only what fits (AW-013).
     const count = added.capped ? Math.max(0, added.qty - qty) : desiredQty;
     const text = count > 0
-      ? `Added ${count.toLocaleString('en-US')} × ${what} to your ${target}.`
+      ? addedWithTax(`Added ${count.toLocaleString('en-US')} × ${what} to your ${target}.`, p)
       : `Your ${target} already has ${added.qty.toLocaleString('en-US')} × ${what}.`;
     showToast({ text: added.capped ? `${text} ${maxPerLineText()}` : text, action: { id: 'open-cart', label: BASKET.view } });
     setDesiredQty(1);
@@ -302,7 +303,7 @@ export function ProductPage({
     <div key="price" className={lockedPrice ? 'pd-price is-locked' : 'pd-price'}>
       {lockedPrice || (
         <>
-          <b>{priceLabel(shown.unit, pricesStatus, { from: shown.from })}</b>
+          <b>{moneyWithTax(priceLabel(shown.unit, pricesStatus, { from: shown.from }), p)}</b>
           {tierCaption ? <span>{tierCaption}</span> : null}
           {showSaving && <span className="pd-save">list <s>{formatMoney(list)}</s> · you save <strong>{pctText(discountPct)}</strong></span>}
         </>

@@ -51,6 +51,7 @@ import { useId, useState } from 'react';
 import { announce } from '../lib/announce.js';
 import { focusLineSoon } from '../lib/focus.js';
 import { formatMoney } from '../lib/format.js';
+import { moneyWithTax } from '../lib/priceTax.js';
 import { lineTotal, priceLabel } from '../lib/pricing.js';
 import { Link } from '../lib/router.js';
 import { Thumb } from './Thumb.jsx';
@@ -89,9 +90,10 @@ function VariantChoice({ item: it, onChooseVariant }) {
 
 // A bare line's price (NEW-063): its variants' unit price, "From" the lowest
 // when they differ; '' when none has one.
-function variantPriceText(range) {
+function variantPriceText(range, item) {
   if (range?.unit == null) return '';
-  return range.from ? `From ${formatMoney(range.unit)}` : `${formatMoney(range.unit)} each`;
+  const figure = range.from ? `From ${formatMoney(range.unit)}` : `${formatMoney(range.unit)} each`;
+  return moneyWithTax(figure, item);
 }
 
 export function CartLine({ item: it, layout = 'drawer', showPrice, pricesStatus = 'ready', onSetQty, onRemove, onChoose, onChooseVariant }) {
@@ -109,8 +111,8 @@ export function CartLine({ item: it, layout = 'drawer', showPrice, pricesStatus 
   const productPage = { page: 'product', productId: it.productId };
   let detail;
   if (gone) detail = [`Quantity ${it.qty}`, checkout ? '' : 'No longer available'];
-  else if (it.needsVariant) detail = [showPrice ? variantPriceText(it.variantPrice) : ''];
-  else detail = [priced ? `${formatMoney(it.price)} each` : noPrice];
+  else if (it.needsVariant) detail = [showPrice ? variantPriceText(it.variantPrice, it) : ''];
+  else detail = [priced ? moneyWithTax(`${formatMoney(it.price)} each`, it) : noPrice];
   return (
     <li className={className} data-line-key={it.lineKey}>
       {/* No photo yet: the picture mark (AW-029). A product no catalog knows gets an empty tile. */}
@@ -131,7 +133,7 @@ export function CartLine({ item: it, layout = 'drawer', showPrice, pricesStatus 
         <QuantityInput className="qty" value={it.qty} onChange={(n) => onSetQty?.(n)} label={`Quantity of ${it.name}`} groupLabel={`${it.name} quantity`}
                        itemName={it.name} />
       )}
-      {priced && !it.needsVariant && <b className="line-total">{formatMoney(lineTotal(it.price, it.qty))}</b>}
+      {priced && !it.needsVariant && <b className="line-total">{moneyWithTax(formatMoney(lineTotal(it.price, it.qty)), it)}</b>}
       <button className="text-link drawer-remove" type="button" onClick={onRemove} aria-label={`Remove ${it.name}`}>Remove</button>
     </li>
   );

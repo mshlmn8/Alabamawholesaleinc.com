@@ -125,12 +125,12 @@ describe('quote workflow helpers', () => {
 
   it('writes the quote email and the approval email', () => {
     const href = orderEmail(guestQuote(), [
-      { qty: '3', product_name: 'Kite', sku: 'AW-KITE', unit_price: '12.5' },
+      { qty: '3', product_id: 14, product_name: 'Kite', sku: 'AW-KITE', unit_price: '12.5' },
       { qty: 1, product_name: 'Gas cans', sku: 'AW-GAS', unit_price: '' },
     ]);
     expect(href.startsWith('mailto:gus@example.test?subject=Quote%20ALW-Q-5E4F3A2B1C&body=')).toBe(true);
     const body = decodeURIComponent(href.split('&body=')[1]);
-    expect(body).toBe('Quote ALW-Q-5E4F3A2B1C\n\n3 × Kite (AW-KITE) at $12.50 = $37.50\n1 × Gas cans (AW-GAS), price to follow\n\nTotal: $37.50\n');
+    expect(body).toBe('Quote ALW-Q-5E4F3A2B1C\n\n3 × Kite (AW-KITE) at $12.50 = $37.50 + tax\n1 × Gas cans (AW-GAS), price to follow\n\nTotal: $37.50 + tax\n');
     expect(decodeURIComponent(approvalEmail({ email: 'a@example.test' })))
       .toBe('mailto:a@example.test?subject=Your Alabama Wholesale account&body=Your Alabama Wholesale account is approved. Sign in to see pricing.');
   });
@@ -168,7 +168,7 @@ describe('Admin orders with the quote workflow', () => {
     expect(within(guest).getByText(/suggested from the list price/)).toBeTruthy();
     fireEvent.change(qty, { target: { value: '3' } });
     fireEvent.change(price, { target: { value: '12.5' } });
-    expect(within(guest).getByText('Total of the priced lines: $67.60')).toBeTruthy();
+    expect(within(guest).getByText('Total of the priced lines: $67.60 + tax')).toBeTruthy();
     expect(decodeURIComponent(within(guest).getByRole('link', { name: /^Email the quote/ }).getAttribute('href'))).toMatch(/3 × Kite cigarette tobacco \(AW-KITE\) at \$12\.50 = \$37\.50/);
     await act(async () => { fireEvent.click(within(guest).getByRole('button', { name: 'Save prices' })); });
     expect(rpcCalls('admin_price_order')[0]).toEqual(['admin_price_order', {
@@ -367,7 +367,7 @@ describe('the quote editor’s focus, and cards a save or a conversion moves (NE
     expect(within(kept).getByText('Moved to Quoted')).toBeTruthy();
     expect(statusSelect('ALW-Q-5E4F3A2B1C').value).toBe('quoted');
     // The saved prices, from the order read again.
-    expect(within(kept).getByText('$28.20')).toBeTruthy();
+    expect(within(kept).getByText('$28.20 + tax')).toBeTruthy();
     expect(document.activeElement).toBe(statusSelect('ALW-Q-5E4F3A2B1C'));
     expect(statusText()).toBe('Saved the quantities and prices of ALW-Q-5E4F3A2B1C, and marked it Quoted.');
     expect(screen.getAllByRole('article')).toHaveLength(2);

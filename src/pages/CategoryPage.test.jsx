@@ -116,7 +116,7 @@ describe('CategoryPage', () => {
     act(() => navigate('/category/tobacco?sort=price-low', { replace: true }));
     const view = render(<Harness buyer={BUYER} />);
     expect(cardNames()).toEqual(['Backwoods', 'Kite tobacco', 'Swisher Sweets']);
-    expect(cardPrices()).toEqual(['$3.25', '$20.50', 'Price on request']);
+    expect(cardPrices()).toEqual(['$3.25 + tax', '$20.50 + tax', 'Price on request']);
     act(() => navigate('/category/tobacco?sort=price-high', { replace: true }));
     expect(cardNames()).toEqual(['Kite tobacco', 'Backwoods', 'Swisher Sweets']);
     // While the prices load, every card says so and the catalog order stays.
