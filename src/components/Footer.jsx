@@ -22,6 +22,7 @@
 // can put the contact details beside the longer list (index.css).
 
 import { COMPANY, LICENSED_ONLY } from '../data/content.js';
+import { pricesUpdatedLabel } from '../data/siteFacts.js';
 import { IMG } from '../data/theme.js';
 import { APPLY_LABEL, SIGN_IN_LABEL, TRADE_ACCOUNT_LABEL } from '../data/terms.js';
 import { Link, useRoute } from '../lib/router.js';
@@ -135,6 +136,7 @@ export function Footer({ departments, signedIn = false, onLoginClick, onApplyCli
             <Link to="/terms" aria-current={current('/terms')}>Trade terms</Link>
           </nav>
           <p>{LICENSED_ONLY}</p>
+          {site.pricesUpdatedAt && <p>{pricesUpdatedLabel(site.pricesUpdatedAt)}</p>}
         </div>
       </div>
     </footer>

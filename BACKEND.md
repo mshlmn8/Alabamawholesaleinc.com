@@ -806,6 +806,18 @@ Import CSV say they need the October 2026 database update and turn
 themselves off; everything else works. With it but without
 `20261012140000`, Import CSV updates products and doesn't add any.
 
+**Office prices** (Admin → Products → Office prices) is the weekly file from
+the warehouse system, not the catalog export. The columns are `item_number`,
+`product_name`, `price` and `note`. `item_number` is the stable key.
+`admin_import_office_items()` (`20261201160000_office_price_import.sql`)
+updates only the list price when that number is already on a product, and
+adds a product when it is not. A number listed twice, a price outside 0 to
+99,999.99, or a new item missing its name, brand, department or line refuses
+the batch (hints `duplicate_item` and `invalid_input`). Up to 1000 rows a
+call; the page sends 800 at a time. Approved admins only. The same call sets
+`site_settings.prices_updated_at`, which the footer prints as "Prices
+updated …". The warehouse file is not committed: it contains list prices.
+
 A renamed photo file in `src/assets/products` works the same way, in one
 direction: `IMAGE_FILE_ALIASES` (old filename -> new filename) lets the
 storefront build the picture from the new file while a row still names the

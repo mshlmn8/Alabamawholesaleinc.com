@@ -124,7 +124,23 @@ export function siteFacts(row) {
     hoursLine2: hoursLines[1] || '',
     announcements: s.announcements || defaultAnnouncements(phone),
     volumePricing: volumePricingText(phone),
+    pricesUpdatedAt: pricesUpdatedAt(row),
   });
+}
+
+// The weekly office import stamps site_settings.prices_updated_at. Anything
+// that is not a time is ignored, and the footer then says nothing.
+export function pricesUpdatedAt(row) {
+  const value = row?.prices_updated_at;
+  if (!value) return null;
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? null : date.toISOString();
+}
+
+export function pricesUpdatedLabel(iso, timeZone = 'America/Chicago') {
+  if (!iso) return '';
+  const formatted = new Intl.DateTimeFormat('en-US', { timeZone, month: 'long', day: 'numeric', year: 'numeric' }).format(new Date(iso));
+  return `Prices updated ${formatted}.`;
 }
 
 export const DEFAULT_SITE = siteFacts(null);

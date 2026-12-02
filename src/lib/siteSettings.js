@@ -23,7 +23,8 @@ import { isMissingSchema } from '../pages/admin/adminData.js';
 import { CATALOG_TIMEOUT_MS } from './catalog.jsx';
 import { supabase as defaultClient } from './supabase.js';
 
-export const SITE_SETTINGS_COLUMNS = 'announcements,phone,email,hours,street,city,state,zip,updated_at';
+export const SITE_SETTINGS_COLUMNS = 'announcements,phone,email,hours,street,city,state,zip,updated_at,prices_updated_at';
+const SITE_SETTINGS_COLUMNS_BEFORE_PRICES = 'announcements,phone,email,hours,street,city,state,zip,updated_at';
 export const SITE_SETTINGS_TIMEOUT_MS = CATALOG_TIMEOUT_MS;
 
 // status: 'default' (nothing loaded yet) | 'loading' | 'live' | 'missing' (no
@@ -72,9 +73,16 @@ function load(force = false) {
   if (state.status === 'default') setState({ ...state, status: 'loading' });
   const run = (async () => {
     try {
-      let query = from.from('site_settings').select(SITE_SETTINGS_COLUMNS).eq('id', true);
-      if (controller) query = query.abortSignal(controller.signal);
-      const { data, error } = await query.maybeSingle();
+      const read = async (columns) => {
+        let query = from.from('site_settings').select(columns).eq('id', true);
+        if (controller) query = query.abortSignal(controller.signal);
+        return query.maybeSingle();
+      };
+      let { data, error } = await read(SITE_SETTINGS_COLUMNS);
+      // A database without 20261201160000 has no prices_updated_at column.
+      if (error && /prices_updated_at/.test(String(error.message || ''))) {
+        ({ data, error } = await read(SITE_SETTINGS_COLUMNS_BEFORE_PRICES));
+      }
       if (from !== client) return state; // reset meanwhile (tests)
       if (error) setState({ ...state, status: isMissingSchema(error) ? 'missing' : 'error' });
       else show(data, 'live');

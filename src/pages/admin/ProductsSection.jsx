@@ -37,6 +37,7 @@ import { ProductEditor } from './ProductEditor.jsx';
 import { RAILS_HEADING_ID, railEditId } from './HomepageSection.jsx';
 import { BulkBar, plural } from './ProductBulk.jsx';
 import { ImportPreview } from './ProductImport.jsx';
+import { OfficePriceImport, readOfficeFile } from './OfficePriceImport.jsx';
 import { tagLabel } from '../../lib/productTags.js';
 import { PRODUCT_TAGS, STOCK_LABELS, STOCK_STATUSES } from './productForm.js';
 import { ariaSort, countText, departmentOptions, filterSignature, filterSortPage, hasFilters, isInactive, nextSort } from './productList.js';
@@ -370,7 +371,8 @@ function ProductsList({
   // Import CSV: the file is read and checked here, then previewed.
   const fileRef = useRef(null);
   const importButton = useRef(null);
-  const [importing, setImporting] = useState(null); // { fileName, plan }
+  const [importing, setImporting] = useState(null);
+  const [officeFile, setOfficeFile] = useState(null); // { fileName, plan }
   const chooseFile = async (event) => {
     const file = event.target.files?.[0];
     event.target.value = '';
@@ -392,6 +394,18 @@ function ProductsList({
   const closeImport = () => {
     setImporting(null);
     (importButton.current?.disabled ? countRef.current : importButton.current)?.focus();
+  };
+  const officeRef = useRef(null);
+  const chooseOfficeFile = async (event) => {
+    const file = event.target.files?.[0];
+    event.target.value = '';
+    if (!file) return;
+    if (!/\.csv$/i.test(file.name) && file.type !== 'text/csv') {
+      setOfficeFile({ fileName: file.name, items: [], error: 'Choose a .csv file from the office system.' });
+      return;
+    }
+    const { items, error } = readOfficeFile(await file.text());
+    setOfficeFile({ fileName: file.name, items, error });
   };
 
   // Export CSV: the selection, or every row the filters show, in the list's
@@ -469,6 +483,8 @@ function ProductsList({
           <button className="button ghost" type="button" ref={importButton} disabled={missing.import} aria-describedby={missing.import ? 'import-missing' : undefined}
             onClick={() => fileRef.current?.click()}>Import CSV</button>
           <input ref={fileRef} type="file" accept=".csv,text/csv" hidden aria-label="CSV file to import" onChange={chooseFile} />
+          <button className="button ghost" type="button" onClick={() => officeRef.current?.click()}>Office prices</button>
+          <input ref={officeRef} type="file" accept=".csv,text/csv" hidden aria-label="Office price file" onChange={chooseOfficeFile} />
           <Link id={NEW_PRODUCT_LINK_ID} className="button" to={editorHref('new')} onClick={open(editorHref('new'))}>New product</Link>
         </div>
       </div>
@@ -478,6 +494,19 @@ function ProductsList({
           plan={importing.plan} fileName={importing.fileName} missing={missing.import} onMissing={() => onMissing?.('import')}
           createMissing={missing.create} onCreateMissing={() => onMissing?.('create')}
           onApplied={afterChange} onCancel={closeImport} returnFocus={countRef}
+        />
+      )}
+      {officeFile?.error && <p className="form-error" role="alert">{officeFile.error}</p>}
+      {officeFile?.items?.length > 0 && (
+        <OfficePriceImport
+          fileName={officeFile.fileName}
+          items={officeFile.items}
+          onCancel={() => setOfficeFile(null)}
+          onApplied={({ updated, created }) => {
+            setOfficeFile(null);
+            setSelected(new Set());
+            onApplied?.(new Map(), `Updated ${updated} prices and added ${created} products.`, { created });
+          }}
         />
       )}
       <ProductFilters query={query} onFilter={setFilter} departments={departments} stock={!!columns?.has('stock_status')}

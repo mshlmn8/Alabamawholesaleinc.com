@@ -7,7 +7,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { createFakeSupabase } from '../pages/admin/fakeSupabase.js';
 import { COMPANY } from '../data/content.js';
 import { DEFAULT_SITE, currentSite } from '../data/siteFacts.js';
-import { getSiteSettingsState, refreshSiteSettings, resetSiteSettingsForTests, showSiteSettings, useSite } from './siteSettings.js';
+import { SITE_SETTINGS_COLUMNS, getSiteSettingsState, refreshSiteSettings, resetSiteSettingsForTests, showSiteSettings, useSite } from './siteSettings.js';
 
 const ROW = { announcements: ['Closed Monday'], phone: '(205) 555-0129', email: 'desk@example.test', hours: null, street: null, city: null, state: null, zip: null };
 
@@ -32,7 +32,7 @@ describe('useSite', () => {
     expect(getSiteSettingsState().status).toBe('live');
     const [request] = fake.find({ table: 'site_settings' });
     expect(request).toMatchObject({ op: 'select', single: 'maybe', filters: [['eq', 'id', true]] });
-    expect(request.columns).toBe('announcements,phone,email,hours,street,city,state,zip,updated_at');
+    expect(request.columns).toBe(SITE_SETTINGS_COLUMNS);
   });
 
   it('reads the table once a page load, however many components ask', async () => {
