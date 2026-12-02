@@ -104,7 +104,7 @@ import { ProductPhoto } from '../components/ProductPhoto.jsx';
 import { Picture } from '../components/Picture.jsx';
 import { ModalLayer } from '../components/ModalLayer.jsx';
 import { photoCredit } from '../data/photoCredits.js';
-import { photoForVariant } from '../lib/catalogRows.js';
+import { photoForVariant, variantPhotoSlides } from '../lib/catalogRows.js';
 import { ProductCard } from '../components/ProductCard.jsx';
 import { ProductTag } from '../components/ProductTag.jsx';
 import { NicotineWarning } from '../components/NicotineWarning.jsx';
@@ -160,8 +160,11 @@ export function ProductPage({
     if (savedQty > 0) setDesiredQty(savedQty);
   }
   const [chosenVariant, setChosenVariant] = useState(null);
+  const [photoVariant, setPhotoVariant] = useState(null);
   const [variantError, setVariantError] = useState(false);
   const chipsRef = useRef(null);
+  const swipeStart = useRef(null);
+  const swiped = useRef(false);
   const [zoomOpen, setZoomOpen] = useState(false);
   // The compact layout puts the add row before the price (AW-150).
   const compact = useMediaQuery(MOBILE_QUERY);
@@ -192,7 +195,13 @@ export function ProductPage({
   const sameLine = related.every(x => x.sub === p.sub);
   const brand = brandLabel(p.brand);
   // A chosen flavor with its own packshot replaces the product photo.
-  const shownPhoto = photoForVariant(p, selected);
+  // Distinct packshots are a gallery: the next photo is the next flavor.
+  const slides = variantPhotoSlides(p);
+  const slideFor = (label) => slides.find((s) => s.variant === label || s.variants.includes(label));
+  const viewing = [photoVariant, selected, slides[0]?.variant].find((label) => label && slideFor(label)) || null;
+  const slide = slideFor(viewing) || null;
+  const shownPhoto = slide?.product || photoForVariant(p, selected);
+  const photoIndex = slide ? slides.indexOf(slide) : 0;
   const credit = shownPhoto.picture ? photoCredit(p) : null;
   // The enlarged photo's candidates: the largest rendition and the zoom one (AW-236).
   const zoomed = zoomPicture(shownPhoto.picture, shownPhoto.zoom);
@@ -248,7 +257,37 @@ export function ProductPage({
   const chipFor = (v) => chipsRef.current?.querySelectorAll('[role="radio"]')[variants.indexOf(v)] || null;
   const choose = (v) => {
     setChosenVariant(v);
+    setPhotoVariant(v);
     setVariantError(false);
+  };
+  // The next or previous packshot, and that flavor when it can be ordered.
+  const stepPhoto = (delta) => {
+    if (slides.length < 2) return;
+    const next = slides[(photoIndex + delta + slides.length) % slides.length];
+    setPhotoVariant(next.variant);
+    if (available(next.variant)) choose(next.variant);
+  };
+  // A swipe is a mostly sideways move, same as the homepage carousel.
+  const onPhotoPointerDown = (e) => {
+    swiped.current = false;
+    if (!e.isPrimary || e.button !== 0 || slides.length < 2) return;
+    swipeStart.current = { x: e.clientX, y: e.clientY, id: e.pointerId };
+  };
+  const onPhotoPointerUp = (e) => {
+    const start = swipeStart.current;
+    swipeStart.current = null;
+    if (!start || start.id !== e.pointerId) return;
+    const dx = e.clientX - start.x;
+    const dy = e.clientY - start.y;
+    if (Math.abs(dx) <= 40 || Math.abs(dx) <= Math.abs(dy)) return;
+    swiped.current = true;
+    stepPhoto(dx < 0 ? 1 : -1);
+  };
+  const onPhotoClickCapture = (e) => {
+    if (!swiped.current) return;
+    swiped.current = false;
+    e.preventDefault();
+    e.stopPropagation();
   };
   // Arrows move to the next (or previous) variant that can be chosen, round
   // the ends; Home and End to the first and last. Each move chooses it, as in
@@ -337,10 +376,23 @@ export function ProductPage({
       </div>
       <div className="pd-grid">
         <figure className="pd-figure">
-          <div className="pd-media">
+          <div className={slides.length > 1 ? 'pd-media has-photos' : 'pd-media'}
+               onPointerDown={onPhotoPointerDown} onPointerUp={onPhotoPointerUp} onPointerCancel={() => { swipeStart.current = null; }}
+               onClickCapture={onPhotoClickCapture}>
             <ProductPhoto product={shownPhoto} sizes={SIZES.detail} priority />
             {/* Focused on click too (Safari doesn't), so closing the dialog brings focus back here. */}
             {shownPhoto.picture?.src && <button type="button" className="pd-zoom" aria-label={`Enlarge photo of ${p.name}`} onClick={(e) => { e.currentTarget.focus(); setZoomOpen(true); }} />}
+            {slides.length > 1 && (
+              <>
+                <button type="button" className="icon-btn pd-photo-prev" aria-label="Previous photo" onClick={(e) => { e.stopPropagation(); stepPhoto(-1); }}>
+                  <Icon name="chevron-left" />
+                </button>
+                <button type="button" className="icon-btn pd-photo-next" aria-label="Next photo" onClick={(e) => { e.stopPropagation(); stepPhoto(1); }}>
+                  <Icon name="chevron-right" />
+                </button>
+                <p className="pd-photo-count">{`${photoIndex + 1} of ${slides.length}`}</p>
+              </>
+            )}
           </div>
           {credit && (
             <figcaption className="photo-credit">

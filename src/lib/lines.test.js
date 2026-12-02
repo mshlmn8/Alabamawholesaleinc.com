@@ -482,6 +482,23 @@ describe('the codes 20261012130000_catalog_fixups.sql completes (AW-135)', () =>
     }
   });
 
+  it('reorders a folded office row as the parent variety it became', () => {
+    const parent = { id: 681, sku: '11065', name: 'Swisher Sweets BLK cigarillos', active: true, variants: ['Berry (11065)', 'Wine (11066)'] };
+    const order = { order_items: [
+      { product_id: 662, variant: null, sku: '11066', qty: 2, product_name: 'BLK Wine' },
+      { product_id: 643, variant: 'Wine (12761)', sku: 'AW-LINE-643-WINE-12761', qty: 1, product_name: 'Black & Mild' },
+    ] };
+    const mild = { id: 854, sku: 'AW-LINE-854', name: 'Black & Mild 25 count', active: true, variants: ['Mild (669)', 'Wine (12761)'] };
+    expect(linesFromOrder(order, [parent, mild])).toEqual({
+      lines: [
+        { productId: 681, variant: 'Wine (11066)', qty: 2 },
+        { productId: 854, variant: 'Wine (12761)', qty: 1 },
+      ],
+      unavailable: [],
+      needsVariant: 0,
+    });
+  });
+
   it('leaves the codes that share a prefix with them alone', () => {
     // #144-#146 are AW-REDBULL-8OZ/-16OZ/-20OZ; none of them is a variant of #143.
     expect(ok(resolveSkuLine(PRODUCTS, 'AW-REDBULL-16OZ'))).toEqual(['ok', 145, null]);

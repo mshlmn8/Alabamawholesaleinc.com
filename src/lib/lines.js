@@ -7,6 +7,7 @@
 // direction, old key to new label and new key to old label.
 
 import { SKU_ALIASES, VARIANT_ALIASES } from '../data/catalogAliases.js';
+import { mergedLine } from '../data/mergedLines.js';
 import { MAX_QTY } from './quantity.js';
 
 // Object.hasOwn is newer than the browsers the build targets (Safari 14).
@@ -285,9 +286,18 @@ export function linesFromOrder(order, products) {
         const base = bases.find((b) => b && code.startsWith(`${b}-`));
         if (base) variant = canonicalVariant(product, code.slice(base.length + 1));
       }
-    } else if (item.product_id == null) {
-      const res = resolveSkuLine(products, item.sku);
-      if (res.status === 'ok') ({ product, variant } = res);
+    } else {
+      // A row folded into a parent (mergedLines): the saved flavor wins when
+      // the parent still lists it, otherwise the choice that row became.
+      const merged = mergedLine(item.product_id);
+      const parent = merged && products.find((p) => Number(p.id) === Number(merged.productId) && p.active !== false);
+      if (parent) {
+        product = parent;
+        variant = canonicalVariant(parent, item.variant) || canonicalVariant(parent, merged.variant);
+      } else if (item.product_id == null) {
+        const res = resolveSkuLine(products, item.sku);
+        if (res.status === 'ok') ({ product, variant } = res);
+      }
     }
     if (!product) {
       unavailable.push(item.product_name || item.sku || 'Unknown item');

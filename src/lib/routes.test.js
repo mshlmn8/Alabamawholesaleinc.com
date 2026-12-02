@@ -183,6 +183,14 @@ describe('resolveRoute (AW-188)', () => {
     expect(resolve('/product/12')).toEqual({ page: 'product', productId: 12 });
     expect(resolve('/product/01')).toEqual({ page: 'product', productId: 1 });
   });
+
+  it('opens a folded office row on the parent, once that parent is in the catalog', () => {
+    const products = [{ id: 681, name: 'Swisher Sweets BLK cigarillos', cat: 'TOBACCO', sub: 'Cigars & Cigarillos', brand: 'Swisher Sweets' }];
+    const folded = { products, departments: departmentsFor(products) };
+    const route = resolveRoute(parseUrl({ pathname: '/product/662', search: '' }), folded);
+    expect(route).toEqual({ page: 'product', productId: 681 });
+    expect(pathFor(route)).toBe('/product/681');
+  });
 });
 
 describe('canonical addresses', () => {

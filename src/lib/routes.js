@@ -34,6 +34,7 @@
 import { adminHref, adminPath, parseAdminPath } from './adminRoutes.js';
 import { brandBySlug } from './brands.js';
 import { DELISTED_LINE_DEPARTMENT, DELISTED_LINE_SLUGS } from '../data/delisted.js';
+import { mergedLine } from '../data/mergedLines.js';
 
 // The production origin. VITE_SITE_URL overrides it (see src/lib/meta.js and
 // scripts/build-sitemap.mjs); this is the domain the site already uses.
@@ -228,7 +229,15 @@ export function resolveRoute(raw, { departments = [], products = [] } = {}) {
   if (raw.page === 'product') {
     const productId = productIdOf(raw.id);
     if (productId === null || productId < 1) return { page: 'not-found', kind: 'product', malformed: true };
-    if (!products.some((p) => Number(p.id) === productId)) return { page: 'not-found', kind: 'product' };
+    if (!products.some((p) => Number(p.id) === productId)) {
+      // A folded office row opens the parent it became, once that parent is
+      // in the catalog and the old row is not.
+      const merged = mergedLine(productId);
+      if (merged && products.some((p) => Number(p.id) === Number(merged.productId))) {
+        return { page: 'product', productId: Number(merged.productId) };
+      }
+      return { page: 'not-found', kind: 'product' };
+    }
     return { page: 'product', productId };
   }
   if (raw.page === 'not-found') {

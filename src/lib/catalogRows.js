@@ -33,6 +33,30 @@ export function photoForVariant(product, label) {
   return { ...product, img: image.img, picture: image.picture, zoom: image.zoom };
 }
 
+// One slide per distinct packshot, in variant order. A flavor with no photo
+// of its own uses the product photo, so it does not add a second slide.
+// One photo (or none) means no gallery: the page keeps the single picture.
+export function variantPhotoSlides(product) {
+  const slides = [];
+  const byFile = new Map();
+  for (const label of Array.isArray(product?.variants) ? product.variants : []) {
+    const name = String(label || '').trim();
+    if (!name) continue;
+    const shown = photoForVariant(product, name);
+    const file = shown?.img || shown?.picture?.src || '';
+    if (!shown?.picture?.src || !file) continue;
+    const existing = byFile.get(file);
+    if (existing) {
+      existing.variants.push(name);
+      continue;
+    }
+    const slide = { variant: name, variants: [name], product: shown };
+    byFile.set(file, slide);
+    slides.push(slide);
+  }
+  return slides.length > 1 ? slides : [];
+}
+
 // Live rows in the shape the storefront uses. Rows saved before the product
 // copy columns were filled (supabase/migrations/20260927120000_product_copy.sql
 // adds them with '' as the default) take the bundled copy's description and

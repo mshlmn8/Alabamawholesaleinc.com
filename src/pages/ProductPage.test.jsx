@@ -617,3 +617,47 @@ describe('ProductPage and “Show no description” (AW-023)', () => {
     expect(screen.queryByText(/^Wholesale cigars/)).toBeNull();
   });
 });
+
+describe('ProductPage variant photos', () => {
+  const shot = (src) => ({ src, width: 400, height: 400 });
+  const flavored = {
+    ...P[0],
+    img: 'berry.jpg',
+    picture: shot('/img/berry.jpg'),
+    variants: ['Berry', 'Wine', 'Grape'],
+    variantImages: {
+      Berry: { file: 'berry.jpg', img: 'berry.jpg', picture: shot('/img/berry.jpg') },
+      Wine: { file: 'wine.jpg', img: 'wine.jpg', picture: shot('/img/wine.jpg') },
+      Grape: { file: 'wine.jpg', img: 'wine.jpg', picture: shot('/img/wine.jpg') },
+    },
+  };
+  const srcOf = () => document.querySelector('.pd-media img').getAttribute('src');
+
+  it('shows the next flavor’s photo when Next photo is used or the photo is swiped left, and that flavor when it is tapped', () => {
+    render(page({ products: [flavored] }));
+    expect(screen.getByRole('button', { name: 'Next photo' })).toBeTruthy();
+    expect(screen.getByText('1 of 2')).toBeTruthy();
+    expect(srcOf()).toBe('/img/berry.jpg');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Next photo' }));
+    expect(srcOf()).toBe('/img/wine.jpg');
+    expect(screen.getByText('2 of 2')).toBeTruthy();
+    expect(screen.getByRole('radio', { name: 'Wine' }).getAttribute('aria-checked')).toBe('true');
+
+    fireEvent.click(screen.getByRole('radio', { name: 'Grape' }));
+    expect(srcOf()).toBe('/img/wine.jpg');
+    expect(screen.getByRole('radio', { name: 'Grape' }).getAttribute('aria-checked')).toBe('true');
+
+    const frame = document.querySelector('.pd-media');
+    fireEvent.pointerDown(frame, { clientX: 200, clientY: 40, button: 0, pointerId: 1, isPrimary: true });
+    fireEvent.pointerUp(frame, { clientX: 40, clientY: 42, button: 0, pointerId: 1 });
+    expect(srcOf()).toBe('/img/berry.jpg');
+    expect(screen.getByRole('radio', { name: 'Berry' }).getAttribute('aria-checked')).toBe('true');
+  });
+
+  it('keeps a single photo, with no next button, when every flavor uses the same picture', () => {
+    render(page({ products: [{ ...flavored, variantImages: { Wine: flavored.variantImages.Berry, Grape: flavored.variantImages.Berry } }] }));
+    expect(screen.queryByRole('button', { name: 'Next photo' })).toBeNull();
+    expect(srcOf()).toBe('/img/berry.jpg');
+  });
+});

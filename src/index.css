@@ -1073,7 +1073,12 @@ button.filter-signin span { color: var(--link-color); font-weight: 600; text-dec
 /* The photo opens larger (AW-236): the whole frame is the button, over the
    photo and under the pack badge, with its focus ring inside the frame (which
    clips). No button next to "Photo coming soon" (no photo, or it failed). */
+.pd-media.has-photos { touch-action: pan-y; }
 .pd-zoom { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; border: 0; cursor: zoom-in; }
+.pd-photo-prev, .pd-photo-next { position: absolute; z-index: 2; top: 50%; transform: translateY(-50%); }
+.pd-photo-prev { left: 8px; }
+.pd-photo-next { right: 8px; }
+.pd-photo-count { position: absolute; z-index: 2; left: 50%; bottom: 8px; transform: translateX(-50%); margin: 0; padding: 2px 8px; border: 1px solid var(--line); border-radius: 999px; background: #fff; font-size: var(--text-sm); }
 .pd-zoom:focus-visible { outline-offset: -3px; }
 .photo-soon ~ .pd-zoom { display: none; }
 .pd-media .pack-badge { pointer-events: none; }
@@ -2836,7 +2841,7 @@ ul.sub-pills { list-style: none; padding: 0; }
      A stepper keeps its number. */
   .site-header, .site-notices, #aw-toasts, #aw-layers > :not(.age-gate-layer), .footer-grid, .footer-policies, .policy-nav,
   .qty-row, .card-add, .stepper button, .filter-toggle, .category-filters, .active-filters, .category-sort, .dept-jump, .eligibility-form,
-  .home-carousel-toggle, .home-carousel-prev, .home-carousel-next, .home-carousel-dots, .checkout-clear, .drawer-remove,
+  .home-carousel-toggle, .home-carousel-prev, .home-carousel-next, .home-carousel-dots, .pd-photo-count, .checkout-clear, .drawer-remove,
   .drawer-line .choose, .variant-choose .button, .dialog-actions, .search-form, .not-found-search form, #quick-reorder,
   button.button, button.text-link, button.filter-signin, .icon-btn, .added-note, .form-note, .account-signout { display: none; }
   /* :has() selectors sit in rules of their own: a browser without :has()
