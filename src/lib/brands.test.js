@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { PRODUCTS } from '../data/products.js';
-import { brandBySlug, brandGroups, brandPhoto, catalogBrands, homeBrands, HOME_BRAND_COUNT } from './brands.js';
+import { brandBySlug, brandGroups, brandMark, brandPhoto, catalogBrands, homeBrands, HOME_BRAND_COUNT } from './brands.js';
 
 describe('catalogBrands', () => {
   const brands = catalogBrands(PRODUCTS);
@@ -23,12 +23,20 @@ describe('catalogBrands', () => {
 });
 
 describe('homeBrands', () => {
-  it('shows a short list, the biggest brands that have a photo first', () => {
+  it('shows a short list of the biggest brands', () => {
     const shown = homeBrands(PRODUCTS);
     expect(shown).toHaveLength(HOME_BRAND_COUNT);
-    expect(shown.every((b) => brandPhoto(b))).toBe(true);
     const counts = shown.map((b) => b.products.length);
     expect(counts).toEqual([...counts].sort((a, b) => b - a));
+  });
+
+  it('uses a short name as the mark and initials for a longer one', () => {
+    expect(brandMark('RAW')).toBe('RAW');
+    expect(brandMark("4K's")).toBe("4K's");
+    expect(brandMark('Swisher Sweets')).toBe('SS');
+    expect(brandMark('Black & Mild')).toBe('BM');
+    expect(brandMark('')).toBe('');
+    expect(brandPhoto({ products: [] })).toBeNull();
   });
 });
 

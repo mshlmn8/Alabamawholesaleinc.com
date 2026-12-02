@@ -179,7 +179,7 @@ export function HomePage({
           <div><h2>Brands</h2></div>
           <Link to="/brands">Show all<span className="sr-only"> brands</span></Link>
         </div>
-        <BrandList brands={homeBrands(products)} />
+        <BrandList brands={homeBrands(products)} rail />
       </section>
 
       {COLLECTIONS.map((c) => (
