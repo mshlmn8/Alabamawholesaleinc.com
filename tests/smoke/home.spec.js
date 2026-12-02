@@ -36,21 +36,17 @@ test('the carousel shows new products and no warehouse photo or headline box', a
   await page.goto('/');
   await expect(page.locator('.home-hero-copy')).toHaveCount(0);
   await expect(page.locator('.home-hero')).not.toContainText('WHOLESALE DISTRIBUTOR');
-  await expect(page.locator('.home-carousel-slide')).toHaveCount(6);
-  // The new arrivals, then the products on deal.
-  expect(await page.locator('.home-carousel-slide').evaluateAll((els) => els.map((el) => el.getAttribute('aria-label')))).toEqual([
-    '1 of 6: Foger Switch Pro full kit',
-    '2 of 6: RAZ 25K',
-    '3 of 6: Tueni chews',
-    '4 of 6: Pom Pom cigarillos',
-    '5 of 6: WD-40',
-    '6 of 6: Monster Energy',
-  ]);
+  await expect(page.locator('.home-carousel-slide')).toHaveCount(8);
+  const labels = await page.locator('.home-carousel-slide').evaluateAll((els) => els.map((el) => el.getAttribute('aria-label')));
+  expect(labels[0]).toMatch(/^1 of 8: /);
+  expect(labels).toHaveLength(8);
+  const name = labels[0].replace(/^1 of 8: /, '');
   const active = page.locator('.home-carousel-slide.is-active');
-  await expect(active).toHaveAttribute('aria-label', '1 of 6: Foger Switch Pro full kit');
+  await expect(active).toHaveAttribute('aria-label', labels[0]);
   await expect(active.locator('a')).toHaveCount(0);
-  await expect(page.getByRole('link', { name: 'Shop Foger Switch Pro full kit' })).toHaveAttribute('href', '/product/62');
-  await expect(active.locator('img')).toHaveAttribute('alt', 'Foger Switch Pro full kit');
+  await expect(page.getByRole('link', { name: `Shop ${name}` })).toHaveAttribute('href', /^\/product\/\d+$/);
+  await expect(active.locator('img')).toHaveAttribute('alt', name);
+  await expect(page.locator('.home-carousel-badge')).toHaveCount(0);
   await expect(page.locator('.home-carousel')).not.toContainText(/loading doors|Graymont|pallet racks|Shop Food Stuff/);
   expect(slidesCalls).toEqual([]);
   expect(errors).toEqual([]);

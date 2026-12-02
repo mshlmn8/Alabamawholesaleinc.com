@@ -25,6 +25,7 @@
 //
 // Pure: no React, no network. HomePage passes its own hasPhoto.
 
+import { isDelisted } from '../data/delisted.js';
 import { NEW_ARRIVALS_IDS } from '../data/products.js';
 import { underLegalReview } from './legalReview.js';
 
@@ -38,6 +39,55 @@ export const RAIL_LIMIT = 8;
 const photoOf = (p) => Boolean(p?.picture?.src || p?.img);
 const rankOf = (p) => (Number.isInteger(p?.featuredRank) ? p.featuredRank : null);
 const idOf = (p) => Number(p?.id);
+
+// The public homepage (HomePage) does not use the tags. Those tags sit on
+// the hidden catalog. It shows a mix of current products that have a photo,
+// the same mix until the catalog itself changes. Legal-review lines stay off.
+export const HOME_MIX_PAGES = Object.freeze(['new-arrivals', 'hot-sellers', 'bestsellers', 'new-deals']);
+
+const mixSeed = (ids) => {
+  let hash = 2166136261;
+  for (const id of ids) {
+    hash ^= id;
+    hash = Math.imul(hash, 16777619);
+  }
+  return hash >>> 0;
+};
+
+// Fisher–Yates with a fixed seed, so the same catalog always lands in the
+// same order and a render does not shuffle again.
+const shuffleSeeded = (list, seed) => {
+  const out = list.slice();
+  let state = seed >>> 0 || 1;
+  const next = () => {
+    state = Math.imul(state ^ (state >>> 15), state | 1);
+    state ^= state + Math.imul(state ^ (state >>> 7), state | 61);
+    return ((state ^ (state >>> 14)) >>> 0) / 4294967296;
+  };
+  for (let i = out.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(next() * (i + 1));
+    const held = out[i];
+    out[i] = out[j];
+    out[j] = held;
+  }
+  return out;
+};
+
+// { hero, sections }: products with a photo, active, and not under legal
+// review. The hero takes the first `heroLimit`; each homepage row takes the
+// next `railLimit`, with no product repeated.
+export function homeShowcase(products, { heroLimit = RAIL_LIMIT, railLimit = 4, hasPhoto = photoOf } = {}) {
+  const pool = (products || []).filter((p) => p && p.active !== false && hasPhoto(p) && !underLegalReview(p) && !isDelisted(p));
+  const mixed = shuffleSeeded(pool, mixSeed(pool.map((p) => idOf(p)).sort((a, b) => a - b)));
+  const hero = mixed.slice(0, heroLimit);
+  const sections = {};
+  let at = hero.length;
+  for (const page of HOME_MIX_PAGES) {
+    sections[page] = mixed.slice(at, at + railLimit);
+    at += railLimit;
+  }
+  return { hero, sections };
+}
 
 // Ranked first, 1 before 2; unranked after, in their own order.
 function byRank(a, b) {

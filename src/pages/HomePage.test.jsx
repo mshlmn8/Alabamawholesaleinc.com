@@ -13,7 +13,9 @@ import { departmentsFor, topLines } from '../lib/departments.js';
 import { hrefFor } from '../lib/routes.js';
 import { cardDetail } from '../components/ProductCard.jsx';
 import { optionCountLabel } from '../lib/lines.js';
-import { HomePage, RAIL_LENGTH, departmentPhotos, hasPhoto, heroSlides, newProductSlides } from './HomePage.jsx';
+import { homeShowcase } from '../lib/merchandising.js';
+import { underLegalReview } from '../lib/legalReview.js';
+import { HomePage, RAIL_LENGTH, departmentPhotos, hasPhoto, heroSlides } from './HomePage.jsx';
 
 afterEach(() => {
   vi.restoreAllMocks();
@@ -46,15 +48,17 @@ describe('HomePage rails', () => {
     const names = (id) => [...document.querySelectorAll(`#${id} .content-card h3`)].map((h) => h.textContent);
     expect(names('new-arrivals')).not.toContain('Dubai chocolate');
     expect(names('new-arrivals').length).toBeGreaterThan(0);
+    expect(document.body.textContent).not.toContain('Dubai chocolate');
     expect(document.querySelectorAll('#new-arrivals .photo-soon, #hot-sellers .photo-soon, #bestsellers .photo-soon, #new-deals .photo-soon')).toHaveLength(0);
   });
 
   it('shows one row of four cards at most in each rail, without the SKU', () => {
     expect(RAIL_LENGTH).toBe(4);
     renderHome();
-    // Three products are tagged NEW with a photo since #75 Wava kava, the
-    // fourth card, was delisted (AW-001); staff tag more in Admin -> Products.
-    for (const [id, count] of [['new-arrivals', 3], ['hot-sellers', 4], ['bestsellers', 4], ['new-deals', 3]]) {
+    // Each row is a mix of current products with a photo, four when the
+    // catalog has enough. The hidden catalog's tags are not what fills them.
+    for (const id of ['new-arrivals', 'hot-sellers', 'bestsellers', 'new-deals']) {
+      const count = 4;
       const cards = document.querySelectorAll(`#${id} .content-card`);
       expect(cards, id).toHaveLength(count);
       for (const card of cards) {
@@ -73,7 +77,7 @@ describe('HomePage rails', () => {
     for (const [id, name] of [['brands', 'Show all brands'], ['new-arrivals', 'Show all new arrivals'], ['hot-sellers', 'Show all hot sellers'], ['bestsellers', 'Show all bestsellers'], ['new-deals', 'Show all new deals']]) {
       const head = document.querySelector(`#${id} .section-head`);
       const links = within(head).getAllByRole('link');
-      expect(links.map((a) => [a.textContent, a.getAttribute('href')]), id).toEqual([[name, `/${id}`]]);
+      expect(links.map((a) => [a.textContent, a.getAttribute('href')]), id).toEqual([[name, id === 'brands' ? '/brands' : '/catalog']]);
     }
     expect(screen.queryByRole('link', { name: 'Shop novelties' })).toBeNull();
     expect(screen.queryByRole('link', { name: 'Shop tobacco' })).toBeNull();
@@ -230,28 +234,29 @@ describe('HomePage department tiles', () => {
 describe('HomePage new-product carousel', () => {
   const labels = () => [...document.querySelectorAll('.home-carousel-slide')].map((s) => s.getAttribute('aria-label'));
 
-  it('shows new products with a photo, each opening its page, and no warehouse photo', () => {
+  it('shows a mix of products with a photo, each opening its page, and no warehouse photo', () => {
     renderHome();
-    const slides = newProductSlides(PRODUCTS);
-    expect(slides.map((s) => s.alt)).toEqual(['Foger Switch Pro full kit', 'RAZ 25K', 'Tueni chews']);
+    const mix = homeShowcase(PRODUCTS, { heroLimit: 8, railLimit: RAIL_LENGTH, hasPhoto });
     const all = heroSlides(PRODUCTS);
-    expect(all.slice(0, 3)).toEqual(slides);
-    expect(all.slice(3).every((s) => s.badge === 'Deal' && s.key.startsWith('deal-'))).toBe(true);
+    expect(all.map((s) => s.alt)).toEqual(mix.hero.map((p) => p.name));
+    expect(all.length).toBeGreaterThan(1);
+    expect(all.every((s) => s.badge == null && s.key.startsWith('mix-'))).toBe(true);
+    expect(mix.hero.every((p) => hasPhoto(p) && !underLegalReview(p))).toBe(true);
     expect(labels()).toEqual(all.map((s, i) => `${i + 1} of ${all.length}: ${s.alt}`));
+    const first = mix.hero[0];
     const active = document.querySelector('.home-carousel-slide.is-active');
-    expect(active.querySelector('img').getAttribute('alt')).toBe('Foger Switch Pro full kit');
+    expect(active.querySelector('img').getAttribute('alt')).toBe(first.name);
     expect(active.querySelector('a')).toBeNull();
-    expect(document.querySelector('.home-carousel-badge').textContent).toBe('New arrival');
-    expect(document.querySelector('.home-carousel-kicker').textContent).toBe('Disposable Vapes · Foger');
-    expect(document.querySelector('.home-carousel-title').textContent).toBe('Foger Switch Pro full kit');
+    expect(document.querySelector('.home-carousel-badge')).toBeNull();
+    expect(document.querySelector('.home-carousel-title').textContent).toBe(first.name);
     expect(document.querySelector('.home-carousel-index').textContent).toBe(`1/${all.length}`);
-    expect(screen.getByRole('link', { name: 'Shop Foger Switch Pro full kit' }).getAttribute('href')).toBe('/product/62');
+    expect(screen.getByRole('link', { name: `Shop ${first.name}` }).getAttribute('href')).toBe(`/product/${first.id}`);
     expect(document.querySelector('.home-carousel-warning, .home-carousel .nicotine-warning')).toBeNull();
     expect(document.body.textContent).not.toMatch(/loading doors|Graymont|pallet racks/);
   });
 
-  it('leaves the carousel empty when nothing new or on deal has a photo', () => {
-    const plain = PRODUCTS.filter((p) => p.tag !== 'NEW' && p.tag !== 'DEAL');
+  it('leaves the carousel empty when no product has a photo', () => {
+    const plain = PRODUCTS.map((p) => ({ ...p, img: null, picture: null }));
     renderHome({ products: plain });
     expect(heroSlides(plain)).toEqual([]);
     expect(document.querySelector('section.home-carousel')).toBeNull();

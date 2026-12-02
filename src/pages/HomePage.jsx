@@ -12,7 +12,7 @@ import { homeBrands } from '../lib/brands.js';
 import { topLines } from '../lib/departments.js';
 import { brandLabel } from '../lib/format.js';
 import { COLLECTIONS } from '../lib/collections.js';
-import { RAIL_LIMIT, homeRails, homeSections } from '../lib/merchandising.js';
+import { RAIL_LIMIT, homeShowcase } from '../lib/merchandising.js';
 import { Link } from '../lib/router.js';
 import { BrandList } from '../components/BrandList.jsx';
 import { Picture } from '../components/Picture.jsx';
@@ -39,18 +39,12 @@ const productSlide = (p, kind, badge) => ({
   to: { page: 'product', productId: p.id },
 });
 
-// The hero carousel's slides: new products with a photo, the same order as
-// the New arrivals rail, up to a full reel. Each slide opens that product.
-export function newProductSlides(products, limit = RAIL_LIMIT) {
-  const { newArrivals } = homeRails(products, { limit, hasPhoto });
-  return newArrivals.map((p) => productSlide(p, 'new', 'New arrival'));
-}
-
-// The carousel advertises the current deals too: the products tagged DEAL,
-// in the New deals rail's order, after the new arrivals.
+// The hero and the four rows: a mix of current products that have a photo.
+// The hidden catalog's New, Deal and Bestseller tags are not used. No badge,
+// so a product is not called a new arrival or a deal.
 export function heroSlides(products, limit = RAIL_LIMIT) {
-  const { deals } = homeRails(products, { limit, hasPhoto });
-  return [...newProductSlides(products, limit), ...deals.map((p) => productSlide(p, 'deal', 'Deal'))].slice(0, limit);
+  return homeShowcase(products, { heroLimit: limit, railLimit: RAIL_LENGTH, hasPhoto }).hero
+    .map((p) => productSlide(p, 'mix'));
 }
 
 const dept = (category) => ({ page: 'category', category });
@@ -134,15 +128,14 @@ export function HomePage({
     <ProductCard key={p.id} p={p} profile={profile} account={account} isApprovedBuyer={isApprovedBuyer} priceOf={priceOf} pricesStatus={pricesStatus} cart={cart}
                  addLine={addLine} decLine={decLine} onLoginClick={onLoginClick} />
   );
-  // TODO(owner): Which products are really new and which are bestsellers, plus dedicated hero and department images? (AW-056)
-  // Tags and homepage rank (AW-119), RAIL_LENGTH cards each (AW-061).
-  // Show all opens that group's own page, not the whole catalog.
-  const sections = homeSections(products, { limit: RAIL_LENGTH, hasPhoto });
+  // A mix of current products with a photo (the old tagged rows are hidden).
+  // RAIL_LENGTH cards in each row (AW-061). Show all opens the whole catalog.
+  const mix = homeShowcase(products, { heroLimit: RAIL_LIMIT, railLimit: RAIL_LENGTH, hasPhoto });
   // Whose prices the rails show, for an approved buyer (AW-107).
 
   return (
     <>
-      <HomeHero slides={heroSlides(products)} />
+      <HomeHero slides={mix.hero.map((p) => productSlide(p, 'mix'))} />
 
       <section className="section" id="catalog">
         <div className="section-head">
@@ -186,10 +179,10 @@ export function HomePage({
         <section className="section" id={c.page} key={c.page}>
           <div className="section-head">
             <div><h2>{c.title}</h2></div>
-            <Link to={{ page: c.page }}>Show all<span className="sr-only">{` ${c.title.toLowerCase()}`}</span></Link>
+            <Link to="/catalog">Show all<span className="sr-only">{` ${c.title.toLowerCase()}`}</span></Link>
           </div>
           <div className="card-grid card-rail">
-            {sections[c.page].map(card)}
+            {mix.sections[c.page].map(card)}
           </div>
         </section>
       ))}

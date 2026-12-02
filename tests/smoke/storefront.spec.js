@@ -633,8 +633,8 @@ test.describe('tobacco and vapor', () => {
     const errors = trackErrors(page);
     await page.goto('/');
     const carousel = page.locator('.home-carousel');
-    await expect(carousel.locator('.home-carousel-slide')).toHaveCount(6);
-    await expect(carousel.locator('.home-carousel-slide.is-active')).toHaveAttribute('aria-label', '1 of 6: Foger Switch Pro full kit');
+    await expect(carousel.locator('.home-carousel-slide')).toHaveCount(8);
+    await expect(carousel.locator('.home-carousel-slide.is-active')).toHaveAttribute('aria-label', /^1 of 8: /);
     await expect(carousel.locator('.nicotine-warning, .home-carousel-warning')).toHaveCount(0);
     // Every photo stays inside the stage (AW-036).
     const overflow = await carousel.locator('.home-carousel-stage').evaluate((stage) => {
@@ -648,7 +648,7 @@ test.describe('tobacco and vapor', () => {
     expect(Math.max(...overflow)).toBeLessThanOrEqual(0.5);
     await carousel.getByRole('button', { name: 'Next slide' }).click();
     await carousel.getByRole('button', { name: 'Next slide' }).click();
-    await expect(carousel.locator('.home-carousel-slide.is-active')).toHaveAttribute('aria-label', '3 of 6: Tueni chews');
+    await expect(carousel.locator('.home-carousel-slide.is-active')).toHaveAttribute('aria-label', /^3 of 8: /);
     await expect(carousel.locator('.nicotine-warning, .home-carousel-warning')).toHaveCount(0);
     expect(errors).toEqual([]);
   });
@@ -685,10 +685,11 @@ test.describe('home hero', () => {
     await expect(hero.locator('.home-hero-copy')).toHaveCount(0);
     await expect(hero).not.toContainText('WHOLESALE DISTRIBUTOR');
     const active = page.locator('.home-carousel-slide.is-active');
-    await expect(active).toHaveAttribute('aria-label', '1 of 6: Foger Switch Pro full kit');
+    await expect(active).toHaveAttribute('aria-label', /^1 of 8: /);
     await expect(active).toBeInViewport({ ratio: 1 });
     await expect(active.locator('a')).toHaveCount(0);
-    await expect(page.getByRole('link', { name: 'Shop Foger Switch Pro full kit' })).toHaveAttribute('href', '/product/62');
+    const name = (await active.getAttribute('aria-label')).replace(/^1 of 8: /, '');
+    await expect(page.getByRole('link', { name: `Shop ${name}` })).toHaveAttribute('href', /^\/product\/\d+$/);
     expect(errors).toEqual([]);
   });
 });
@@ -711,8 +712,9 @@ test.describe('home sections', () => {
     await expect(page.locator('main')).not.toContainText('years in business');
     await expect(page.locator('main')).not.toContainText('Next-day delivery, our own trucks');
     await expect(page.locator('#apply').locator('xpath=following-sibling::*')).toHaveCount(0);
-    // New arrivals has three: #75 Wava kava, its fourth, is delisted (AW-001).
-    for (const [id, count] of [['new-arrivals', 3], ['hot-sellers', 4], ['bestsellers', 4], ['new-deals', 3]]) {
+    // Each row is four current products with a photo.
+    for (const id of ['new-arrivals', 'hot-sellers', 'bestsellers', 'new-deals']) {
+      const count = 4;
       await expect(page.locator(`#${id} .content-card`)).toHaveCount(count);
       for (const detail of await page.locator(`#${id} .card-detail`).allTextContents()) expect(detail).not.toMatch(/\bAW-/);
     }
