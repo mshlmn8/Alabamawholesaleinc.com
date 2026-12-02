@@ -156,13 +156,13 @@ export function zoomSizes(width, aspect = 1.1) {
 //
 // card: the photo area is the tile minus its 1px borders and the img's 14px
 // inset on each side (30px). The page container is 100% − 32px (compact) or
-// − 64px, at most 1280px, with 24px gaps (16px on phones). No card is
-// narrower than 12.5rem (AW-154): the rows of four (home rails, the product
-// page's "More" row, search) show two up to 58.5em; the category grid shows
-// at most 3, beside the 220px filter column and its 34px gap on desktop, and
-// 2 where 3 would be narrower than 200px. The value is the widest card at
-// each width, whichever grid it is in:
-//   phone        (100vw − 32 − 16) / 2 − 30        = (100vw − 108px) / 2
+// − 64px, at most 1280px, with 24px gaps (10px between the two phone
+// columns). No card is narrower than 12.5rem (AW-154): the rows of four
+// (home rails, the product page's "More" row, search) show two up to 58.5em;
+// the category grid shows at most 3, beside the 220px filter column and its
+// 34px gap on desktop, and 2 where 3 would be narrower than 200px. The value
+// is the widest card at each width, whichever grid it is in:
+//   phone        (100vw − 32 − 10) / 2 − 30        = (100vw − 102px) / 2
 //   compact      rows of two: (100vw − 32 − 24) / 2 − 30 = (100vw − 116px) / 2
 //                (a phone held sideways wider than 58.5em gets this too: more than it needs)
 //   to 58.5em    rows of two: (100vw − 64 − 24) / 2 − 30 = (100vw − 148px) / 2
@@ -175,7 +175,7 @@ export function zoomSizes(width, aspect = 1.1) {
 // (679px), three from 42.5em (680px), where three 200px cards and their two
 // 24px gaps first fit in 100vw − 32. The value above is the rows-of-two card
 // there, 1.5 to 2 times as wide. Wider, the category values above.
-//   phone        (100vw − 32 − 16) / 2 − 30        = (100vw − 108px) / 2
+//   phone        (100vw − 32 − 10) / 2 − 30        = (100vw − 102px) / 2
 //   to 679px     (100vw − 32 − 24) / 2 − 30        = (100vw − 116px) / 2
 //   compact      (100vw − 32 − 48) / 3 − 30        = (100vw − 170px) / 3
 //                (a phone held sideways follows the widths up to 850px, and
@@ -213,8 +213,8 @@ export function zoomSizes(width, aspect = 1.1) {
 //   max        (1020 − 24) / 3                 = 332px
 const SHORT_LANDSCAPE = '(hover: none) and (pointer: coarse) and (max-height: 31.25em)';
 export const SIZES = {
-  card: `(max-width: 37.5em) calc((100vw - 108px) / 2), (max-width: 53.125em) calc((100vw - 116px) / 2), ${SHORT_LANDSCAPE} calc((100vw - 116px) / 2), (max-width: 58.5em) calc((100vw - 148px) / 2), (max-width: 60.3125em) calc((100vw - 402px) / 2), (max-width: 66em) calc((100vw - 256px) / 4), (max-width: 84em) calc((100vw - 456px) / 3), 296px`,
-  categoryCard: `(max-width: 37.5em) calc((100vw - 108px) / 2), (max-width: 42.4375em) calc((100vw - 116px) / 2), (max-width: 53.125em) calc((100vw - 170px) / 3), ${SHORT_LANDSCAPE} calc((100vw - 170px) / 3), (max-width: 60.3125em) calc((100vw - 402px) / 2), (max-width: 84em) calc((100vw - 456px) / 3), 296px`,
+  card: `(max-width: 37.5em) calc((100vw - 102px) / 2), (max-width: 53.125em) calc((100vw - 116px) / 2), ${SHORT_LANDSCAPE} calc((100vw - 116px) / 2), (max-width: 58.5em) calc((100vw - 148px) / 2), (max-width: 60.3125em) calc((100vw - 402px) / 2), (max-width: 66em) calc((100vw - 256px) / 4), (max-width: 84em) calc((100vw - 456px) / 3), 296px`,
+  categoryCard: `(max-width: 37.5em) calc((100vw - 102px) / 2), (max-width: 42.4375em) calc((100vw - 116px) / 2), (max-width: 53.125em) calc((100vw - 170px) / 3), ${SHORT_LANDSCAPE} calc((100vw - 170px) / 3), (max-width: 60.3125em) calc((100vw - 402px) / 2), (max-width: 84em) calc((100vw - 456px) / 3), 296px`,
   detail: `${SHORT_LANDSCAPE} calc((100vw - 163px) * 2 / 5), (max-width: 53.125em) calc(100vw - 74px), (max-width: 68.75em) calc((100vw - 230px) / 2), (max-width: 84em) calc((100vw - 244px) / 2), 550px`,
   editorial: '(max-width: 37.5em) 100vw, (max-width: 84em) 50vw, 628px',
   hero: `(max-width: 53.125em) calc(100vw - 34px), ${SHORT_LANDSCAPE} calc(100vw - 34px), (max-width: 84em) calc(100vw - 66px), 1278px`,

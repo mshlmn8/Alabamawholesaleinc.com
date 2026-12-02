@@ -365,8 +365,8 @@ describe('SIZES follow the card and product-page geometry (AW-322)', () => {
     expect(evaluate(SIZES.warehouse, 1440, false)).toBe(332);
   });
 
-  it('asks a 390px phone for about 141px cards, so 2x screens take the 320 rendition and 3x the 480', () => {
-    expect(evaluate(SIZES.card, 390, false)).toBe(141);
+  it('asks a 390px phone for about 144px cards, so 2x screens take the 320 rendition and 3x the 480', () => {
+    expect(evaluate(SIZES.card, 390, false)).toBe(144);
     expect(evaluate(SIZES.card, 390, false) * 2).toBeLessThanOrEqual(320);
     expect(evaluate(SIZES.card, 390, false) * 3).toBeLessThanOrEqual(480);
   });
