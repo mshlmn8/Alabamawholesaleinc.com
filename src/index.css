@@ -1073,7 +1073,13 @@ button.filter-signin span { color: var(--link-color); font-weight: 600; text-dec
 /* The photo opens larger (AW-236): the whole frame is the button, over the
    photo and under the pack badge, with its focus ring inside the frame (which
    clips). No button next to "Photo coming soon" (no photo, or it failed). */
-.pd-media.has-photos { touch-action: pan-y; }
+/* Several packshots sit in a row, one frame wide, and the row scrolls.
+   A finger, a trackpad or the scrollbar moves to the next picture. The
+   enlarge control allows that pan, so a drag scrolls and a tap still opens
+   the photo. */
+.pd-photo-strip { position: absolute; inset: 0; display: flex; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; touch-action: pan-x pan-y; scrollbar-width: thin; }
+.pd-photo-slide { position: relative; flex: 0 0 100%; height: 100%; scroll-snap-align: start; scroll-snap-stop: always; }
+.pd-photo-slide .pd-zoom { touch-action: pan-x pan-y; }
 .pd-zoom { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; border: 0; cursor: zoom-in; }
 .pd-photo-prev, .pd-photo-next { position: absolute; z-index: 2; top: 50%; transform: translateY(-50%); }
 .pd-photo-prev { left: 8px; }
@@ -2920,6 +2926,7 @@ ul.sub-pills { list-style: none; padding: 0; }
   .card-meta { min-height: 0; }
   .pd-grid { grid-template-columns: 3in minmax(0, 1fr); gap: 24px; padding-bottom: 16px; }
   .pd-media { aspect-ratio: 1.05; max-height: none; }
+  .pd-photo-slide:not(.is-shown) { display: none; }
   /* A checkout line on one row: photo, name, quantity, total. Two classes,
      as on screen (AW-081). */
   .checkout-total { margin-top: 10px; }

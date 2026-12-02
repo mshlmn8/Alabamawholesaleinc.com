@@ -163,8 +163,10 @@ export function ProductPage({
   const [photoVariant, setPhotoVariant] = useState(null);
   const [variantError, setVariantError] = useState(false);
   const chipsRef = useRef(null);
-  const swipeStart = useRef(null);
-  const swiped = useRef(false);
+  const stripRef = useRef(null);
+  // A button or a flavor chip scrolls the strip. Those scroll events must
+  // not be read as the visitor scrolling, or the two fight.
+  const stripFromCode = useRef(false);
   const [zoomOpen, setZoomOpen] = useState(false);
   // The compact layout puts the add row before the price (AW-150).
   const compact = useMediaQuery(MOBILE_QUERY);
@@ -256,10 +258,25 @@ export function ProductPage({
     lockedPrice = <p>{PRICE_FAILED_SENTENCE}</p>;
   }
   const chipFor = (v) => chipsRef.current?.querySelectorAll('[role="radio"]')[variants.indexOf(v)] || null;
+  const slideIndexFor = (label) => slides.findIndex((s) => s.variant === label || s.variants.includes(label));
+  // The strip is one photo wide. Scrolling it, with a finger, a trackpad or
+  // the scrollbar, lands on the next picture.
+  const scrollStripTo = (label) => {
+    const strip = stripRef.current;
+    const index = slideIndexFor(label);
+    const slide = index >= 0 ? strip?.children[index] : null;
+    if (!strip || !slide) return;
+    const left = slide.offsetLeft;
+    if (Math.abs(strip.scrollLeft - left) < 2) return;
+    stripFromCode.current = true;
+    if (typeof strip.scrollTo === 'function') strip.scrollTo({ left, behavior: 'smooth' });
+    else strip.scrollLeft = left;
+  };
   const choose = (v) => {
     setChosenVariant(v);
     setPhotoVariant(v);
     setVariantError(false);
+    scrollStripTo(v);
   };
   // The next or previous packshot, and that flavor when it can be ordered.
   const stepPhoto = (delta) => {
@@ -267,28 +284,24 @@ export function ProductPage({
     const next = slides[(photoIndex + delta + slides.length) % slides.length];
     setPhotoVariant(next.variant);
     if (available(next.variant)) choose(next.variant);
+    else scrollStripTo(next.variant);
   };
-  // A swipe is a mostly sideways move, same as the homepage carousel.
-  const onPhotoPointerDown = (e) => {
-    swiped.current = false;
-    if (!e.isPrimary || e.button !== 0 || slides.length < 2) return;
-    swipeStart.current = { x: e.clientX, y: e.clientY, id: e.pointerId };
-  };
-  const onPhotoPointerUp = (e) => {
-    const start = swipeStart.current;
-    swipeStart.current = null;
-    if (!start || start.id !== e.pointerId) return;
-    const dx = e.clientX - start.x;
-    const dy = e.clientY - start.y;
-    if (Math.abs(dx) <= 40 || Math.abs(dx) <= Math.abs(dy)) return;
-    swiped.current = true;
-    stepPhoto(dx < 0 ? 1 : -1);
-  };
-  const onPhotoClickCapture = (e) => {
-    if (!swiped.current) return;
-    swiped.current = false;
-    e.preventDefault();
-    e.stopPropagation();
+  const onStripScroll = () => {
+    const strip = stripRef.current;
+    const width = strip?.clientWidth || 0;
+    if (!strip || width < 1) return;
+    const index = Math.max(0, Math.min(slides.length - 1, Math.round(strip.scrollLeft / width)));
+    if (stripFromCode.current) {
+      if (Math.abs(strip.scrollLeft / width - index) < 0.04) stripFromCode.current = false;
+      return;
+    }
+    const next = slides[index];
+    if (!next || next.variant === viewing) return;
+    setPhotoVariant(next.variant);
+    if (available(next.variant)) {
+      setChosenVariant(next.variant);
+      setVariantError(false);
+    }
   };
   // Arrows move to the next (or previous) variant that can be chosen, round
   // the ends; Home and End to the first and last. Each move chooses it, as in
@@ -377,12 +390,26 @@ export function ProductPage({
       </div>
       <div className="pd-grid">
         <figure className="pd-figure">
-          <div className={slides.length > 1 ? 'pd-media has-photos' : 'pd-media'}
-               onPointerDown={onPhotoPointerDown} onPointerUp={onPhotoPointerUp} onPointerCancel={() => { swipeStart.current = null; }}
-               onClickCapture={onPhotoClickCapture}>
-            <ProductPhoto product={shownPhoto} sizes={SIZES.detail} priority />
-            {/* Focused on click too (Safari doesn't), so closing the dialog brings focus back here. */}
-            {shownPhoto.picture?.src && <button type="button" className="pd-zoom" aria-label={`Enlarge photo of ${p.name}`} onClick={(e) => { e.currentTarget.focus(); setZoomOpen(true); }} />}
+          <div className={slides.length > 1 ? 'pd-media has-photos' : 'pd-media'}>
+            {slides.length > 1 ? (
+              <div className="pd-photo-strip" ref={stripRef} onScroll={onStripScroll} onPointerDown={() => { stripFromCode.current = false; }}>
+                {slides.map((s) => {
+                  const shown = s.variant === viewing || s.variants.includes(viewing);
+                  return (
+                    <div key={s.variant} className={shown ? 'pd-photo-slide is-shown' : 'pd-photo-slide'}>
+                      <ProductPhoto product={s.product} sizes={SIZES.detail} priority={s === slides[0]} />
+                      {s.product.picture?.src && <button type="button" className="pd-zoom" aria-label={`Enlarge photo of ${p.name}`} tabIndex={shown ? 0 : -1} aria-hidden={shown ? undefined : true} onClick={(e) => { e.currentTarget.focus(); setZoomOpen(true); }} />}
+                    </div>
+                  );
+                })}
+              </div>
+            ) : (
+              <>
+                <ProductPhoto product={shownPhoto} sizes={SIZES.detail} priority />
+                {/* Focused on click too (Safari doesn't), so closing the dialog brings focus back here. */}
+                {shownPhoto.picture?.src && <button type="button" className="pd-zoom" aria-label={`Enlarge photo of ${p.name}`} onClick={(e) => { e.currentTarget.focus(); setZoomOpen(true); }} />}
+              </>
+            )}
             {slides.length > 1 && (
               <>
                 <button type="button" className="icon-btn pd-photo-prev" aria-label="Previous photo" onClick={(e) => { e.stopPropagation(); stepPhoto(-1); }}>
