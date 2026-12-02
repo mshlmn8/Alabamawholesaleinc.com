@@ -3,7 +3,7 @@
 // department pages' Featured sort (AW-227) follows the same rank and guard.
 import { describe, expect, it } from 'vitest';
 import { CATALOG } from '../data/products.js';
-import { LEGAL_REVIEW_IDS, LEGAL_REVIEW_SUBS, TAG_RANK, collectionList, featuredOrder, homeRails, homeSections, underLegalReview } from './merchandising.js';
+import { LEGAL_REVIEW_IDS, LEGAL_REVIEW_SUBS, TAG_RANK, collectionList, featuredOrder, homeRails, homeSections, homeShowcase, underLegalReview } from './merchandising.js';
 import { PRODUCTS } from '../data/products.js';
 import { hasPhoto } from '../pages/HomePage.jsx';
 
@@ -77,6 +77,21 @@ describe('homeRails', () => {
     expect(ids(newArrivals)).toEqual([62, 64, 184]);
     expect(ids(deals)).toEqual([82, 105, 270]);
     expect(ids(bestsellers)).toEqual([11, 31, 55, 56]);
+  });
+});
+
+describe('homeShowcase', () => {
+  it('fills the homepage from current products with a photo, never a hidden or review-only row', () => {
+    const mix = homeShowcase(PRODUCTS, { heroLimit: 8, railLimit: 4, hasPhoto });
+    const shown = [mix.hero, ...Object.values(mix.sections)].flat();
+    expect(mix.hero).toHaveLength(8);
+    for (const page of ['new-arrivals', 'hot-sellers', 'bestsellers', 'new-deals']) expect(mix.sections[page]).toHaveLength(4);
+    expect(new Set(ids(shown)).size).toBe(shown.length);
+    expect(shown.every((p) => hasPhoto(p) && p.active !== false && !underLegalReview(p))).toBe(true);
+    expect(ids(shown)).not.toContain(75);
+    expect(ids(shown)).not.toContain(342);
+    // The same catalog mixes the same way.
+    expect(ids(homeShowcase(PRODUCTS, { heroLimit: 8, railLimit: 4, hasPhoto }).hero)).toEqual(ids(mix.hero));
   });
 });
 
