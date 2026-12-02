@@ -48,7 +48,8 @@ test('the carousel shows new products and no warehouse photo or headline box', a
   ]);
   const active = page.locator('.home-carousel-slide.is-active');
   await expect(active).toHaveAttribute('aria-label', '1 of 6: Foger Switch Pro full kit');
-  await expect(active.getByRole('link', { name: 'Foger Switch Pro full kit' })).toHaveAttribute('href', '/product/62');
+  await expect(active.locator('a')).toHaveCount(0);
+  await expect(page.getByRole('link', { name: 'Shop Foger Switch Pro full kit' })).toHaveAttribute('href', '/product/62');
   await expect(active.locator('img')).toHaveAttribute('alt', 'Foger Switch Pro full kit');
   await expect(page.locator('.home-carousel')).not.toContainText(/loading doors|Graymont|pallet racks|Shop Food Stuff/);
   expect(slidesCalls).toEqual([]);

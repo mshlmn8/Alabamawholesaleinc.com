@@ -144,7 +144,9 @@ test('an open tab loads the catalog again when it comes back after five minutes,
   await page.waitForTimeout(300);
   expect(calls.length).toBe(1);
   await page.clock.fastForward('05:01');
+  const refreshed = page.waitForResponse((r) => /\/rest\/v1\/products/.test(r.url()) && r.ok());
   await comeBack();
+  await refreshed;
   await expect.poll(() => calls.length).toBe(2);
   await page.evaluate(() => window.dispatchEvent(new Event('online')));
   await expect.poll(() => calls.length).toBe(3);

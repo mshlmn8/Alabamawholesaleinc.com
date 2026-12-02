@@ -58,8 +58,8 @@ test.describe('age gate', () => {
     await expect(yes).toBeFocused();
     await page.keyboard.press('Escape');
     await expect(gate).toBeVisible();
-    // A white ring on the purple gate (AW-040).
-    expect(await yes.evaluate((el) => getComputedStyle(el).outlineColor)).toBe('rgb(255, 255, 255)');
+    // The gate is paper, so the Yes button uses the purple focus ring (AW-040).
+    expect(await yes.evaluate((el) => getComputedStyle(el).outlineColor)).toBe('rgb(40, 20, 89)');
 
     await yes.click();
     await expect(gate).toBeHidden();
@@ -687,7 +687,8 @@ test.describe('home hero', () => {
     const active = page.locator('.home-carousel-slide.is-active');
     await expect(active).toHaveAttribute('aria-label', '1 of 6: Foger Switch Pro full kit');
     await expect(active).toBeInViewport({ ratio: 1 });
-    await expect(active.getByRole('link', { name: 'Foger Switch Pro full kit' })).toHaveAttribute('href', '/product/62');
+    await expect(active.locator('a')).toHaveCount(0);
+    await expect(page.getByRole('link', { name: 'Shop Foger Switch Pro full kit' })).toHaveAttribute('href', '/product/62');
     expect(errors).toEqual([]);
   });
 });

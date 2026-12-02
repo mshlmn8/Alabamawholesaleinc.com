@@ -104,6 +104,7 @@ import { ProductPhoto } from '../components/ProductPhoto.jsx';
 import { Picture } from '../components/Picture.jsx';
 import { ModalLayer } from '../components/ModalLayer.jsx';
 import { photoCredit } from '../data/photoCredits.js';
+import { photoForVariant } from '../lib/catalogRows.js';
 import { ProductCard } from '../components/ProductCard.jsx';
 import { ProductTag } from '../components/ProductTag.jsx';
 import { NicotineWarning } from '../components/NicotineWarning.jsx';
@@ -190,9 +191,11 @@ export function ProductPage({
   const related = relatedProducts(products, p);
   const sameLine = related.every(x => x.sub === p.sub);
   const brand = brandLabel(p.brand);
-  const credit = p.picture ? photoCredit(p) : null;
+  // A chosen flavor with its own packshot replaces the product photo.
+  const shownPhoto = photoForVariant(p, selected);
+  const credit = shownPhoto.picture ? photoCredit(p) : null;
   // The enlarged photo's candidates: the largest rendition and the zoom one (AW-236).
-  const zoomed = zoomPicture(p.picture, p.zoom);
+  const zoomed = zoomPicture(shownPhoto.picture, shownPhoto.zoom);
   // An account on hold is told ordering is paused and who to call, not that
   // pricing waits for approval (AW-101).
   const onHold = !isApprovedBuyer && accountStatus(profile) === 'suspended';
@@ -335,9 +338,9 @@ export function ProductPage({
       <div className="pd-grid">
         <figure className="pd-figure">
           <div className="pd-media">
-            <ProductPhoto product={p} sizes={SIZES.detail} priority />
+            <ProductPhoto product={shownPhoto} sizes={SIZES.detail} priority />
             {/* Focused on click too (Safari doesn't), so closing the dialog brings focus back here. */}
-            {p.picture?.src && <button type="button" className="pd-zoom" aria-label={`Enlarge photo of ${p.name}`} onClick={(e) => { e.currentTarget.focus(); setZoomOpen(true); }} />}
+            {shownPhoto.picture?.src && <button type="button" className="pd-zoom" aria-label={`Enlarge photo of ${p.name}`} onClick={(e) => { e.currentTarget.focus(); setZoomOpen(true); }} />}
           </div>
           {credit && (
             <figcaption className="photo-credit">
@@ -390,7 +393,7 @@ export function ProductPage({
           </div>
         </section>
       )}
-      {zoomOpen && p.picture?.src && (
+      {zoomOpen && shownPhoto.picture?.src && (
         <ModalLayer onClose={closeZoom}>
           {/* Backdrop click is a mouse shortcut; Escape, Back (ModalLayer) and the Close button are the other ways out. */}
           {/* eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions */}
