@@ -75,9 +75,9 @@ describe('Privacy policy (AW-027)', () => {
     render(<PolicyPage kind="privacy" />);
     const text = plain(section('What we collect').textContent);
     for (const item of [
-      'business email address and a password', 'federal EIN', 'state retail tobacco license number',
-      'resale certificate number', 'store’s street address', 'resale certificate files you upload',
-      'which version', '21 or older', 'pending approval, approved or on hold', 'notes our staff add',
+      'email address and a password', 'stays pending until it is approved',
+      'resale certificate files you upload',
+      'pending approval, approved or on hold', 'notes our staff add',
       'delivery address', 'the items and quantities', 'saved with your account', 'No prices',
     ]) expect(text).toContain(item);
   });
@@ -99,7 +99,7 @@ describe('Privacy policy (AW-027)', () => {
   it('names the services that handle the information: Supabase, Netlify and the Gmail inbox', () => {
     render(<PolicyPage kind="privacy" />);
     const items = [...section('Who handles it for us').querySelectorAll('li')].map((li) => li.textContent.split(':')[0]);
-    expect(items).toEqual(['Supabase', 'Netlify', 'Gmail (Google)']);
+    expect(items).toEqual(['Supabase', 'Netlify', 'FormSubmit', 'Gmail (Google)']);
     expect(section('Who handles it for us').textContent).toContain('no ads, analytics or tracking tools');
   });
 

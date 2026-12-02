@@ -249,11 +249,11 @@ export const TRUST = [
 // TODO(owner): Confirm the FAQ answers before they are published. (AW-279)
 export const FAQS = [
   { q: 'Do I need a business license to order?',
-    a: 'Yes. Alabama Wholesale only sells to licensed retailers. You\'ll need a valid retail business license, sales tax / resale certificate, and (for tobacco/vape products) a tobacco permit for your state. We verify all documents during account approval.' },
+    a: 'An account opens with an email and a password and stays pending until the owner approves it. We sell to retail businesses, not to consumers, and we may ask for a license before the first order.' },
   { q: 'What is your minimum order?',
     a: `The minimum order is ${formatMoney(ORDER_MINIMUM)}. Free delivery applies to orders of ${formatMoneyShort(FREE_DELIVERY_THRESHOLD)} or more when the stop is on a delivery route. Will-call is pickup at the Birmingham warehouse during business hours.` },
   { q: 'How does account approval work?',
-    a: `A trade rep reviews each application and checks the license and resale certificate. Wholesale pricing and ordering unlock when the account is approved. Questions about an application? Call us at ${COMPANY.phone}.` },
+    a: `A new account stays pending until the owner approves it from an email. Wholesale pricing and ordering unlock when the account is approved. Questions? Call us at ${COMPANY.phone}.` },
   { q: 'What areas do you deliver to?',
     a: `We deliver on routes in Alabama, Mississippi and Georgia. Next-day delivery on our own trucks and free delivery on orders over ${formatMoneyShort(FREE_DELIVERY_THRESHOLD)} apply when the stop is on a delivery route.` },
   { q: 'Can I pick up my order in person?',

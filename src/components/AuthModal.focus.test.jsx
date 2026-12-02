@@ -63,14 +63,8 @@ const fillSignin = () => {
   change('aw-pass', 'test-password-1');
 };
 const fillApplication = () => {
-  for (const [id, value] of Object.entries({
-    'aw-su-name': 'New Buyer', 'aw-su-email': 'new@example.test', 'aw-su-phone': '205-555-0199', 'aw-su-pass': 'test-password-1',
-    'aw-su-business': 'New Store', 'aw-su-type': 'Smoke Shop', 'aw-su-state': 'AL', 'aw-su-street': '1 Test Way',
-    'aw-su-city': 'Testville', 'aw-su-zip': '35203', 'aw-su-volume': '$15K — $50K', 'aw-su-ein': '12-3456789',
-    'aw-su-license': 'TL-TEST', 'aw-su-resale': 'RS-TEST',
-  })) change(id, value);
-  fireEvent.click(byId('aw-su-terms'));
-  fireEvent.click(byId('aw-su-age'));
+  change('aw-su-email', 'new@example.test');
+  change('aw-su-pass', 'test-password-1');
 };
 
 let warn;
@@ -132,7 +126,7 @@ describe('AuthModal keeps keyboard focus in the dialog after a refusal (NEW-003)
       const pending = deferred();
       setup('application', { signUp: vi.fn(() => pending.promise) });
       fillApplication();
-      pressFocused(screen.getByRole('button', { name: 'Submit application' }));
+      pressFocused(screen.getByRole('button', { name: 'Create account' }));
       await act(async () => { pending.reject(error); });
       const field = byId(target);
       expect(document.activeElement).toBe(field);
@@ -143,11 +137,11 @@ describe('AuthModal keeps keyboard focus in the dialog after a refusal (NEW-003)
     });
   }
 
-  it('application refused as a rate limit: back to Submit application, the message in the form’s alert', async () => {
+  it('application refused as a rate limit: back to Create account, the message in the form’s alert', async () => {
     const pending = deferred();
     setup('application', { signUp: vi.fn(() => pending.promise) });
     fillApplication();
-    const button = screen.getByRole('button', { name: 'Submit application' });
+    const button = screen.getByRole('button', { name: 'Create account' });
     pressFocused(button);
     await act(async () => { pending.reject(apiError('email rate limit exceeded', 'over_email_send_rate_limit', 429)); });
     expect(formAlert().textContent).toBe('Please wait a minute before trying again.');
@@ -157,8 +151,8 @@ describe('AuthModal keeps keyboard focus in the dialog after a refusal (NEW-003)
   it('a taken email moves focus to the email from wherever Enter was pressed, as the form’s own check does', async () => {
     setup('application', { signUp: vi.fn(async () => { throw TAKEN; }) });
     fillApplication();
-    byId('aw-su-resale').focus();
-    await act(async () => { fireEvent.submit(byId('aw-su-resale').closest('form')); });
+    byId('aw-su-pass').focus();
+    await act(async () => { fireEvent.submit(byId('aw-su-pass').closest('form')); });
     expect(document.activeElement).toBe(byId('aw-su-email'));
   });
 

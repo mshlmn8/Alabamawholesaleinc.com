@@ -12,18 +12,9 @@ import { AuthModal } from './AuthModal.jsx';
 
 // Every answer the application requires (AW-173 checks them before it
 // sends; AW-091's selects start empty). `answers` replaces any, by label.
-const APPLICATION = {
-  'Your name': 'New Buyer', 'Business name': 'New Store', 'Business email': 'new@example.test', Phone: '205-555-0199',
-  Password: 'test-password-1', 'Federal EIN': '12-3456789', 'State retail tobacco license #': 'TL-TEST', 'Resale certificate #': 'RS-TEST',
-  'Store street address': '1 Test Way', City: 'Testville', ZIP: '35203',
-  'Business type': 'Smoke Shop', 'Store state': 'AL', 'Expected monthly volume': '$15K — $50K',
-};
-const fillApplication = (answers = {}) => {
-  for (const [label, value] of Object.entries({ ...APPLICATION, ...answers })) fireEvent.change(screen.getByLabelText(label), { target: { value } });
-  for (const name of [/I agree to the Trade terms/, 'I am 21 or older']) {
-    const box = screen.getByRole('checkbox', { name });
-    if (!box.checked) fireEvent.click(box);
-  }
+const fillApplication = () => {
+  fireEvent.change(screen.getByLabelText('Email'), { target: { value: 'new@example.test' } });
+  fireEvent.change(screen.getByLabelText('Password'), { target: { value: 'test-password-1' } });
 };
 
 const SESSION = { access_token: 't', user: { id: 'u1', email: 'buyer@example.test' } };
@@ -77,11 +68,11 @@ describe('AuthModal on a slow or missing connection', () => {
   it('says a timed-out application may have gone through: check the inbox', async () => {
     setup({ signUp: vi.fn(async () => { throw timeoutError(); }) }, { initialMode: 'application' });
     fillApplication();
-    await act(async () => { fireEvent.submit(screen.getByLabelText('Your name').closest('form')); });
+    await act(async () => { fireEvent.submit(screen.getByLabelText('Email').closest('form')); });
     expect(dialogAlert().textContent).toBe(applicationTimeoutMessage());
-    // The answers stay, and the application can be sent again.
-    expect(screen.getByLabelText('Your name').value).toBe('New Buyer');
-    expect(screen.getByRole('button', { name: 'Submit application' }).disabled).toBe(false);
+    // The answers stay, and the account can be opened again.
+    expect(screen.getByLabelText('Email').value).toBe('new@example.test');
+    expect(screen.getByRole('button', { name: 'Create account' }).disabled).toBe(false);
   });
 
   it('moves on when a sign-in that timed out goes through after all', async () => {

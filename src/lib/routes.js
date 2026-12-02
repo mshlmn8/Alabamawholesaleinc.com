@@ -17,7 +17,7 @@
 //   /search?q=                          search results (AW-007; q clipped to 200 characters)
 //   /checkout /account /admin            (/quote is the old checkout address:
 //                                       it redirects to /checkout, AW-024)
-//   /contact /delivery /shipping /privacy /terms /apply /reset-password
+//   /contact /delivery /shipping /privacy /terms /apply /approve-account /reset-password
 //
 // Department and product-line segments are slugs of the catalog's names
 // ('DRINKS & BAGS' -> drinks-and-bags). Any spelling that slugs the same way
@@ -55,7 +55,7 @@ export function siteUrl(value) {
 }
 
 // Static support pages: /<page> — see src/pages/support/.
-export const SUPPORT_PAGES = ['catalog', 'contact', 'delivery', 'shipping', 'privacy', 'terms', 'apply', 'reset-password'];
+export const SUPPORT_PAGES = ['catalog', 'contact', 'delivery', 'shipping', 'privacy', 'terms', 'apply', 'approve-account', 'reset-password'];
 // Home-page groups, each with its own listing. Show all on the home page
 // opens these, not the whole catalog.
 export const COLLECTION_PAGES = ['new-arrivals', 'hot-sellers', 'bestsellers', 'new-deals'];
@@ -73,7 +73,7 @@ export const PATH_SECTIONS = ['product', 'category', 'brands', 'search', ...SIMP
 export const MOVED_SECTIONS = Object.freeze({ quote: 'checkout' });
 
 // Kept out of search engines (robots noindex) and out of the sitemap.
-export const NOINDEX_PAGES = ['checkout', 'account', 'admin', 'reset-password', 'search', 'not-found'];
+export const NOINDEX_PAGES = ['checkout', 'account', 'admin', 'reset-password', 'approve-account', 'search', 'not-found'];
 
 // Department page sort orders; 'featured' is the default and never written.
 // 'brand' is Brand: A to Z (AW-067).
