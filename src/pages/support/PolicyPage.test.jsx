@@ -100,8 +100,11 @@ describe('Privacy policy (AW-027)', () => {
     render(<PolicyPage kind="privacy" />);
     const items = [...section('Who handles it for us').querySelectorAll('li')].map((li) => li.textContent.split(':')[0]);
     expect(items).toEqual(['Supabase', 'Netlify', 'Gmail (Google)']);
-    expect(section('Who handles it for us').textContent).toContain('The site has no ads and sets no cookies of its own.');
-    expect(section('Who handles it for us').textContent).not.toMatch(/analytics/i);
+    const handlers = section('Who handles it for us').textContent;
+    expect(handlers).toContain('counts visitors, so we can see how many people come to the site');
+    expect(handlers).toContain('The site has no ads and sets no cookies of its own.');
+    expect(handlers).toContain('We will not sell any of the information, including the visitor counts.');
+    expect(section('Why we collect it').textContent).toContain('We will not sell any of the information');
   });
 
   // A host added to the Content-Security-Policy (a script, an API, an image

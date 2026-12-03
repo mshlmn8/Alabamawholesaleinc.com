@@ -116,16 +116,16 @@ const POLICIES = {
           'To keep our tax and licensing records.',
           'To keep your account secure, so only you and our trade desk see your prices, documents and orders.',
         ] },
-        'We don’t sell your information, and we don’t use it for advertising.',
+        'We will not sell any of the information, and we don’t use it for advertising.',
       ] },
       { heading: 'Who handles it for us', body: [
         'The website runs on these services:',
         { list: [
           'Supabase: our database, sign-in and private file storage. Your account, application, license documents, orders and saved cart are kept there. Supabase also sends the emails that confirm your email address and reset your password.',
-          'Netlify: hosts the website. When you place an order, the site sends a copy of it, without prices, to Netlify, which emails it to our orders inbox so staff can prepare it.',
+          'Netlify: hosts the website and counts visitors, so we can see how many people come to the site, which pages they open, and where those visits come from. That count helps us understand the website. It does not add a cookie or an advertisement. When you place an order, the site sends a copy of it, without prices, to Netlify, which emails it to our orders inbox so staff can prepare it.',
           'Gmail (Google): our email inboxes, including the orders inbox. Order copies and any email you send us are kept there.',
         ] },
-        'Like any website host, Supabase and Netlify see technical details of each visit, such as your IP address and browser, and keep them in their logs to run and protect their service. The site has no ads and sets no cookies of its own.',
+        'Like any website host, Supabase and Netlify see technical details of each visit, such as your IP address and browser, and keep them in their logs to run and protect their service. The site has no ads and sets no cookies of its own. We will not sell any of the information, including the visitor counts.',
       ] },
       { heading: 'Who can see it', body: [
         { list: [
