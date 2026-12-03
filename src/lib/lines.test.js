@@ -510,6 +510,13 @@ describe('the codes 20261012130000_catalog_fixups.sql completes (AW-135)', () =>
     expect(mergedLine(1358)).toBeNull();
     expect(mergedLine(1023)).toBeNull();
     expect(mergedLine(2616)).toBeNull();
+    expect(mergedLine(2581)).toEqual({ productId: 796, variant: 'Natural Gold' });
+    expect(mergedLine(1763)).toBeNull();
+    expect(mergedLine(896)).toBeNull();
+    expect(mergedLine(1333)).toEqual({ productId: 907, variant: 'Cherry Bomb' });
+    expect(mergedLine(792)).toBeNull();
+    expect(mergedLine(1800)).toEqual({ productId: 1551, variant: 'Blueberry Haze' });
+    expect(mergedLine(1310)).toBeNull();
   });
 
   it('reorders a folded office row as the parent variety it became', () => {

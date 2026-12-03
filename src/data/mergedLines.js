@@ -1,7 +1,6 @@
 // Office rows folded into one parent product (20261202200000,
-// 20261202310000, 20261202320000). An old /product/:id address and a saved
-// order for the
-// child open the parent.
+// 20261202310000, 20261202320000, 20261202330000). An old
+// /product/:id address and a saved order for the child open the parent.
 // `variant` is the choice that single row became. A child that already had
 // several flavors has no single choice; the saved flavor is used when it
 // still matches a label on the parent.
@@ -103,6 +102,26 @@ export const MERGED_LINES = Object.freeze({
   893: Object.freeze({ productId: 949, variant: null }),
   1245: Object.freeze({ productId: 629, variant: null }),
   895: Object.freeze({ productId: 695, variant: null }),
+  // Loose Leaf 2-pack and Natural Gold. The 8 x 5-pack and Diamond splits stay.
+  2581: Object.freeze({ productId: 796, variant: 'Natural Gold' }),
+  745: Object.freeze({ productId: 796, variant: 'Cookies Cinnamon Milk' }),
+  1112: Object.freeze({ productId: 796, variant: 'Cookies Blueberry Banana' }),
+  892: Object.freeze({ productId: 796, variant: null }),
+  // Metro Leaf 3-pack. The 20-count singles stay #792.
+  1333: Object.freeze({ productId: 907, variant: 'Cherry Bomb' }),
+  // High Hemp wraps.
+  2491: Object.freeze({ productId: 2449, variant: 'Pineapple' }),
+  2598: Object.freeze({ productId: 2449, variant: 'Organic' }),
+  2490: Object.freeze({ productId: 2449, variant: 'Bananagoo' }),
+  827: Object.freeze({ productId: 2449, variant: 'Original' }),
+  // Good Times flat wraps.
+  991: Object.freeze({ productId: 2038, variant: null }),
+  2524: Object.freeze({ productId: 2038, variant: 'Chocolate' }),
+  // Djarum.
+  1416: Object.freeze({ productId: 1183, variant: 'Special' }),
+  1627: Object.freeze({ productId: 1183, variant: 'Ultra Menthol' }),
+  // Brain Candy pre-rolls. The disposable stays #1310.
+  1800: Object.freeze({ productId: 1551, variant: 'Blueberry Haze' }),
 });
 
 export function mergedLine(id) {
