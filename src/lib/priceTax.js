@@ -6,15 +6,32 @@
 
 export const TAX_MARK = '+ tax';
 
-// The tobacco department and vape lines (disposable vapes and vape pods).
-// Hemp, rolling papers, cones, and cigarette tubes are not taxed. A filtered
-// cigar that was filed under tubes still is. Hookah tobacco is taxed;
-// charcoal and the other hookah gear are not.
+// Nicotine pouches are not taxed. A tobacco pouch, such as Kite, still is.
+function isNicotinePouch(name, sub) {
+  if (/\btobacco pouches?\b/i.test(name) && !/\b(nicotine|zyn)\b/i.test(name)) return false;
+  if (sub === 'Pouches & ZYN') return true;
+  return /\b(zyn|nicotine pouches?|nic pouches?|nictone pouches?)\b/i.test(name);
+}
+
+// Mushroom, blue lotus, hemp, and the other non-nicotine disposables are not
+// taxed. A charger is not a vape. Nicotine disposables, pods, and vape juice are.
+function isNicotineVape(name, sub) {
+  const vapeLine = /vape/i.test(sub) || /\bvape juice\b/i.test(name);
+  if (!vapeLine) return false;
+  if (/\b(mushrooms?|shrooms?|lotus|kratom|amanita|thc|hemps?|enhancement)\b/i.test(name)) return false;
+  if (/\bcharger\b/i.test(name)) return false;
+  return true;
+}
+
+// The tobacco department, nicotine vapes, and hookah tobacco. Hemp, rolling
+// papers, cones, cigarette tubes, and nicotine pouches are not taxed. A
+// filtered cigar that was filed under tubes still is. Hookah charcoal is not.
 export function priceAddsTax(product) {
   if (!product) return false;
   const name = String(product.name || product.product_name || '');
   const sub = String(product.sub || '');
-  if (product.cat === 'NOVELTIES' && /vape/i.test(sub)) return true;
+  if (isNicotinePouch(name, sub)) return false;
+  if (isNicotineVape(name, sub)) return true;
   if (product.cat === 'NOVELTIES' && /\b(hookah tobacco|shisha|molasses)\b/i.test(name)) return true;
   if (product.cat !== 'TOBACCO') return false;
   if (sub === 'Papers & Cones') return false;

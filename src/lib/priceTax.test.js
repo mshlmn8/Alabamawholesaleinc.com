@@ -32,6 +32,20 @@ describe('priceAddsTax', () => {
     expect(moneyWithTax('$13.99', { cat: 'TOBACCO', sub: 'Wraps & Leafs', name: 'High Hemp Wraps' })).toBe('$13.99');
   });
 
+  it('leaves nicotine pouches and non-nicotine disposables untaxed', () => {
+    const zyn = ALL_PRODUCTS.find((p) => p.sku === 'AW-ZYN-6MG');
+    expect(priceAddsTax(zyn)).toBe(false);
+    expect(priceAddsTax({ cat: 'TOBACCO', sub: 'Pouches & ZYN', name: 'TOP Kite Tobacco Pouches' })).toBe(true);
+    expect(priceAddsTax({ cat: 'TOBACCO', sub: 'Wraps & Leafs', name: 'CP ZYN Nicotine 6MG Pouches' })).toBe(false);
+    expect(priceAddsTax({ cat: 'NOVELTIES', sub: 'Disposable Vapes', name: 'Geek Bar Pulse' })).toBe(true);
+    expect(priceAddsTax({ cat: 'NOVELTIES', sub: 'Disposable Vapes', name: 'Shroom Puff disposable' })).toBe(false);
+    expect(priceAddsTax({ cat: 'NOVELTIES', sub: 'Disposable Vapes', name: 'Psyched blue lotus disposable' })).toBe(false);
+    expect(priceAddsTax({ cat: 'NOVELTIES', sub: 'Disposable Vapes', name: 'Juul Charger' })).toBe(false);
+    expect(priceAddsTax({ cat: 'NOVELTIES', sub: 'Disposable Vapes', name: 'Vita Geek BAR Chocolate Enhancement' })).toBe(false);
+    expect(priceAddsTax({ cat: 'DRINKS & BAGS', sub: 'Juices & Teas', name: 'Beard Vape Juice' })).toBe(true);
+    expect(moneyWithTax('$22.49', zyn)).toBe('$22.49');
+  });
+
   it('recognizes an order line by its product id', () => {
     expect(taxableOrderLine({ product_id: kite.id })).toEqual({ cat: 'TOBACCO' });
     expect(taxableOrderLine({ productId: vape.id })).toEqual({ cat: 'TOBACCO' });
