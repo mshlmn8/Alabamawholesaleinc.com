@@ -184,6 +184,13 @@ describe('resolveRoute (AW-188)', () => {
     expect(resolve('/product/01')).toEqual({ page: 'product', productId: 1 });
   });
 
+  it('opens a folded Seneca row on Seneca, and does not fold the filtered cigars', () => {
+    const products = [{ id: 625, name: 'Seneca', cat: 'TOBACCO', sub: 'Cigarettes', brand: 'Seneca' }];
+    const folded = { products, departments: departmentsFor(products) };
+    expect(resolveRoute(parseUrl({ pathname: '/product/655', search: '' }), folded)).toEqual({ page: 'product', productId: 625 });
+    expect(resolveRoute(parseUrl({ pathname: '/product/1731', search: '' }), folded)).toEqual({ page: 'not-found', kind: 'product' });
+  });
+
   it('opens a folded office row on the parent, once that parent is in the catalog', () => {
     const products = [{ id: 681, name: 'Swisher Sweets BLK cigarillos', cat: 'TOBACCO', sub: 'Cigars & Cigarillos', brand: 'Swisher Sweets' }];
     const folded = { products, departments: departmentsFor(products) };
