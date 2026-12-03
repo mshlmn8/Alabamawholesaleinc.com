@@ -17,6 +17,21 @@ describe('priceAddsTax', () => {
     expect(priceAddsTax(null)).toBe(false);
   });
 
+  it('leaves hemp, papers, and cigarette tubes untaxed, and still taxes the tobacco around them', () => {
+    expect(priceAddsTax({ cat: 'TOBACCO', sub: 'Papers & Cones', name: 'OCB Original CIG Paper' })).toBe(false);
+    expect(priceAddsTax({ cat: 'TOBACCO', sub: 'Wraps & Leafs', name: 'High Hemp Wraps Pineapple' })).toBe(false);
+    expect(priceAddsTax({ cat: 'TOBACCO', sub: 'Cigars & Cigarillos', name: 'Hemparillo Berries' })).toBe(false);
+    expect(priceAddsTax({ cat: 'TOBACCO', sub: 'Wraps & Leafs', name: 'RAW Papers 1 1/4' })).toBe(false);
+    expect(priceAddsTax({ cat: 'TOBACCO', sub: 'Wraps & Leafs', name: 'Blazy Susan Cones' })).toBe(false);
+    expect(priceAddsTax({ cat: 'TOBACCO', sub: 'Tubes & Filters', name: 'Tube Cut' })).toBe(false);
+    expect(priceAddsTax({ cat: 'TOBACCO', sub: 'Tubes & Filters', name: 'Seneca Filtered Cigars' })).toBe(true);
+    expect(priceAddsTax({ cat: 'TOBACCO', sub: 'Wraps & Leafs', name: 'Backwood 5-pack' })).toBe(true);
+    expect(priceAddsTax({ cat: 'TOBACCO', sub: 'Cigars & Cigarillos', name: 'Black & Mild Wine, wood tip' })).toBe(true);
+    expect(priceAddsTax({ cat: 'NOVELTIES', sub: 'Hookah & Shisha', name: 'Al Fakher shisha 50 g' })).toBe(true);
+    expect(priceAddsTax({ cat: 'NOVELTIES', sub: 'Hookah & Shisha', name: 'Coco Nara hookah charcoal' })).toBe(false);
+    expect(moneyWithTax('$13.99', { cat: 'TOBACCO', sub: 'Wraps & Leafs', name: 'High Hemp Wraps' })).toBe('$13.99');
+  });
+
   it('recognizes an order line by its product id', () => {
     expect(taxableOrderLine({ product_id: kite.id })).toEqual({ cat: 'TOBACCO' });
     expect(taxableOrderLine({ productId: vape.id })).toEqual({ cat: 'TOBACCO' });

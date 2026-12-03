@@ -6,12 +6,23 @@
 
 export const TAX_MARK = '+ tax';
 
-// The whole tobacco department, and vape lines in novelties (disposable
-// vapes and vape pods). Other novelties are not vapes.
+// The tobacco department and vape lines (disposable vapes and vape pods).
+// Hemp, rolling papers, cones, and cigarette tubes are not taxed. A filtered
+// cigar that was filed under tubes still is. Hookah tobacco is taxed;
+// charcoal and the other hookah gear are not.
 export function priceAddsTax(product) {
   if (!product) return false;
-  if (product.cat === 'TOBACCO') return true;
-  return product.cat === 'NOVELTIES' && /vape/i.test(String(product.sub || ''));
+  const name = String(product.name || product.product_name || '');
+  const sub = String(product.sub || '');
+  if (product.cat === 'NOVELTIES' && /vape/i.test(sub)) return true;
+  if (product.cat === 'NOVELTIES' && /\b(hookah tobacco|shisha|molasses)\b/i.test(name)) return true;
+  if (product.cat !== 'TOBACCO') return false;
+  if (sub === 'Papers & Cones') return false;
+  if (sub === 'Tubes & Filters' && !/\bcigars?\b/i.test(name)) return false;
+  if (/\bhemps?\b|\bhemparillo\b/i.test(name)) return false;
+  if (/\b(papers?|cones?|rollers?)\b/i.test(name)) return false;
+  if (/\btips\b/i.test(name)) return false;
+  return true;
 }
 
 // Leaves "Price on request", "Loading price…" and the other status sentences
