@@ -7,9 +7,10 @@
 // links under the add button (AW-133). With nothing that can be ordered
 // (NEW-052), one sentence in place of the price and the add row. Kept apart
 // from ProductPage.test.jsx.
-import { render } from '@testing-library/react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { act, render } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { MOBILE_QUERY } from '../lib/useMediaQuery.js';
+import { resetSiteSettingsForTests, showSiteSettings } from '../lib/siteSettings.js';
 import { ProductPage } from './ProductPage.jsx';
 
 const SWISHER = { id: 1, sku: 'AW-SS', name: 'Swisher Sweets cigarillos', brand: 'Swisher Sweets', cat: 'TOBACCO', sub: 'Cigars & Cigarillos', variants: ['Diamond', 'Red'], variantAxis: 'Flavor' };
@@ -24,6 +25,7 @@ const column = () => [...document.querySelector('.pd-info').children].map((el) =
 const compactLayout = () => vi.stubGlobal('matchMedia', vi.fn((media) => ({ media, matches: media === MOBILE_QUERY, addEventListener() {}, removeEventListener() {} })));
 const APPROVED = { profile: { id: 'a', status: 'approved' }, isApprovedBuyer: true, pricesStatus: 'ready', priceOf: () => 14.35 };
 
+beforeEach(() => resetSiteSettingsForTests({ client: null }));
 afterEach(() => vi.unstubAllGlobals());
 
 describe('ProductPage purchase column on a desktop (AW-163)', () => {
@@ -33,6 +35,14 @@ describe('ProductPage purchase column on a desktop (AW-163)', () => {
       'nicotine-warning', 'pd-brand', 'h1', 'pd-option-count', 'pd-variant-label', 'variant-chips', 'pd-saved',
       'pd-price.is-locked', 'qty-row', 'pd-desc', 'in-cart-note.pd-flavor-note',
     ]);
+  });
+
+  it('drops the warning from every product when Site settings hides it', () => {
+    render(page(SWISHER));
+    expect(document.querySelector('.nicotine-warning')).toBeTruthy();
+    act(() => showSiteSettings({ hide_nicotine_warnings: true }));
+    expect(document.querySelector('.nicotine-warning')).toBeNull();
+    expect(column()[0]).toBe('pd-brand');
   });
 
   it('puts the quantity under the single variant, with no sell-unit note', () => {

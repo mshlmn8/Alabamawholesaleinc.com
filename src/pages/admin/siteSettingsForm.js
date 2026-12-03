@@ -9,7 +9,8 @@
 //   draftChanged(a, b)   whether two drafts differ
 //
 // A draft: { announcements: [text], ownAnnouncements, phone, email,
-// hours: [{ days, time }], street, city, state, zip }. ownAnnouncements:
+// hours: [{ days, time }], street, city, state, zip, hideNicotineWarnings }.
+// ownAnnouncements:
 // the bar shows the site's own messages, whose volume-pricing line names the
 // phone in the form as it changes; editing a message ends that.
 
@@ -17,7 +18,7 @@ import {
   EMAIL_FORMAT, SETTINGS_LIMITS, SITE_DEFAULTS, STATE_FORMAT, ZIP_FORMAT, defaultAnnouncements, normalizePhone, readSettings,
 } from '../../data/siteFacts.js';
 
-export const SITE_SETTINGS_SELECT = 'announcements,phone,email,hours,street,city,state,zip,updated_at,updated_by';
+export const SITE_SETTINGS_SELECT = 'announcements,phone,email,hours,street,city,state,zip,updated_at,updated_by,hide_nicotine_warnings';
 
 const text = (value) => (value == null ? '' : String(value));
 const trim = (value) => text(value).trim();
@@ -46,6 +47,7 @@ export function draftFromRow(row) {
     city: address.city,
     state: address.state,
     zip: address.zip,
+    hideNicotineWarnings: row?.hide_nicotine_warnings === true,
   };
 }
 
@@ -112,6 +114,7 @@ export function rowFromDraft(draft) {
       city: ownAddress ? null : city,
       state: ownAddress ? null : state,
       zip: ownAddress ? null : zip,
+      hide_nicotine_warnings: draft.hideNicotineWarnings === true,
     },
   };
 }

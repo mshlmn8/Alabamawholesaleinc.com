@@ -72,19 +72,31 @@ export function SiteSettingsTab({ notify }) {
   const [busy, setBusy] = useState(false);
   const focusAfter = useRef(null);
 
-  const read = () => supabase.from('site_settings').select(SITE_SETTINGS_SELECT).eq('id', true).maybeSingle().then((result) => {
-    const error = withStatus(result || {});
-    if (error) {
-      setLoad({ status: isMissingSchema(error) ? 'missing' : 'error', row: null, error: adminErrorMessage(error, 'The site settings didn’t load') });
-      return;
-    }
-    const row = result.data ?? null;
-    const next = draftFromRow(row);
-    setLoad({ status: 'ready', row, error: null });
-    setSaved(next);
-    setDraft(next);
-    setErrors({});
-  }, (error) => setLoad({ status: 'error', row: null, error: adminErrorMessage(error, 'The site settings didn’t load') }));
+  const read = () => {
+    const loadRow = (columns) => supabase.from('site_settings').select(columns).eq('id', true).maybeSingle();
+    const finish = (result) => {
+      const error = withStatus(result || {});
+      if (error) {
+        setLoad({ status: isMissingSchema(error) ? 'missing' : 'error', row: null, error: adminErrorMessage(error, 'The site settings didn’t load') });
+        return;
+      }
+      const row = result.data ?? null;
+      const next = draftFromRow(row);
+      setLoad({ status: 'ready', row, error: null });
+      setSaved(next);
+      setDraft(next);
+      setErrors({});
+    };
+    const failed = (error) => setLoad({ status: 'error', row: null, error: adminErrorMessage(error, 'The site settings didn’t load') });
+    return loadRow(SITE_SETTINGS_SELECT).then((result) => {
+      const missing = withStatus(result || {});
+      if (missing && /hide_nicotine_warnings/.test(String(missing.message || ''))) {
+        const columns = SITE_SETTINGS_SELECT.split(',').filter((name) => name !== 'hide_nicotine_warnings').join(',');
+        return loadRow(columns).then(finish, failed);
+      }
+      finish(result);
+    }, failed);
+  };
   useEffect(() => { read(); }, []);
   const retry = async () => {
     setRetrying(true);
@@ -347,6 +359,18 @@ export function SiteSettingsTab({ notify }) {
             </div>
           </div>
           <div className="inline-actions"><OwnButton {...ownProps('address')} label="Use the site’s own address" /></div>
+        </fieldset>
+
+        <fieldset className="site-settings-group" disabled={readOnly}>
+          <legend>Nicotine warnings</legend>
+          <div className="form-grid site-settings-fields">
+            <div className="full consent">
+              <input id={f('hide-nicotine')} type="checkbox" checked={draft.hideNicotineWarnings}
+                onChange={(event) => setDraft((d) => ({ ...d, hideNicotineWarnings: event.target.checked }))} />
+              <label htmlFor={f('hide-nicotine')}>Hide the nicotine warning on every product</label>
+            </div>
+          </div>
+          <p className="field-hint">Tobacco, vapes and nicotine pouches show the warning until this is on. Save to change the live site.</p>
         </fieldset>
 
         {load.status === 'ready' && (
