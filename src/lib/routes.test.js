@@ -184,6 +184,12 @@ describe('resolveRoute (AW-188)', () => {
     expect(resolve('/product/01')).toEqual({ page: 'product', productId: 1 });
   });
 
+  it('opens the Backwood 8 x 5-pack on the 5-pack', () => {
+    const products = [{ id: 742, name: 'Backwood 5-pack', cat: 'TOBACCO', sub: 'Cigars & Cigarillos', brand: 'Backwoods' }];
+    const folded = { products, departments: departmentsFor(products) };
+    expect(resolveRoute(parseUrl({ pathname: '/product/987', search: '' }), folded)).toEqual({ page: 'product', productId: 742 });
+  });
+
   it('opens a folded office row on the parent, once that parent is in the catalog', () => {
     const products = [{ id: 681, name: 'Swisher Sweets BLK cigarillos', cat: 'TOBACCO', sub: 'Cigars & Cigarillos', brand: 'Swisher Sweets' }];
     const folded = { products, departments: departmentsFor(products) };

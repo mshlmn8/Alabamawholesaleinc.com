@@ -1,5 +1,6 @@
-// Office rows folded into one parent product (20261202200000). An old
-// /product/:id address and a saved order for the child open the parent.
+// Office rows folded into one parent product (20261202200000,
+// 20261202310000). An old /product/:id address and a saved order for the
+// child open the parent.
 // `variant` is the choice that single row became. A child that already had
 // several flavors has no single choice; the saved flavor is used when it
 // still matches a label on the parent.
@@ -45,6 +46,25 @@ export const MERGED_LINES = Object.freeze({
   1119: Object.freeze({ productId: 1110, variant: 'Axis-100 (12317)' }),
   975: Object.freeze({ productId: 1148, variant: 'AWS-600 (1400)' }),
   1878: Object.freeze({ productId: 1148, variant: 'DT-A201 (11946)' }),
+  // 24/7 100s and king size → #670. The old seed page opens it too.
+  719: Object.freeze({ productId: 670, variant: '100s Full Flavor' }),
+  819: Object.freeze({ productId: 670, variant: null }),
+  850: Object.freeze({ productId: 670, variant: 'King Full Flavor' }),
+  209: Object.freeze({ productId: 670, variant: null }),
+  // Every Swisher Sweets Black and BLK → #681.
+  661: Object.freeze({ productId: 681, variant: null }),
+  621: Object.freeze({ productId: 681, variant: null }),
+  1138: Object.freeze({ productId: 681, variant: 'Cherry, save' }),
+  867: Object.freeze({ productId: 681, variant: 'Grape, 30 count' }),
+  4: Object.freeze({ productId: 681, variant: null }),
+  // Backwood 5-pack and 8 x 5-pack → #742.
+  987: Object.freeze({ productId: 742, variant: null }),
+  11: Object.freeze({ productId: 742, variant: null }),
+  // Dutch 2/$1.29 and the 30 count → #1430.
+  988: Object.freeze({ productId: 1430, variant: null }),
+  2666: Object.freeze({ productId: 1430, variant: 'Blue Razz Fusion' }),
+  // Swisher Sweets 30 count, both prices → #628.
+  1349: Object.freeze({ productId: 628, variant: null }),
 });
 
 export function mergedLine(id) {

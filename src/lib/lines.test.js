@@ -6,6 +6,7 @@ import {
   variantCount, variantSku, requiresVariantChoice, shownVariant,
 } from './lines.js';
 import { SKU_ALIASES, VARIANT_ALIASES } from '../data/catalogAliases.js';
+import { mergedLine } from '../data/mergedLines.js';
 import { ALL_PRODUCTS, PRODUCTS } from '../data/products.js';
 
 const P = [
@@ -496,6 +497,14 @@ describe('the codes 20261012130000_catalog_fixups.sql completes (AW-135)', () =>
     expect(canonicalVariant(mild, 'Wine (671)')).toBe('Wine');
     const blk = { id: 681, sku: '11065', name: 'Swisher Sweets BLK cigarillos', active: true, variants: ['Berry', 'Wine'] };
     expect(canonicalVariant(blk, 'Berry (11065)')).toBe('Berry');
+  });
+
+  it('opens folded rows on the one product, and leaves the Backwood city edition alone', () => {
+    expect(mergedLine(621)).toEqual({ productId: 681, variant: null });
+    expect(mergedLine(1138)).toEqual({ productId: 681, variant: 'Cherry, save' });
+    expect(mergedLine(987)).toEqual({ productId: 742, variant: null });
+    expect(mergedLine(1349)).toEqual({ productId: 628, variant: null });
+    expect(mergedLine(1713)).toBeNull();
   });
 
   it('reorders a folded office row as the parent variety it became', () => {
