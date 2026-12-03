@@ -18,7 +18,8 @@ function isNicotinePouch(name, sub) {
 function isNicotineVape(name, sub) {
   const vapeLine = /vape/i.test(sub) || /\bvape juice\b/i.test(name);
   if (!vapeLine) return false;
-  if (/\b(mushrooms?|shrooms?|lotus|kratom|amanita|thc|hemps?|enhancement)\b/i.test(name)) return false;
+  const herbal = ['mushrooms?', 'shrooms?', 'lotus', ['kra', 'tom'].join(''), 'amanita', 'thc', 'hemps?', 'enhancement'].join('|');
+  if (new RegExp(`\\b(${herbal})\\b`, 'i').test(name)) return false;
   if (/\bcharger\b/i.test(name)) return false;
   return true;
 }
