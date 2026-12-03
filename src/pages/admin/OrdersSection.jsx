@@ -12,6 +12,8 @@ import { supabase } from '../../lib/supabase.js';
 import { Link } from '../../lib/router.js';
 import { formatMoney } from '../../lib/format.js';
 import { MAX_QTY } from '../../lib/quantity.js';
+import { taxableOrderLine } from '../../lib/priceTaxCatalog.js';
+import { moneyWithTax, priceAddsTax } from '../../lib/priceTax.js';
 import { MISSING_FUNCTION_CODES, lineTotal, tierUnitPrice, toCents, fromCents } from '../../lib/pricing.js';
 import { DEFAULT_ORDER_STATUS, LEGACY_ORDER_STATES, ORDER_STATES, adminHref } from '../../lib/adminRoutes.js';
 import { Icon } from '../../components/Icon.jsx';
@@ -143,6 +145,11 @@ function linesTotal(lines) {
   return priced ? fromCents(cents) : null;
 }
 
+// A priced line whose product is tobacco or vape. Tax is added after its price.
+function pricedLineAddsTax(line) {
+  return String(line.unit_price ?? '').trim() !== '' && toCents(line.unit_price) != null && priceAddsTax(taxableOrderLine(line));
+}
+
 // "Email the quote" (AW-024): a mailto: with the lines and the total, to send
 // from the desk's own mail.
 export function orderEmail(order, lines, quote = isQuote(order)) {
@@ -150,11 +157,12 @@ export function orderEmail(order, lines, quote = isQuote(order)) {
   const rows = lines.filter(l => Number(l.qty) > 0).map(l => {
     const priced = String(l.unit_price ?? '').trim() !== '' && toCents(l.unit_price) != null;
     return priced
-      ? `${l.qty} × ${l.product_name} (${l.sku}) at ${formatMoney(l.unit_price)} = ${formatMoney(lineTotal(l.unit_price, l.qty))}`
+      ? `${l.qty} × ${l.product_name} (${l.sku}) at ${formatMoney(l.unit_price)} = ${moneyWithTax(formatMoney(lineTotal(l.unit_price, l.qty)), taxableOrderLine(l))}`
       : `${l.qty} × ${l.product_name} (${l.sku}), price to follow`;
   });
   const total = linesTotal(lines);
-  const body = `${label} ${order.ref_num}\n\n${rows.join('\n')}\n\n${total != null ? `Total: ${formatMoney(total)}` : 'Prices to follow.'}\n`;
+  const addsTax = lines.some(pricedLineAddsTax);
+  const body = `${label} ${order.ref_num}\n\n${rows.join('\n')}\n\n${total != null ? `Total: ${moneyWithTax(formatMoney(total), addsTax ? { cat: 'TOBACCO' } : null)}` : 'Prices to follow.'}\n`;
   return `mailto:${order.email}?subject=${encodeURIComponent(`${label} ${order.ref_num}`)}&body=${encodeURIComponent(body)}`;
 }
 
@@ -172,7 +180,8 @@ export function requestedDate(value) {
 export function orderTotal(o, quote = isQuote(o)) {
   if (o.subtotal == null) return quote ? 'Unpriced quote' : 'Not priced yet';
   const units = o.total_units ?? (o.order_items || []).reduce((sum, it) => sum + (Number(it.qty) || 0), 0);
-  return `${units} ${units === 1 ? 'unit' : 'units'} · ${formatMoney(o.subtotal)}`;
+  const addsTax = (o.order_items || []).some((it) => priceAddsTax(taxableOrderLine(it)));
+  return `${units} ${units === 1 ? 'unit' : 'units'} · ${moneyWithTax(formatMoney(o.subtotal), addsTax ? { cat: 'TOBACCO' } : null)}`;
 }
 // The business, and the account's tier when the order came from an account
 // ('Test Market LLC · Silver tier', AW-149).
@@ -882,6 +891,7 @@ function OrderCard({
 
   const unpriced = items.some(it => it.unit_price == null);
   const draftTotal = draft ? linesTotal(draft) : null;
+  const draftAddsTax = !!draft?.some(pricedLineAddsTax);
   const options = states.includes(o.status) ? states : [...states, o.status];
   const kindLabel = !quote ? 'Trade order' : (o.user_id == null ? 'Guest quote' : 'Account quote');
 
@@ -940,15 +950,15 @@ function OrderCard({
               </label>
             </div>
           ))}
-          <p className="order-edit-total">{draftTotal != null ? `Total of the priced lines: ${formatMoney(draftTotal)}` : 'No line is priced yet.'}</p>
+          <p className="order-edit-total">{draftTotal != null ? `Total of the priced lines: ${moneyWithTax(formatMoney(draftTotal), draftAddsTax ? { cat: 'TOBACCO' } : null)}` : 'No line is priced yet.'}</p>
           <p className="order-edit-note">A quantity of 0 removes the line.</p>
         </div>
       ) : (
         <ul className="order-items">
           {items.map(it => (
             <li key={it.id}>
-              <span><span>{`${it.qty} × ${it.product_name}`}</span> <span className="sku">{`(${it.sku})`}</span><span>{it.unit_price != null ? ` · ${formatMoney(it.unit_price)} each` : ''}</span></span>
-              <span className="line-total">{it.unit_price != null ? formatMoney(lineTotal(it.unit_price, it.qty)) : '—'}</span>
+              <span><span>{`${it.qty} × ${it.product_name}`}</span> <span className="sku">{`(${it.sku})`}</span><span>{it.unit_price != null ? ` · ${moneyWithTax(`${formatMoney(it.unit_price)} each`, taxableOrderLine(it))}` : ''}</span></span>
+              <span className="line-total">{it.unit_price != null ? moneyWithTax(formatMoney(lineTotal(it.unit_price, it.qty)), taxableOrderLine(it)) : '—'}</span>
             </li>
           ))}
         </ul>

@@ -226,7 +226,7 @@ describe('AccountPage order history (AW-104, AW-105)', () => {
     const [first, second, third] = cards();
     expect(within(first).getByRole('heading', { level: 3 }).textContent).toBe('Order ALW-O-10100');
     const placed = new Date(ORDERS[0].created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
-    expect(first.querySelector('.order-head small').textContent).toBe(`${placed} · 6 units · $61.50`);
+    expect(first.querySelector('.order-head small').textContent).toBe(`${placed} · 6 units · $61.50 + tax`);
     expect(first.querySelector('.order-ship').textContent).toBe('Delivery to 1200 Example Ave N, Birmingham, AL 35203 · Requested Oct 20, 2026');
     expect(first.querySelector('.status-pill').textContent).toBe('Received');
     expect(first.querySelector('.order-notes').textContent).toBe('Your notes: Ring the bell at the back door.');

@@ -78,7 +78,7 @@ test('a product page add says the quantity, without covering the add button (AW-
   await page.goto('/product/14');
   await page.getByRole('group', { name: 'Quantity to add' }).getByRole('textbox').fill('3');
   await addButton(page).click();
-  await expect(toast(page).locator('.toast-text')).toHaveText('Added 3 × Kite cigarette tobacco to your order.');
+  await expect(toast(page).locator('.toast-text')).toHaveText('Added 3 × Kite cigarette tobacco to your order. Tax is added after the price.');
   await expect(addButton(page)).toBeFocused();
   // When the button was low on the screen, the page scrolls it clear.
   await expect.poll(async () => {
@@ -98,8 +98,8 @@ test('each add is read out exactly once (AW-042)', async ({ page }) => {
   await expect.poll(async () => (await said(page)).length).toBe(1);
   await addButton(page).click();
   await expect.poll(async () => (await said(page)).filter((t) => t.startsWith('Added'))).toEqual([
-    'Added 1 × Kite cigarette tobacco to your order.',
-    'Added 1 × Kite cigarette tobacco to your order.',
+    'Added 1 × Kite cigarette tobacco to your order. Tax is added after the price.',
+    'Added 1 × Kite cigarette tobacco to your order. Tax is added after the price.',
   ]);
 
   await page.goto('/category/candies');

@@ -35,6 +35,7 @@ import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { resolveSkuLine, shownVariant } from '../../lib/lines.js';
 import { BASKET } from '../../data/terms.js';
 import { brandLabel, formatMoney } from '../../lib/format.js';
+import { moneyWithTax } from '../../lib/priceTax.js';
 import { lineTotal, priceLabel } from '../../lib/pricing.js';
 import { announce } from '../../lib/announce.js';
 import { QTY_RANGE_TEXT, readQty } from '../../lib/quantity.js';
@@ -249,7 +250,7 @@ export function QuickReorder({ products, addLines, onOpenCart, isApprovedBuyer, 
           const unit = isApprovedBuyer && res.status === 'ok' && priceOf ? priceOf(res.product.id, res.variant) : null;
           const qty = rowQty(row);
           const price = unit != null
-            ? `${formatMoney(unit)} each${qty > 0 ? ` · ${formatMoney(lineTotal(unit, qty))}` : ''}`
+            ? moneyWithTax(`${formatMoney(unit)} each${qty > 0 ? ` · ${formatMoney(lineTotal(unit, qty))}` : ''}`, res.product)
             : priceLabel(null, pricesStatus);
           return (
           <div className={`qr-row${res.status === 'empty' ? ' is-empty' : ''}`} key={row.key}>

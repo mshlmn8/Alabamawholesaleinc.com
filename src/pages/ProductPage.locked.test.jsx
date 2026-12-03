@@ -107,7 +107,7 @@ describe('ProductPage price slot without a price (AW-133)', () => {
   it('keeps the price itself for an approved buyer', () => {
     render(page({ profile: APPROVED, isApprovedBuyer: true, priceOf: () => 12.25, pricesStatus: 'ready' }));
     expect(slot().className).toBe('pd-price');
-    expect(slot().querySelector('b').textContent).toBe('$12.25');
+    expect(slot().querySelector('b').textContent).toBe('$12.25 + tax');
   });
 });
 
@@ -121,7 +121,7 @@ describe('ProductPage add labels follow the basket terms (AW-132, AW-024)', () =
       expect(within(card).getByRole('button', { name: new RegExp(`^${basket.add}`) })).toBeTruthy();
       fireEvent.click(add);
       expect(getToast().action.label).toBe(basket.view);
-      expect(getToast().text).toMatch(new RegExp(`to your ${basket.noun}\\.$`));
+      expect(getToast().text).toMatch(new RegExp(`to your ${basket.noun}\\.`));
     });
   }
 });

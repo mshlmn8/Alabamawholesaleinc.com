@@ -25,7 +25,7 @@ const qtyInput = () => screen.getByRole('group', { name: 'Quantity to add' }).qu
 describe('ProductPage price context (AW-265)', () => {
   it('names the tier, strikes through the list price and says what is saved', () => {
     render(page(KITE, approved()));
-    expect(lines()).toEqual(['$32.35', 'Silver price', 'list $34.05 · you save 5%']);
+    expect(lines()).toEqual(['$32.35 + tax', 'Silver price', 'list $34.05 · you save 5%']);
     expect(document.querySelector('.pd-sku')).toBeNull();
     const save = document.querySelector('.pd-save');
     expect(save.querySelector('s').textContent).toBe('$34.05');
@@ -60,7 +60,7 @@ describe('ProductPage price context (AW-265)', () => {
     expect(qtyNote()).toBeNull();
     // A standard tier: the price, and no "Standard price" label.
     view.rerender(page(KITE, approved({ priceTier: { tier: 'standard', discountPct: 0 }, priceOf: () => 34.05 })));
-    expect(lines()).toEqual(['$34.05']);
+    expect(lines()).toEqual(['$34.05 + tax']);
     // Price on request, or prices still loading: no tier price, no line total.
     view.rerender(page(KITE, approved({ priceOf: () => null, listOf: () => null })));
     expect(lines()).toEqual(['Price on request', 'Wholesale unit price']);
@@ -85,7 +85,7 @@ describe('ProductPage price context (AW-265)', () => {
     expect(lines()).toEqual(['Your price didn’t load.']);
     // A price kept from an earlier load is still shown.
     view.rerender(page(KITE, approved({ pricesStatus: 'error' })));
-    expect(lines()).toEqual(['$32.35', 'Silver price', 'list $34.05 · you save 5%']);
+    expect(lines()).toEqual(['$32.35 + tax', 'Silver price', 'list $34.05 · you save 5%']);
   });
 
   // The locked slot's own wording is AW-133's (ProductPage.locked.test.jsx).

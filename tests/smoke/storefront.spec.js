@@ -764,7 +764,7 @@ test.describe('part 2 catalog', () => {
     await kite.getByRole('button', { name: /^Add to order\b/ }).click();
     await expect(kite.locator('.added-note')).toHaveText('Added');
     await expect(kite.getByRole('group', { name: 'Kite cigarette tobacco quantity' })).toBeVisible();
-    await expect(page.locator('#aw-announcer')).toHaveText('Added Kite cigarette tobacco to your order.');
+    await expect(page.locator('#aw-announcer')).toHaveText('Added Kite cigarette tobacco to your order. Tax is added after the price.');
     await expect(kite.locator('.added-note')).toHaveText('', { timeout: 4000 });
     await page.goto('/category/tobacco/cigars-and-cigarillos');
     await expect(page.locator('.content-card', { hasText: 'Royal Blunts EZ Roll' }).getByRole('button', { name: /^Sign in for pricing\b/ })).toBeVisible();

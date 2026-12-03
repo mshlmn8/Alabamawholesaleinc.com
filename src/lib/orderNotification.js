@@ -24,6 +24,8 @@
 // option for tests.
 
 import { currentSite } from '../data/siteFacts.js';
+import { taxableOrderLine } from './priceTaxCatalog.js';
+import { TAX_MARK, priceAddsTax } from './priceTax.js';
 import { adminHref, isUuid } from './adminRoutes.js';
 import { DELIVERY_LABELS, formatPreferredDate, formatSentAt } from './receipt.js';
 import { timeoutSignal } from './network.js';
@@ -62,7 +64,8 @@ export function orderLineText(line) {
   if (text(line.variant)) parts.push(`Variant: ${text(line.variant)}`);
   if (text(line.sku)) parts.push(`SKU: ${text(line.sku)}`);
   if (text(line.sellUnit)) parts.push(`Sell unit: ${text(line.sellUnit)}`);
-  return parts.join(' | ');
+  const row = parts.join(' | ');
+  return priceAddsTax(taxableOrderLine(line)) ? `${row} ${TAX_MARK}` : row;
 }
 
 // Where the order goes: the ship-to address for delivery, or the warehouse

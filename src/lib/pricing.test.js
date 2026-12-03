@@ -287,6 +287,9 @@ describe('priceLabel and totalLabel', () => {
   it('shows the total once a line has a price, and says why otherwise', () => {
     const priced = [{ price: 12.34, qty: 2 }, { price: null, qty: 1 }];
     expect(totalLabel(priced, 24.68, 'ready')).toBe('$24.68');
+    expect(totalLabel([{ price: 13.4, qty: 3, cat: 'TOBACCO' }], 40.2, 'ready')).toBe('$40.20 + tax');
+    expect(totalLabel([{ price: 13.4, qty: 1, cat: 'NOVELTIES', sub: 'Disposable Vapes' }, { price: 2, qty: 1, cat: 'CANDIES' }], 15.4, 'ready')).toBe('$15.40 + tax');
+    expect(totalLabel([{ price: 2, qty: 1, cat: 'NOVELTIES', sub: 'Hookah & Shisha' }], 2, 'ready')).toBe('$2.00');
     const unpriced = [{ price: null, qty: 1 }, { price: 5, qty: 1, unavailable: 'product' }];
     expect(totalLabel(unpriced, 0, 'loading')).toBe('Loading prices…');
     expect(totalLabel(unpriced, 0, 'error')).toBe('Prices didn’t load');

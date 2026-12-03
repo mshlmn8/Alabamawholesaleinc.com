@@ -371,7 +371,7 @@ describe('QuotePage totals for an approved buyer', () => {
   it('shows the estimate, or that prices are loading or on request', () => {
     const view = render(page({ profile: A, account: 'ready', signedIn: true, isApprovedBuyer: true, total: 20, pricesStatus: 'ready' }));
     const total = () => document.querySelector('.checkout-total').textContent;
-    expect(total()).toBe('Estimated total · 2 units$20.00');
+    expect(total()).toBe('Estimated total · 2 units$20.00 + tax');
     const unpriced = [{ ...ITEMS[0], price: null }];
     view.rerender(page({ items: unpriced, profile: A, account: 'ready', signedIn: true, isApprovedBuyer: true, total: 0, pricesStatus: 'loading' }));
     expect(total()).toBe('Estimated total · 2 unitsLoading prices…');
@@ -384,7 +384,7 @@ describe('QuotePage totals for an approved buyer', () => {
   it('says when lines waiting for a variant are left out of the subtotal (AW-103)', () => {
     const bare = { lineKey: '11', productId: 11, variant: null, needsVariant: true, name: 'Backwoods cigars 5-pack', sku: 'AW-BACKWOODS-5PK', cat: 'TOBACCO', qty: 8, price: 10.55, variants: [] };
     const view = render(page({ items: [bare, ...ITEMS], total: 20, profile: A, account: 'ready', signedIn: true, isApprovedBuyer: true, pricesStatus: 'ready' }));
-    expect(document.querySelector('.checkout-total').textContent).toBe('Estimated total · 10 units$20.00');
+    expect(document.querySelector('.checkout-total').textContent).toBe('Estimated total · 10 units$20.00 + tax');
     expect(document.querySelector('.checkout-total + .total-note').textContent).toBe('1 line needs a variant and isn’t in this total.');
     expect(document.querySelectorAll('.checkout-lines .line-total')).toHaveLength(1);
     // Guests see no prices and no form, so no total either (AW-014).
@@ -396,7 +396,7 @@ describe('QuotePage totals for an approved buyer', () => {
   it('says a price-on-request line is left out too, and shows a dash when no line counts (NEW-063)', () => {
     const gushers = { lineKey: '187::regular', productId: 187, variant: 'Regular', name: 'Gushers box — Regular', sku: 'AW-GUSHER-BOX-REGULAR', cat: 'CANDIES', qty: 1, price: null };
     const view = render(page({ items: [gushers, ...ITEMS], total: 20, profile: A, account: 'ready', signedIn: true, isApprovedBuyer: true, pricesStatus: 'ready' }));
-    expect(document.querySelector('.checkout-total').textContent).toBe('Estimated total · 3 units$20.00');
+    expect(document.querySelector('.checkout-total').textContent).toBe('Estimated total · 3 units$20.00 + tax');
     expect(document.querySelector('.checkout-total + .total-note').textContent).toBe('1 line is priced by the trade desk and isn’t in this total.');
     // Only a line waiting for its variant: no "$0.00".
     const bare = { lineKey: '22', productId: 22, variant: null, needsVariant: true, name: 'Tweaker energy shots', sku: 'AW-TWEAKER', cat: 'MERCHANDISE', qty: 2, price: 11.5, variants: [] };
@@ -529,7 +529,7 @@ describe('QuotePage when the buyer’s prices didn’t load (NEW-010)', () => {
     view.rerender(page({ ...failed, items: ITEMS, total: 20, pricesStatus: 'ready', onRetryPrices }));
     expect(reload()).toBeNull();
     expect(document.activeElement).toBe(document.getElementById('checkout-total'));
-    expect(document.activeElement.textContent).toBe('Estimated total · 2 units$20.00');
+    expect(document.activeElement.textContent).toBe('Estimated total · 2 units$20.00 + tax');
   });
 
   it('keeps the button when they fail again, and shows none to guests or once they load', () => {
@@ -1017,7 +1017,7 @@ describe('QuotePage order email (AW-024)', () => {
       delivery: 'Next-day delivery (on route)',
       'preferred-date': 'Tuesday, January 15, 2030',
       'ship-to': '1 Alpha Way, Hoover, AL 35216',
-      items: '2 × Kite cigarette tobacco | SKU: AW-KITE\n4 × Swisher Sweets cigarillos | Variant: Red | SKU: AW-SS-RED | Sell unit: box of 30',
+      items: '2 × Kite cigarette tobacco | SKU: AW-KITE + tax\n4 × Swisher Sweets cigarillos | Variant: Red | SKU: AW-SS-RED | Sell unit: box of 30 + tax',
       'line-count': '2',
       'total-units': '6',
       notes: 'Back door',

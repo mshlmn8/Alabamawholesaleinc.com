@@ -23,17 +23,17 @@ describe('ProductPage prices', () => {
     const priceOf = (id, variant) => (variant === 'Red' ? 13.5 : 12.25);
     render(page({ profile: APPROVED, isApprovedBuyer: true, priceOf, pricesStatus: 'ready' }));
     // The SKU is the .pd-sku line, for everyone (AW-234), not in the price block.
-    expect(pd()).toBe('From $12.25Wholesale unit price');
+    expect(pd()).toBe('From $12.25 + taxWholesale unit price');
     expect(document.querySelector('.pd-sku')).toBeNull();
     fireEvent.click(screen.getByRole('radio', { name: 'Red' }));
-    expect(pd()).toBe('$13.50Wholesale unit price');
+    expect(pd()).toBe('$13.50 + taxWholesale unit price');
     fireEvent.click(screen.getByRole('radio', { name: 'Diamond' }));
-    expect(pd()).toBe('$12.25Wholesale unit price');
+    expect(pd()).toBe('$12.25 + taxWholesale unit price');
   });
 
   it('shows one price when every variant costs the same', () => {
     render(page({ profile: APPROVED, isApprovedBuyer: true, priceOf: () => 12.25, pricesStatus: 'ready' }));
-    expect(pd()).toBe('$12.25Wholesale unit price');
+    expect(pd()).toBe('$12.25 + taxWholesale unit price');
   });
 
   it('says "Price on request" for a product without a price, and "Loading price…" while prices load', () => {
@@ -116,7 +116,7 @@ describe('ProductPage variants (AW-233, AW-128, AW-030)', () => {
     const red = screen.getByRole('radio', { name: 'Red (not available)' });
     expect(red.disabled).toBe(true);
     expect(screen.getByRole('radio', { name: 'Diamond' }).disabled).toBe(false);
-    expect(pd()).toBe('$12.25Wholesale unit price');
+    expect(pd()).toBe('$12.25 + taxWholesale unit price');
     fireEvent.click(red);
     expect(red.getAttribute('aria-checked')).toBe('false');
     fireEvent.click(screen.getByRole('button', { name: /Add to order/ }));
@@ -507,8 +507,8 @@ describe('ProductPage add feedback', () => {
     const add = screen.getByRole('button', { name: /Add to order/ });
     add.focus();
     fireEvent.click(add);
-    expect(getToast()).toMatchObject({ text: 'Added 3 × Swisher Sweets cigarillos — Red to your order.', action: { id: 'open-cart', label: 'View order' } });
-    expect(vi.mocked(announce).mock.calls).toEqual([['Added 3 × Swisher Sweets cigarillos — Red to your order.']]);
+    expect(getToast()).toMatchObject({ text: 'Added 3 × Swisher Sweets cigarillos — Red to your order. Tax is added after the price.', action: { id: 'open-cart', label: 'View order' } });
+    expect(vi.mocked(announce).mock.calls).toEqual([['Added 3 × Swisher Sweets cigarillos — Red to your order. Tax is added after the price.']]);
     expect(document.activeElement).toBe(add);
   });
 
@@ -516,7 +516,7 @@ describe('ProductPage add feedback', () => {
     const addLine = vi.fn(() => ({ key: '1', qty: 1, capped: false }));
     render(page({ addLine, profile: APPROVED, isApprovedBuyer: true, products: [{ ...P[0], variants: [] }] }));
     fireEvent.click(screen.getByRole('button', { name: /Add to order/ }));
-    expect(getToast()).toMatchObject({ text: 'Added 1 × Swisher Sweets cigarillos to your order.', action: { label: 'View order' } });
+    expect(getToast()).toMatchObject({ text: 'Added 1 × Swisher Sweets cigarillos to your order. Tax is added after the price.', action: { label: 'View order' } });
   });
 
   it('says what fits when the line reaches the 100,000 limit (AW-013)', () => {
@@ -525,7 +525,7 @@ describe('ProductPage add feedback', () => {
     fireEvent.click(screen.getByRole('radio', { name: 'Red' }));
     typeQty(48);
     fireEvent.click(screen.getByRole('button', { name: /Add to order/ }));
-    expect(getToast().text).toBe('Added 10 × Swisher Sweets cigarillos — Red to your order. The most per line is 100,000.');
+    expect(getToast().text).toBe('Added 10 × Swisher Sweets cigarillos — Red to your order. Tax is added after the price. The most per line is 100,000.');
     view.rerender(page({ addLine, cart: { '1::red': 100000 } }));
     fireEvent.click(screen.getByRole('button', { name: /Add to order/ }));
     expect(getToast().text).toBe('Your order already has 100,000 × Swisher Sweets cigarillos — Red. The most per line is 100,000.');

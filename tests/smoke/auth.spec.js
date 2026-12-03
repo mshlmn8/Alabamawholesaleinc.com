@@ -261,15 +261,15 @@ test('an approved buyer’s prices come from my_prices(), and each × quantity i
   await page.locator('.pd-info').getByRole('button', { name: /^Add to order/ }).click();
   await page.getByRole('button', { name: 'Order, 3 items' }).click();
   const drawer = page.getByRole('dialog', { name: 'Your order' });
-  await expect(drawer.locator('.drawer-line small').first()).toHaveText('$13.40 each');
-  await expect(drawer.locator('.drawer-line .line-total')).toHaveText('$40.20');
+  await expect(drawer.locator('.drawer-line small').first()).toHaveText('$13.40 each + tax');
+  await expect(drawer.locator('.drawer-line .line-total')).toHaveText('$40.20 + tax');
   await expect(drawer.locator('.drawer-total')).toContainText('$40.20');
   await drawer.getByRole('link', { name: 'Checkout' }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'Checkout' })).toBeVisible();
   const line = page.locator('.checkout-lines .drawer-line').first();
-  await expect(line.locator('small').first()).toHaveText('$13.40 each');
-  await expect(line.locator('.line-total')).toHaveText('$40.20');
-  await expect(page.locator('.checkout-total')).toHaveText('Estimated total · 3 units$40.20');
+  await expect(line.locator('small').first()).toHaveText('$13.40 each + tax');
+  await expect(line.locator('.line-total')).toHaveText('$40.20 + tax');
+  await expect(page.locator('.checkout-total')).toHaveText('Estimated total · 3 units$40.20 + tax');
   // A product without a price (synthetic: ids ending in 7).
   await page.goto('/product/7');
   await expect(page.locator('.pd-price')).toContainText('Price on request');

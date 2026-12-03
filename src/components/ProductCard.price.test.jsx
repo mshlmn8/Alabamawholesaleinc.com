@@ -30,7 +30,7 @@ describe('ProductCard price (AW-107)', () => {
 
   it('leaves the unit line off while there is no price to go with it', () => {
     const view = render(card(KITE, { ...APPROVED, priceOf: () => 13.4 }));
-    expect(priceBox().textContent).toBe('$13.40');
+    expect(priceBox().textContent).toBe('$13.40 + tax');
     expect(priceBox().querySelector('small')).toBeNull();
     view.rerender(card(BOX, { ...APPROVED, priceOf: () => null, pricesStatus: 'loading' }));
     expect(priceBox().textContent).toBe('Loading price…');
