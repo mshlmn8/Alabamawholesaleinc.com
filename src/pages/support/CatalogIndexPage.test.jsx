@@ -124,7 +124,10 @@ describe('CatalogIndexPage', () => {
 
   it('shows approved buyers their prices on the cards, and the pricing prompt to everyone else (AW-274)', () => {
     const { unmount } = page(CATALOG, { signedIn: true, profile: { id: 'b', status: 'approved' }, account: 'ready', isApprovedBuyer: true, priceOf: () => 12.5, pricesStatus: 'ready' });
-    expect(within(section('Tobacco')).getAllByText('$12.50 + tax')).toHaveLength(4);
+    const tobacco = within(section('Tobacco'));
+    // Papers stay at the merchandise price. The cigars and wraps add tax.
+    expect(tobacco.getAllByText('$12.50 + tax')).toHaveLength(3);
+    expect(tobacco.getByText('$12.50').textContent).toBe('$12.50');
     expect(document.querySelector('.pricing-notice')).toBeNull();
     unmount();
     page();
