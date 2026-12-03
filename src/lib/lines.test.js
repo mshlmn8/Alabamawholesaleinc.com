@@ -499,12 +499,17 @@ describe('the codes 20261012130000_catalog_fixups.sql completes (AW-135)', () =>
     expect(canonicalVariant(blk, 'Berry (11065)')).toBe('Berry');
   });
 
-  it('opens folded rows on the one product, and leaves the Backwood city edition alone', () => {
+  it('opens folded rows on the one product, and leaves a different pack on its own page', () => {
     expect(mergedLine(621)).toEqual({ productId: 681, variant: null });
     expect(mergedLine(1138)).toEqual({ productId: 681, variant: 'Cherry, save' });
     expect(mergedLine(987)).toEqual({ productId: 742, variant: null });
     expect(mergedLine(1349)).toEqual({ productId: 628, variant: null });
-    expect(mergedLine(1713)).toBeNull();
+    expect(mergedLine(1713)).toEqual({ productId: 742, variant: null });
+    expect(mergedLine(2068)).toEqual({ productId: 742, variant: 'Dark Stout' });
+    expect(mergedLine(1238)).toEqual({ productId: 1128, variant: 'Original' });
+    expect(mergedLine(1358)).toBeNull();
+    expect(mergedLine(1023)).toBeNull();
+    expect(mergedLine(2616)).toBeNull();
   });
 
   it('reorders a folded office row as the parent variety it became', () => {

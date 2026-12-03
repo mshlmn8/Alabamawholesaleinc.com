@@ -1,5 +1,6 @@
 // Office rows folded into one parent product (20261202200000,
-// 20261202310000). An old /product/:id address and a saved order for the
+// 20261202310000, 20261202320000). An old /product/:id address and a saved
+// order for the
 // child open the parent.
 // `variant` is the choice that single row became. A child that already had
 // several flavors has no single choice; the saved flavor is used when it
@@ -65,6 +66,43 @@ export const MERGED_LINES = Object.freeze({
   2666: Object.freeze({ productId: 1430, variant: 'Blue Razz Fusion' }),
   // Swisher Sweets 30 count, both prices → #628.
   1349: Object.freeze({ productId: 628, variant: null }),
+  // Backwood 5-pack also takes Dark Stout and the city edition.
+  2068: Object.freeze({ productId: 742, variant: 'Dark Stout' }),
+  1713: Object.freeze({ productId: 742, variant: null }),
+  // True Wraps 5-pack. The 2-pack stays #1358.
+  1238: Object.freeze({ productId: 1128, variant: 'Original' }),
+  // Swisher leaf wraps. The foil 99¢ row is removed, not folded.
+  756: Object.freeze({ productId: 804, variant: 'Original' }),
+  1264: Object.freeze({ productId: 900, variant: 'Russian Cream' }),
+  2623: Object.freeze({ productId: 804, variant: 'Cognac' }),
+  1862: Object.freeze({ productId: 804, variant: 'Dark Stout' }),
+  2352: Object.freeze({ productId: 804, variant: 'Green tin' }),
+  // 4 Kings wraps at $19.99. The 4/$1.29 line stays #1023.
+  711: Object.freeze({ productId: 1087, variant: null }),
+  835: Object.freeze({ productId: 1087, variant: null }),
+  942: Object.freeze({ productId: 1087, variant: null }),
+  970: Object.freeze({ productId: 1087, variant: 'Fruit Punch' }),
+  648: Object.freeze({ productId: 1087, variant: 'Diamond' }),
+  // 4K 15 count, each deal keeps its price.
+  824: Object.freeze({ productId: 642, variant: null }),
+  2351: Object.freeze({ productId: 642, variant: 'Black Peach' }),
+  1195: Object.freeze({ productId: 642, variant: 'Watermelon, 3/$1.19' }),
+  // Optimo, both prices.
+  2605: Object.freeze({ productId: 1157, variant: null }),
+  // Game 30 count, and Game Leaf on its own.
+  1642: Object.freeze({ productId: 640, variant: 'White Peach' }),
+  2135: Object.freeze({ productId: 1655, variant: 'Natural' }),
+  710: Object.freeze({ productId: 918, variant: 'Green' }),
+  1831: Object.freeze({ productId: 1002, variant: 'Berries' }),
+  2416: Object.freeze({ productId: 1768, variant: 'Dark Leaf' }),
+  1517: Object.freeze({ productId: 1938, variant: null }),
+  2606: Object.freeze({ productId: 2271, variant: 'Natural' }),
+  1346: Object.freeze({ productId: 2271, variant: 'Green Haze' }),
+  2526: Object.freeze({ productId: 2271, variant: 'Palma' }),
+  // Slapwoods 5-packs together, singles together.
+  893: Object.freeze({ productId: 949, variant: null }),
+  1245: Object.freeze({ productId: 629, variant: null }),
+  895: Object.freeze({ productId: 695, variant: null }),
 });
 
 export function mergedLine(id) {
