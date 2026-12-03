@@ -125,7 +125,7 @@ const POLICIES = {
           'Netlify: hosts the website. When you place an order, the site sends a copy of it, without prices, to Netlify, which emails it to our orders inbox so staff can prepare it.',
           'Gmail (Google): our email inboxes, including the orders inbox. Order copies and any email you send us are kept there.',
         ] },
-        'Like any website host, Supabase and Netlify see technical details of each visit, such as your IP address and browser, and keep them in their logs to run and protect their service. The site has no ads, analytics or tracking tools, and sets no cookies of its own.',
+        'Like any website host, Supabase and Netlify see technical details of each visit, such as your IP address and browser, and keep them in their logs to run and protect their service. The site has no ads and sets no cookies of its own.',
       ] },
       { heading: 'Who can see it', body: [
         { list: [
