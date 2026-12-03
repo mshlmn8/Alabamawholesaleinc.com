@@ -6,6 +6,7 @@ import {
   variantCount, variantSku, requiresVariantChoice, shownVariant,
 } from './lines.js';
 import { SKU_ALIASES, VARIANT_ALIASES } from '../data/catalogAliases.js';
+import { mergedLine } from '../data/mergedLines.js';
 import { ALL_PRODUCTS, PRODUCTS } from '../data/products.js';
 
 const P = [
@@ -496,6 +497,29 @@ describe('the codes 20261012130000_catalog_fixups.sql completes (AW-135)', () =>
     expect(canonicalVariant(mild, 'Wine (671)')).toBe('Wine');
     const blk = { id: 681, sku: '11065', name: 'Swisher Sweets BLK cigarillos', active: true, variants: ['Berry', 'Wine'] };
     expect(canonicalVariant(blk, 'Berry (11065)')).toBe('Berry');
+  });
+
+  it('folds every Seneca line except the filtered cigars into one product', () => {
+    expect(mergedLine(655)).toEqual({ productId: 625, variant: null });
+    expect(mergedLine(1321)).toEqual({ productId: 625, variant: null });
+    expect(mergedLine(1524)).toEqual({ productId: 625, variant: '10 count Full Flav' });
+    expect(mergedLine(1731)).toBeNull();
+    const parent = {
+      id: 625, sku: 'AW-LINE-625', name: 'Seneca', active: true,
+      variants: ['100s Blue', 'King Blue', '10 count Full Flav'],
+    };
+    const order = { order_items: [
+      { product_id: 1524, variant: null, sku: '6018', qty: 1, product_name: 'CGR Seneca Full Flav 10CT' },
+      { product_id: 655, variant: 'Blue', sku: 'AW-LINE-655', qty: 1, product_name: 'Seneca King' },
+    ] };
+    expect(linesFromOrder(order, [parent])).toEqual({
+      lines: [
+        { productId: 625, variant: '10 count Full Flav', qty: 1 },
+        { productId: 625, variant: null, qty: 1 },
+      ],
+      unavailable: [],
+      needsVariant: 1,
+    });
   });
 
   it('reorders a folded office row as the parent variety it became', () => {
