@@ -1,5 +1,5 @@
 // Office rows folded into one parent product (20261202200000,
-// 20261202310000, 20261202320000, 20261202330000). An old
+// 20261202310000, 20261202320000, 20261202330000, 20261202340000). An old
 // /product/:id address and a saved order for the child open the parent.
 // `variant` is the choice that single row became. A child that already had
 // several flavors has no single choice; the saved flavor is used when it
@@ -122,6 +122,16 @@ export const MERGED_LINES = Object.freeze({
   1627: Object.freeze({ productId: 1183, variant: 'Ultra Menthol' }),
   // Brain Candy pre-rolls. The disposable stays #1310.
   1800: Object.freeze({ productId: 1551, variant: 'Blueberry Haze' }),
+  // The two writings of Eagle Torch PT101I. Other torch models stay separate.
+  2359: Object.freeze({ productId: 2050, variant: null }),
+  // Tube Cut kings. Gambler 100s stay separate.
+  1225: Object.freeze({ productId: 1819, variant: null }),
+  // EZ Roll 25 count keeps its own price.
+  665: Object.freeze({ productId: 632, variant: null }),
+  // Stanback 2-pack and 6-pack.
+  1351: Object.freeze({ productId: 2333, variant: '6-pack' }),
+  // BC Powder 6-pack keeps its own price.
+  2119: Object.freeze({ productId: 1434, variant: '6-pack' }),
 });
 
 export function mergedLine(id) {
