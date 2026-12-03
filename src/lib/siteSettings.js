@@ -23,8 +23,17 @@ import { isMissingSchema } from '../pages/admin/adminData.js';
 import { CATALOG_TIMEOUT_MS } from './catalog.jsx';
 import { supabase as defaultClient } from './supabase.js';
 
-export const SITE_SETTINGS_COLUMNS = 'announcements,phone,email,hours,street,city,state,zip,updated_at,prices_updated_at';
-const SITE_SETTINGS_COLUMNS_BEFORE_PRICES = 'announcements,phone,email,hours,street,city,state,zip,updated_at';
+export const SITE_SETTINGS_COLUMNS = 'announcements,phone,email,hours,street,city,state,zip,updated_at,prices_updated_at,hide_nicotine_warnings';
+// Columns added after the first site_settings table. A database that has not
+// had that migration yet names the column in the error; the read tries again
+// without it. hide_nicotine_warnings then stays off, and pricesUpdatedAt stays
+// empty.
+const OPTIONAL_COLUMNS = ['hide_nicotine_warnings', 'prices_updated_at'];
+const columnsWithout = (columns, error) => {
+  const message = String(error?.message || '');
+  const missing = OPTIONAL_COLUMNS.find((name) => columns.split(',').includes(name) && message.includes(name));
+  return missing ? columns.split(',').filter((name) => name !== missing).join(',') : null;
+};
 export const SITE_SETTINGS_TIMEOUT_MS = CATALOG_TIMEOUT_MS;
 
 // status: 'default' (nothing loaded yet) | 'loading' | 'live' | 'missing' (no
@@ -78,10 +87,14 @@ function load(force = false) {
         if (controller) query = query.abortSignal(controller.signal);
         return query.maybeSingle();
       };
-      let { data, error } = await read(SITE_SETTINGS_COLUMNS);
-      // A database without 20261201160000 has no prices_updated_at column.
-      if (error && /prices_updated_at/.test(String(error.message || ''))) {
-        ({ data, error } = await read(SITE_SETTINGS_COLUMNS_BEFORE_PRICES));
+      let columns = SITE_SETTINGS_COLUMNS;
+      let data;
+      let error;
+      for (;;) {
+        ({ data, error } = await read(columns));
+        const next = error && columnsWithout(columns, error);
+        if (!next) break;
+        columns = next;
       }
       if (from !== client) return state; // reset meanwhile (tests)
       if (error) setState({ ...state, status: isMissingSchema(error) ? 'missing' : 'error' });

@@ -6,7 +6,7 @@ import { COMPANY } from '../../data/content.js';
 import { SITE_DEFAULTS, defaultAnnouncements } from '../../data/siteFacts.js';
 import { DEFAULT_DRAFT, draftChanged, draftFromRow, isOwn, rowFromDraft, shownAnnouncements, withOwn } from './siteSettingsForm.js';
 
-const NULL_ROW = { announcements: null, phone: null, email: null, hours: null, street: null, city: null, state: null, zip: null };
+const NULL_ROW = { announcements: null, phone: null, email: null, hours: null, street: null, city: null, state: null, zip: null, hide_nicotine_warnings: false };
 
 describe('draftFromRow', () => {
   it('shows the site’s own values for an empty row', () => {
@@ -39,8 +39,16 @@ describe('rowFromDraft', () => {
       row: {
         announcements: ['Closed Monday', 'Fresh stock'], phone: '(205) 555-0129', email: 'desk@example.test',
         hours: [{ days: 'Mon–Fri', time: '6 AM – 6 PM' }], street: '1 Test St', city: 'Hoover', state: 'AL', zip: '35244-1234',
+        hide_nicotine_warnings: false,
       },
     });
+  });
+
+  it('saves the nicotine warning as hidden only when the setting is on', () => {
+    expect(rowFromDraft(DEFAULT_DRAFT).row.hide_nicotine_warnings).toBe(false);
+    expect(rowFromDraft({ ...DEFAULT_DRAFT, hideNicotineWarnings: true }).row.hide_nicotine_warnings).toBe(true);
+    expect(draftFromRow({ hide_nicotine_warnings: true }).hideNicotineWarnings).toBe(true);
+    expect(draftChanged(DEFAULT_DRAFT, { ...DEFAULT_DRAFT, hideNicotineWarnings: true })).toBe(true);
   });
 
   it('keeps the site’s own messages (null) when only the phone changes, so they name the new phone', () => {
