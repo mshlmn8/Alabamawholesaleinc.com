@@ -523,6 +523,13 @@ describe('the codes 20261012130000_catalog_fixups.sql completes (AW-135)', () =>
     expect(mergedLine(2119)).toEqual({ productId: 1434, variant: '6-pack' });
     expect(mergedLine(2193)).toBeNull();
     expect(mergedLine(2593)).toBeNull();
+    expect(mergedLine(2178)).toEqual({ productId: 1885, variant: 'Colorful Toy' });
+    expect(mergedLine(1341)).toEqual({ productId: 1814, variant: '100 count' });
+    expect(mergedLine(651)).toEqual({ productId: 668, variant: null });
+    expect(mergedLine(1125)).toEqual({ productId: 1134, variant: 'King Size' });
+    expect(mergedLine(816)).toEqual({ productId: 771, variant: '12 oz' });
+    expect(mergedLine(1089)).toBeNull();
+    expect(mergedLine(2079)).toBeNull();
   });
 
   it('reorders a folded office row as the parent variety it became', () => {

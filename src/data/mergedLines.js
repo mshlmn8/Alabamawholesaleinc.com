@@ -132,6 +132,57 @@ export const MERGED_LINES = Object.freeze({
   1351: Object.freeze({ productId: 2333, variant: '6-pack' }),
   // BC Powder 6-pack keeps its own price.
   2119: Object.freeze({ productId: 1434, variant: '6-pack' }),
+  // Bika colorful candy. The toy car and cry-baby stay separate.
+  2178: Object.freeze({ productId: 1885, variant: 'Colorful Toy' }),
+  // Blow Pop 100 count. Black Ice stays separate.
+  1341: Object.freeze({ productId: 1814, variant: '100 count' }),
+  // The $1.69 Trolli row was removed. The $1.59 row is the product.
+  651: Object.freeze({ productId: 668, variant: null }),
+  // The second Vinut 24 count was a duplicate.
+  1861: Object.freeze({ productId: 738, variant: null }),
+  // The $1.59 Ajax dish liquid was a second writing of the $1.49.
+  1256: Object.freeze({ productId: 663, variant: null }),
+  // Lady Speed Stick, the two sizes.
+  1026: Object.freeze({ productId: 1073, variant: 'Larger' }),
+  // Adalya 250 g at $8.99 joins the $10.99 tin. The 50 g pack stays.
+  1169: Object.freeze({ productId: 1154, variant: null }),
+  // Coco Nara counts. The 33 mm quick light stays separate.
+  698: Object.freeze({ productId: 646, variant: '60 count' }),
+  1163: Object.freeze({ productId: 646, variant: '120 count' }),
+  1375: Object.freeze({ productId: 646, variant: '1 kg' }),
+  // Red Bull sizes.
+  816: Object.freeze({ productId: 771, variant: '12 oz' }),
+  1258: Object.freeze({ productId: 771, variant: '16 oz' }),
+  1070: Object.freeze({ productId: 771, variant: '20 oz' }),
+  // Juice sizes.
+  770: Object.freeze({ productId: 953, variant: '20 oz' }),
+  734: Object.freeze({ productId: 683, variant: '32 oz' }),
+  // King size candy of the same kind.
+  2233: Object.freeze({ productId: 2195, variant: 'King Size' }),
+  2051: Object.freeze({ productId: 2128, variant: 'King Size' }),
+  1945: Object.freeze({ productId: 2013, variant: 'King Size' }),
+  1538: Object.freeze({ productId: 1521, variant: 'King Size' }),
+  2478: Object.freeze({ productId: 1521, variant: 'White' }),
+  1926: Object.freeze({ productId: 1619, variant: 'King Size' }),
+  1125: Object.freeze({ productId: 1134, variant: 'King Size' }),
+  1675: Object.freeze({ productId: 1905, variant: 'King Size' }),
+  1563: Object.freeze({ productId: 1562, variant: 'King Size' }),
+  2486: Object.freeze({ productId: 1810, variant: 'King Size' }),
+  1611: Object.freeze({ productId: 1823, variant: 'King Size' }),
+  1422: Object.freeze({ productId: 2234, variant: 'King Size' }),
+  1910: Object.freeze({ productId: 1570, variant: 'King Size' }),
+  1741: Object.freeze({ productId: 1737, variant: 'King Size' }),
+  2481: Object.freeze({ productId: 2235, variant: 'King Size' }),
+  1145: Object.freeze({ productId: 1288, variant: 'King Size' }),
+  1886: Object.freeze({ productId: 1790, variant: 'King Size' }),
+  1319: Object.freeze({ productId: 1364, variant: 'King Size, Milk' }),
+  1931: Object.freeze({ productId: 1568, variant: 'King Size, Original' }),
+  2239: Object.freeze({ productId: 1568, variant: 'Sours, 24 count' }),
+  1486: Object.freeze({ productId: 2251, variant: 'King Size' }),
+  // The single glass pen was removed. The 36-count display is the product.
+  1449: Object.freeze({ productId: 992, variant: null }),
+  // The carded single-edge blades were removed. The display is the product.
+  2087: Object.freeze({ productId: 2472, variant: null }),
 });
 
 export function mergedLine(id) {
