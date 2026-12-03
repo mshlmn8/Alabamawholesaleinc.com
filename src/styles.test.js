@@ -637,7 +637,7 @@ describe('interaction states (AW-145, AW-160, AW-175, AW-302)', () => {
     for (const s of ['.button.sm', '.icon-btn', '.sub-pill', '.variant-chips button', '.filter-panel fieldset label', '.card-meta']) {
       expect(Object.values(own(s)).join(' '), s).toMatch(/var\(--tap-sm\)/);
     }
-    const TOUCH = ['.trade-bar a', '.trade-bar button', '.aw-menu-footer a', '.aw-logo', '.aw-department a', '.text-link', '.crumbs li', '.crumbs a',
+    const TOUCH = ['.trade-bar a', '.trade-bar button', '.aw-menu-footer a', '.aw-logo', '.aw-department a', '.text-link', '.crumbs li', '.crumbs a', '.pd-back',
       '.active-filters > li > button', '.filter-heading .text-link', '.footer-grid button', '.footer-grid .footer-link', '.footer-grid p > a', 'a.info-lead',
       '.policy-nav a', '.dept-jump a', '.sku-details summary'];
     const at = (source, offset = 0) => [...source.matchAll(RULE)].map((m) => ({ selectors: splitList(m[1]), body: m[2], index: offset + m.index }));
@@ -800,7 +800,7 @@ describe('cards with a stretched link (AW-170, AW-154, AW-304, AW-303)', () => {
 });
 
 // The product page (AW-163, AW-150): the purchase column starts 12px under
-// the breadcrumb, and in the compact layout the photo frame is capped (36%
+// Back, and in the compact layout the photo frame is capped (36%
 // of the screen, 45% on a phone held sideways, which has the name and price
 // beside it), so the add button, which comes before the price there, is on
 // the first screen of a tablet.
@@ -811,7 +811,7 @@ describe('the product page photo and purchase column (AW-163, AW-150)', () => {
   const compact = blocks.filter((b) => b.prelude === MOBILE_QUERY && b.body.includes('.pd-grid {'));
   const inCompact = (selector) => compact.flatMap((b) => rules(b.body)).filter((r) => r.selectors.join(', ') === selector).map((r) => declarations(r.body));
 
-  it('starts the columns 12px under the breadcrumb, the photo not stretched to the column', () => {
+  it('starts the columns 12px under Back, the photo not stretched to the column', () => {
     expect(own('.pd-grid')).toMatchObject({ padding: '12px 0 40px', 'align-items': 'start' });
     // Never sticky: it wouldn't move the add button.
     expect(declared('position').filter(({ selector }) => /pd-(media|figure)/.test(selector)).map(({ value }) => value)).not.toContain('sticky');
@@ -838,7 +838,7 @@ describe('the product page photo and purchase column (AW-163, AW-150)', () => {
     expect(compact[0].body).toMatch(/\.pd-media \{ width: 100%; aspect-ratio: 4 \/ 3; max-height: 36vh; max-height: 36svh; \}/);
     expect(compact[0].body).toMatch(/\.pd-media \{ max-height: 45vh; max-height: 45svh; \}/);
     expect(inCompact('.pd-grid')).toEqual([{ 'grid-template-columns': '1fr', 'row-gap': '16px' }, { 'grid-template-columns': 'minmax(0, 2fr) minmax(0, 3fr)' }]);
-    expect(inCompact('.is-flush .crumbs')).toEqual([{ 'margin-bottom': '8px' }]);
+    expect(inCompact('.is-flush .pd-back')).toEqual([{ 'margin-bottom': '8px' }]);
     expect(inCompact('.pd-media img')).toEqual([{ inset: '20px', 'max-width': 'calc(100% - 40px)', 'max-height': 'calc(100% - 40px)' }]);
     expect(own('.pd-media img')).toMatchObject({ position: 'absolute' });
     for (const { selector } of declared('width')) expect(selector).not.toMatch(/\.pd-media img/);

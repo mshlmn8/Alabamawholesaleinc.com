@@ -49,8 +49,10 @@
 // The SKU follows the chosen variant for every visitor (AW-234), and the info
 // column keeps one measure (AW-237, index.css).
 //
-// The trail names the product line (AW-230): Home / All products / department
-// / line / product. The row underneath (AW-231, src/lib/related.js) is the
+// Back replaces the catalog trail (AW-230). A visit that already has a
+// previous page returns there; a product opened on its own (a shared link,
+// a new tab) goes back to its line, or its department, or the catalog.
+// The row underneath (AW-231, src/lib/related.js) is the
 // same brand first, then the line, filled from the department when the line
 // is small; it is headed by the line when every pick is in it, else by the
 // department, and its "View all" link goes to the one it names.
@@ -96,9 +98,9 @@ import { PRICE_FAILED_SENTENCE, pctText, priceDidNotLoad, priceLabel, tierName, 
 import { CHECKING_ACCOUNT_TEXT, PRICES_NEED_PROFILE, PRICE_LOCK, accountStatus } from '../lib/accountStatus.js';
 import { brandLabel, catLabel, formatMoney, photoAlt } from '../lib/format.js';
 import { SIZES, zoomPicture, zoomSizes } from '../lib/images.js';
-import { Link } from '../lib/router.js';
+import { Link, useLocation } from '../lib/router.js';
+import { hrefFor } from '../lib/routes.js';
 import { APPLY_LABEL, BASKET } from '../data/terms.js';
-import { Breadcrumbs, catalogCrumbs } from '../components/Breadcrumbs.jsx';
 import { CallOrEmail } from '../components/ContactLinks.jsx';
 import { ProductPhoto } from '../components/ProductPhoto.jsx';
 import { Picture } from '../components/Picture.jsx';
@@ -122,6 +124,47 @@ export const CHECKING_AVAILABILITY_TEXT = 'Checking availability…';
 // What takes the place of the price and the add row when no variant can be
 // ordered (NEW-052), before the trade desk's number.
 export const CANT_ORDER_TEXT = 'This product can’t be ordered right now.';
+
+// Where Back goes when this page was opened on its own: the product's line,
+// else its department, else the whole catalog.
+export function productBackHref(product) {
+  if (product?.cat && product?.sub) return hrefFor({ page: 'category', category: product.cat, sub: product.sub });
+  if (product?.cat) return hrefFor({ page: 'category', category: product.cat });
+  return '/catalog';
+}
+
+// True when Back can return to an earlier page of this visit. A direct open
+// (action 'load') only counts when the previous address was this site, so
+// Back never leaves for the search engine that sent the visitor.
+export function canStepBack(action, { historyLength = 1, referrer = '', origin = '' } = {}) {
+  if (historyLength <= 1) return false;
+  if (action && action !== 'load') return true;
+  if (!referrer || !origin) return false;
+  try { return new URL(referrer).origin === origin; } catch { return false; }
+}
+
+function ProductBack({ product }) {
+  const location = useLocation();
+  const href = productBackHref(product);
+  const onClick = (event) => {
+    if (event.defaultPrevented || event.button !== 0) return;
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const step = canStepBack(location?.action, {
+      historyLength: window.history.length,
+      referrer: document.referrer,
+      origin: window.location.origin,
+    });
+    if (!step) return;
+    event.preventDefault();
+    window.history.back();
+  };
+  return (
+    <Link className="pd-back" to={href} onClick={onClick}>
+      <Icon name="chevron-left" />
+      Back
+    </Link>
+  );
+}
 
 // The photo credit, under the photo and in the enlarged view (AW-033): the
 // author, the licence linked to its deed, the change the build made
@@ -386,7 +429,7 @@ export function ProductPage({
   return (
     <section>
       <div className="page-head is-flush">
-        <Breadcrumbs items={catalogCrumbs({ category: p.cat, sub: p.sub, product: p })} />
+        <ProductBack product={p} />
       </div>
       <div className="pd-grid">
         <figure className="pd-figure">
