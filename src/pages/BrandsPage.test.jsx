@@ -2,8 +2,8 @@ import { render, screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { PRODUCTS } from '../data/products.js';
 import { BrandList } from '../components/BrandList.jsx';
-import { brandLogo } from '../lib/brandLogos.js';
-import { catalogBrands, homeBrands } from '../lib/brands.js';
+import { brandLogo, hasBrandLogo } from '../lib/brandLogos.js';
+import { catalogBrands, homeBrands, HOME_BRAND_COUNT } from '../lib/brands.js';
 import { BrandPage } from './BrandPage.jsx';
 import { BrandsPage } from './BrandsPage.jsx';
 import { HomePage } from './HomePage.jsx';
@@ -61,7 +61,10 @@ describe('home brands', () => {
     render(<HomePage products={PRODUCTS} departments={departmentsFor(PRODUCTS)} profile={null} account="signed-out" isApprovedBuyer={false} cart={{}} addLine={() => {}} decLine={() => {}} onLoginClick={() => {}} onApplyClick={() => {}} />);
     const section = document.getElementById('brands');
     const links = [...section.querySelectorAll('.brand-tile')].map((a) => a.getAttribute('aria-label'));
-    expect(links).toEqual(homeBrands(PRODUCTS).map((b) => b.label));
+    const shown = homeBrands(PRODUCTS, HOME_BRAND_COUNT, hasBrandLogo);
+    expect(links).toEqual(shown.map((b) => b.label));
+    // Logo brands lead the row.
+    expect(hasBrandLogo(shown[0])).toBe(true);
     const showAll = section.querySelector('.section-head a');
     expect(showAll.textContent.replace(/\s+/g, ' ').trim()).toBe('Show all brands');
     expect(showAll.getAttribute('href')).toBe('/brands');

@@ -8,3 +8,7 @@ export function brandLogo(slug) {
   const file = logos[slug];
   return file ? `/brand-logos/${file}` : null;
 }
+
+export function hasBrandLogo(brand) {
+  return Boolean(brandLogo(brand.slug));
+}

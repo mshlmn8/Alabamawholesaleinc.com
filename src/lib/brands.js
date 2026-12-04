@@ -3,7 +3,6 @@
 // a brand. Delisted rows stay off the site (AW-001). Inactive rows do too.
 
 import { isDelisted } from '../data/delisted.js';
-import { brandLogo } from './brandLogos.js';
 import { brandLabel } from './format.js';
 import { slugify } from './routes.js';
 
@@ -42,7 +41,10 @@ export function brandPhoto(brand) {
 // words that are not brands ("LGT", "MED", "Glass", "Metal"); those have no
 // logo, so they only fill the row when there are fewer than `limit` logos.
 // Ties keep A to Z. /brands still lists every brand.
-export function homeBrands(products, limit = HOME_BRAND_COUNT, hasLogo = (brand) => Boolean(brandLogo(brand.slug))) {
+// The caller says which brands have a logo (hasBrandLogo): this file is also
+// loaded by scripts/build-sitemap.mjs in plain Node, which cannot import the
+// logo list (a JSON file) the way the site's bundler does.
+export function homeBrands(products, limit = HOME_BRAND_COUNT, hasLogo = () => false) {
   return [...catalogBrands(products)]
     .sort((a, b) => hasLogo(b) - hasLogo(a) || b.products.length - a.products.length || a.label.localeCompare(b.label, 'en'))
     .slice(0, limit);

@@ -8,7 +8,8 @@
 
 import { DEPARTMENT_GROUPS } from '../data/content.js';
 import { APPLY_LABEL } from '../data/terms.js';
-import { homeBrands } from '../lib/brands.js';
+import { hasBrandLogo } from '../lib/brandLogos.js';
+import { homeBrands, HOME_BRAND_COUNT } from '../lib/brands.js';
 import { topLines } from '../lib/departments.js';
 import { brandLabel } from '../lib/format.js';
 import { COLLECTIONS } from '../lib/collections.js';
@@ -201,7 +202,7 @@ export function HomePage({
           <div><h2>Brands</h2></div>
           <Link to="/brands">Show all<span className="sr-only"> brands</span></Link>
         </div>
-        {catalogLoading ? <BrandRowPlaceholder /> : <BrandList brands={homeBrands(products)} rail />}
+        {catalogLoading ? <BrandRowPlaceholder /> : <BrandList brands={homeBrands(products, HOME_BRAND_COUNT, hasBrandLogo)} rail />}
       </section>
 
       {COLLECTIONS.map((c) => (
