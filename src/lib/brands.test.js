@@ -31,6 +31,18 @@ describe('homeBrands', () => {
     expect(counts).toEqual([...counts].sort((a, b) => b - a));
   });
 
+  // A brand with a logo comes before one that shows only its name, however
+  // many products each has, so the home row is not a line of grey tiles.
+  it('puts brands that have a logo first, then the biggest', () => {
+    const rows = [
+      ...[1, 2, 3].map((id) => ({ id, name: `Plain ${id}`, brand: 'Plain' })),
+      { id: 4, name: 'Logo 4', brand: 'Logo' },
+      ...[5, 6].map((id) => ({ id, name: `Other ${id}`, brand: 'Other' })),
+    ];
+    const shown = homeBrands(rows, 3, (brand) => brand.label === 'Logo');
+    expect(shown.map((b) => b.label)).toEqual(['Logo', 'Plain', 'Other']);
+  });
+
   it('points a known company at its logo file and leaves the others unnamed', () => {
     expect(brandLogo('tide')).toMatch(/^\/brand-logos\/tide\./);
     expect(brandLogo('no-such-brand')).toBeNull();

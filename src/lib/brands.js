@@ -3,6 +3,7 @@
 // a brand. Delisted rows stay off the site (AW-001). Inactive rows do too.
 
 import { isDelisted } from '../data/delisted.js';
+import { brandLogo } from './brandLogos.js';
 import { brandLabel } from './format.js';
 import { slugify } from './routes.js';
 
@@ -36,11 +37,14 @@ export function brandPhoto(brand) {
     .sort((a, b) => String(a.name).localeCompare(String(b.name), 'en'))[0] || null;
 }
 
-// The home strip: the brands with the most products, a photo first, then
-// the name. Ties keep A to Z.
-export function homeBrands(products, limit = HOME_BRAND_COUNT) {
+// The home strip: brands whose company logo we have, the ones with the most
+// products first. The catalog's brand column is also filled with office
+// words that are not brands ("LGT", "MED", "Glass", "Metal"); those have no
+// logo, so they only fill the row when there are fewer than `limit` logos.
+// Ties keep A to Z. /brands still lists every brand.
+export function homeBrands(products, limit = HOME_BRAND_COUNT, hasLogo = (brand) => Boolean(brandLogo(brand.slug))) {
   return [...catalogBrands(products)]
-    .sort((a, b) => b.products.length - a.products.length || a.label.localeCompare(b.label, 'en'))
+    .sort((a, b) => hasLogo(b) - hasLogo(a) || b.products.length - a.products.length || a.label.localeCompare(b.label, 'en'))
     .slice(0, limit);
 }
 

@@ -809,7 +809,9 @@ p > .text-link { min-height: 0; min-width: 0; }
    The mark is the company logo. The name stays beside it. */
 .brand-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--grid-gap); list-style: none; margin: 0; padding: 0; }
 .brand-tile { display: flex; align-items: center; gap: 12px; min-height: var(--tap); min-width: 0; padding: 10px 14px; background: var(--tile); color: var(--ink); border: 1px solid var(--line); border-radius: var(--radius-box); text-decoration: none; }
-.brand-mark { display: grid; place-items: center; flex: 0 0 6.5rem; width: 6.5rem; height: 3.25rem; padding: 5px 6px; border-radius: 8px; background: #fff; border: 1px solid var(--line); overflow: hidden; }
+/* One track the size of the box: without it the row is as tall as the logo's
+   own shape, so a tall logo (RAW, Geek Bar) overflowed and was cut off. */
+.brand-mark { display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); place-items: center; flex: 0 0 6.5rem; width: 6.5rem; height: 3.25rem; padding: 5px 6px; border-radius: 8px; background: #fff; border: 1px solid var(--line); overflow: hidden; }
 .brand-mark img { display: block; width: 100%; height: 100%; object-fit: contain; }
 .brand-tile-name { min-width: 0; font-family: var(--display); font-size: 1.25rem; font-weight: 700; line-height: 1.05; letter-spacing: -.02rem; }
 /* The home row scrolls sideways. Each chip is the logo and the name. */
@@ -818,6 +820,18 @@ p > .text-link { min-height: 0; min-width: 0; }
 .brand-rail .brand-tile { flex-direction: column; justify-content: center; width: 7.5rem; gap: 8px; padding: 12px 8px; text-align: center; }
 .brand-rail .brand-mark { flex-basis: 2.75rem; width: 100%; height: 2.75rem; }
 .brand-rail .brand-tile-name { font-size: .8125rem; }
+/* The home rows while the live catalog loads (HomePage's catalogLoading):
+   the boxes only, at the size the cards and chips will have, with the same
+   sheen a loading photo shows. */
+.card-placeholder { pointer-events: none; }
+.card-placeholder .card-block, .placeholder-line, .brand-tile-placeholder, .home-carousel.is-pending .home-carousel-stage, .dept-tile-media.is-loading { background: linear-gradient(100deg, var(--paper) 40%, #fff 50%, var(--paper) 60%) var(--paper); background-size: 200% 100%; animation: aw-sheen 1.2s linear infinite; }
+.placeholder-line { display: block; height: .875rem; margin-bottom: 10px; border-radius: 4px; }
+.placeholder-line.is-short { width: 45%; }
+.placeholder-line.is-button { width: 7.5rem; height: 2.5rem; margin: 18px 0 0; border-radius: 8px; }
+.brand-rail .brand-tile-placeholder { min-height: 5.75rem; }
+/* /brands: jump to a letter. The bar wraps; each letter is a 44px target. */
+.brand-jump { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 8px; padding: 0; list-style: none; }
+.brand-jump a { display: grid; place-items: center; min-width: var(--tap); min-height: var(--tap); padding: 0 6px; border: 1px solid var(--line); border-radius: 8px; background: var(--tile); color: var(--purple); font-family: var(--display); font-size: 1.125rem; font-weight: 700; text-decoration: none; }
 .brand-letter { margin: 28px 0 14px; font-size: var(--h3); }
 .brands-page > section:first-of-type .brand-letter { margin-top: 8px; }
 @media (hover: hover) {
@@ -1002,6 +1016,7 @@ button.filter-signin span { color: var(--link-color); font-weight: 600; text-dec
 }
 .empty-results { padding: var(--empty-pad) 24px; border: 1px solid var(--line); border-radius: var(--radius-box); background: var(--paper); text-align: center; }
 .empty-results p { color: var(--muted); font-size: var(--text-base); }
+.empty-results > h2 { margin: 0 0 8px; }
 /* One empty state (AW-299, src/components/EmptyState.jsx): the heading, 8px,
    the line of text, 16px, then the actions, centred and wrapping. .is-boxed
    frames it where a list of products or orders would be. Inside the empty

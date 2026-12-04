@@ -33,6 +33,19 @@ describe('BrandsPage', () => {
   });
 });
 
+describe('BrandsPage letters', () => {
+  it('offers a jump to each letter, and every jump lands on a section of the page', () => {
+    render(<BrandsPage products={PRODUCTS} />);
+    const jumps = [...screen.getByRole('navigation', { name: 'Brands by letter' }).querySelectorAll('a')];
+    expect(jumps.length).toBeGreaterThan(1);
+    for (const a of jumps) {
+      const [path, id] = a.getAttribute('href').split('#');
+      expect(path).toBe('/brands');
+      expect(document.getElementById(id)?.textContent).toBe(a.textContent);
+    }
+  });
+});
+
 describe('BrandPage', () => {
   it('lists that brand’s products and leads back to every brand', () => {
     render(<BrandPage slug="swisher-sweets" products={PRODUCTS} profile={null} account="signed-out" isApprovedBuyer={false} cart={{}} addLine={() => {}} decLine={() => {}} onLoginClick={() => {}} />);
