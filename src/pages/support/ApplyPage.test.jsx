@@ -66,7 +66,9 @@ describe('ApplyPage', () => {
     const navCurrent = () => screen.getByRole('navigation', { name: 'Help and policies' }).querySelector('a[aria-current="page"]');
     const guest = page();
     expect(navCurrent().textContent).toBe('Apply for an account');
-    expect(document.querySelector('.crumbs').textContent).toContain('Account status');
+    // A guest has no account yet, so the crumb names what they are doing.
+    expect(document.querySelector('.crumbs').textContent).toContain('Apply for an account');
+    expect(document.querySelector('.crumbs').textContent).not.toContain('Account status');
     guest.unmount();
     for (const props of [
       { profile: null, account: 'loading' },

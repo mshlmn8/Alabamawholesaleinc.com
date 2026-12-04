@@ -8,12 +8,13 @@
 
 import { DEPARTMENT_GROUPS } from '../data/content.js';
 import { APPLY_LABEL } from '../data/terms.js';
-import { homeBrands } from '../lib/brands.js';
+import { hasBrandLogo } from '../lib/brandLogos.js';
+import { homeBrands, HOME_BRAND_COUNT } from '../lib/brands.js';
 import { topLines } from '../lib/departments.js';
 import { brandLabel } from '../lib/format.js';
 import { COLLECTIONS } from '../lib/collections.js';
 import { RAIL_LIMIT, homeShowcase } from '../lib/merchandising.js';
-import { Link } from '../lib/router.js';
+import { Link, useAnchorHeld } from '../lib/router.js';
 import { BrandList } from '../components/BrandList.jsx';
 import { Picture } from '../components/Picture.jsx';
 import { HomeHero } from '../components/HomeHero.jsx';
@@ -82,6 +83,37 @@ export function departmentPhotos(products, deptKey) {
   return chosen;
 }
 
+// A product card's box while the live catalog loads. It is built from the
+// card's own parts (photo tile, kicker, name, detail line, the guest's price
+// line and button), each holding a blank, so it is as tall as a card at
+// every screen size and the rows below do not move when the products come
+// in. Hidden from assistive technology; the row is aria-busy.
+const RAIL_PLACEHOLDERS = Array.from({ length: RAIL_LENGTH }, (_, n) => n);
+const BLANK = '\u00A0';
+function CardPlaceholder() {
+  return (
+    <div className="content-card card-placeholder" aria-hidden="true">
+      <div className="card-block" />
+      <p className="card-kicker"><span className="placeholder-text is-short">{BLANK}</span></p>
+      <h3><span className="placeholder-text">{BLANK}</span></h3>
+      <p className="card-detail"><span className="placeholder-text is-mid">{BLANK}</span></p>
+      <span className="card-meta card-actions">
+        <span className="lock">{BLANK}</span>
+        <span className="button ghost sm card-add">{BLANK}</span>
+      </span>
+    </div>
+  );
+}
+
+const BRAND_PLACEHOLDERS = Array.from({ length: 8 }, (_, n) => n);
+function BrandRowPlaceholder() {
+  return (
+    <ul className="brand-row brand-rail" aria-hidden="true">
+      {BRAND_PLACEHOLDERS.map((n) => <li key={n}><span className="brand-tile brand-tile-placeholder" /></li>)}
+    </ul>
+  );
+}
+
 // The foot of the page for a guest: open an account, with the three steps.
 // A signed-in account does not get this section.
 function AccountSection({ signedIn, onApplyClick }) {
@@ -120,10 +152,18 @@ function AccountSection({ signedIn, onApplyClick }) {
 // through App's cardProps: the cards tell a guest from a signed-in buyer
 // whose profile is still loading (NEW-002, NEW-050). The guest apply steps
 // are the only account block on this page.
+// catalogLoading: the first load of the live catalog is running, so
+// `products` is still the copy bundled with the site. That copy can list
+// products the live catalog no longer has, and their links open "Product
+// not found". Until the live catalog is on screen the hero, the brand row
+// and the product rows show their boxes only, at the size they will have.
 export function HomePage({
   products, departments, profile, account = profile ? 'ready' : 'signed-out', isApprovedBuyer, priceOf, pricesStatus,
-  cart, addLine, decLine, onLoginClick, onApplyClick, signedIn = false,
+  cart, addLine, decLine, onLoginClick, onApplyClick, signedIn = false, catalogLoading = false,
 }) {
+  // A link to one of the rows (/#bestsellers) stays on its row when the
+  // products replace the placeholders above it.
+  useAnchorHeld(catalogLoading);
   const card = (p) => (
     <ProductCard key={p.id} p={p} profile={profile} account={account} isApprovedBuyer={isApprovedBuyer} priceOf={priceOf} pricesStatus={pricesStatus} cart={cart}
                  addLine={addLine} decLine={decLine} onLoginClick={onLoginClick} />
@@ -135,7 +175,7 @@ export function HomePage({
 
   return (
     <>
-      <HomeHero slides={mix.hero.map((p) => productSlide(p, 'mix'))} />
+      <HomeHero slides={mix.hero.map((p) => productSlide(p, 'mix'))} pending={catalogLoading} />
 
       <section className="section" id="catalog">
         <div className="section-head">
@@ -147,10 +187,10 @@ export function HomePage({
             photos. The name is the link, stretched over the tile (AW-170). */}
         <div className="dept-grid">
           {departments.map(c => {
-            const photos = departmentPhotos(products, c.key);
+            const photos = catalogLoading ? [] : departmentPhotos(products, c.key);
             return (
               <div className="dept-tile" key={c.key}>
-                <div className={`dept-tile-media${photos.length ? ` is-${photos.length}` : ''}`}>
+                <div className={`dept-tile-media${photos.length ? ` is-${photos.length}` : ''}${catalogLoading ? ' is-loading' : ''}`}>
                   {photos.map((photo) => (
                     <span className="dept-shot" key={photo.id}>
                       <Picture picture={photo.picture ?? { src: photo.img }} alt="" sizes={DEPT_SIZES} />
@@ -172,7 +212,7 @@ export function HomePage({
           <div><h2>Brands</h2></div>
           <Link to="/brands">Show all<span className="sr-only"> brands</span></Link>
         </div>
-        <BrandList brands={homeBrands(products)} rail />
+        {catalogLoading ? <BrandRowPlaceholder /> : <BrandList brands={homeBrands(products, HOME_BRAND_COUNT, hasBrandLogo)} rail />}
       </section>
 
       {COLLECTIONS.map((c) => (
@@ -181,8 +221,8 @@ export function HomePage({
             <div><h2>{c.title}</h2></div>
             <Link to="/catalog">Show all<span className="sr-only">{` ${c.title.toLowerCase()}`}</span></Link>
           </div>
-          <div className="card-grid card-rail">
-            {mix.sections[c.page].map(card)}
+          <div className="card-grid card-rail" aria-busy={catalogLoading || undefined}>
+            {catalogLoading ? RAIL_PLACEHOLDERS.map((n) => <CardPlaceholder key={n} />) : mix.sections[c.page].map(card)}
           </div>
         </section>
       ))}

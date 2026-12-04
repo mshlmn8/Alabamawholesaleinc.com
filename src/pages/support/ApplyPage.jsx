@@ -85,7 +85,8 @@ export function ApplyPage({
 
   return (
     <section className="support-page">
-      <PageHead crumb={TRADE_ACCOUNT_LABEL} eyebrow={eyebrow} title={title}>
+      {/* A guest is applying, so the crumb says so; an account sees its status. */}
+      <PageHead crumb={view === 'guest' ? title : TRADE_ACCOUNT_LABEL} eyebrow={eyebrow} title={title}>
         {/* Keyed: each view's sentence is a new paragraph, never a patch
             of the last one's text nodes (Google Translate, AW-039). */}
         <ApplyIntro key={view} view={view} />

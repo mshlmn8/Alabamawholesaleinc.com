@@ -87,18 +87,30 @@ const bandOf = (slides) => ({ controls: slides.length > 1 });
 
 // The carousel's box with nothing in it (NEW-008): the stage at its aspect
 // ratio and, when the slides would have controls, an empty controls row.
-// `kind` 'pending' is plain (the photos are on their way); 'empty'
-// (no photos) is a decorative panel. Hidden from assistive technology.
+// `kind` 'pending' is plain (the photos are on their way) and also keeps
+// the room of the name, the Shop button and the dots, so on a phone, where
+// they sit under the photo, the page below does not move when the slides
+// come in; 'empty' (no photos) is a decorative panel. Hidden from assistive
+// technology.
 function HeroReserve({ slides, kind }) {
   const band = bandOf(slides);
+  const pending = kind === 'pending';
+  if (!band.controls && !pending) return <div className={`home-carousel is-${kind}`} aria-hidden="true"><div className="home-carousel-stage" /></div>;
   return (
     <div className={`home-carousel is-${kind}`} aria-hidden="true">
       <div className="home-carousel-stage" />
-      {band.controls && (
-        <div className="home-carousel-band">
-          <div className="home-carousel-controls" />
-        </div>
-      )}
+      <div className="home-carousel-band">
+        {band.controls && <div className="home-carousel-controls">{pending && <div className="home-carousel-dots" />}</div>}
+        {pending && (
+          <div className="home-carousel-panel">
+            <div className="home-carousel-copy">
+              <p className="home-carousel-kicker">{'\u00A0'}</p>
+              <p className="home-carousel-title">{'\u00A0'}</p>
+            </div>
+            <span className="button home-carousel-shop">{'\u00A0'}</span>
+          </div>
+        )}
+      </div>
     </div>
   );
 }

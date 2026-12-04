@@ -354,14 +354,19 @@ describe('while staff\'s photos load, and with none (NEW-008)', () => {
     expect(box.getAttribute('aria-hidden')).toBe('true');
     expect(box.querySelector('img, a, button, [tabindex]')).toBeNull();
     expect([...box.children].map((el) => el.className)).toEqual(['home-carousel-stage', 'home-carousel-band']);
-    expect([...box.querySelector('.home-carousel-band').children].map((el) => el.className)).toEqual(['home-carousel-controls']);
+    // The band keeps the room of the dots and of the name and Shop button,
+    // so the page below does not move when the slides come in.
+    expect([...box.querySelector('.home-carousel-band').children].map((el) => el.className)).toEqual(['home-carousel-controls', 'home-carousel-panel']);
+    expect(box.querySelector('.home-carousel-panel').textContent.trim()).toBe('');
     expect(box.querySelector('.nicotine-warning')).toBeNull();
     expect(screen.queryByRole('note')).toBeNull();
   });
 
   it('sizes the pending box as the slides it waits on', () => {
     const { container } = render(<HeroCarousel slides={SLIDES.slice(0, 1)} pending />);
-    expect(container.querySelector('.home-carousel-band')).toBeNull();
+    // One slide has no dots or arrows, only its name and Shop button.
+    expect(container.querySelector('.home-carousel-controls')).toBeNull();
+    expect(container.querySelector('.home-carousel-band .home-carousel-panel')).toBeTruthy();
     expect(container.querySelector('.home-carousel-stage')).toBeTruthy();
   });
 
