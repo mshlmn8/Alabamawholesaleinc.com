@@ -14,7 +14,7 @@ import { topLines } from '../lib/departments.js';
 import { brandLabel } from '../lib/format.js';
 import { COLLECTIONS } from '../lib/collections.js';
 import { RAIL_LIMIT, homeShowcase } from '../lib/merchandising.js';
-import { Link } from '../lib/router.js';
+import { Link, useAnchorHeld } from '../lib/router.js';
 import { BrandList } from '../components/BrandList.jsx';
 import { Picture } from '../components/Picture.jsx';
 import { HomeHero } from '../components/HomeHero.jsx';
@@ -83,17 +83,24 @@ export function departmentPhotos(products, deptKey) {
   return chosen;
 }
 
-// A product card's box while the live catalog loads: the photo tile and two
-// lines of text, with the loading sheen. Hidden from assistive technology;
-// the row is aria-busy.
+// A product card's box while the live catalog loads. It is built from the
+// card's own parts (photo tile, kicker, name, detail line, the guest's price
+// line and button), each holding a blank, so it is as tall as a card at
+// every screen size and the rows below do not move when the products come
+// in. Hidden from assistive technology; the row is aria-busy.
 const RAIL_PLACEHOLDERS = Array.from({ length: RAIL_LENGTH }, (_, n) => n);
+const BLANK = '\u00A0';
 function CardPlaceholder() {
   return (
     <div className="content-card card-placeholder" aria-hidden="true">
       <div className="card-block" />
-      <span className="placeholder-line is-short" />
-      <span className="placeholder-line" />
-      <span className="placeholder-line is-button" />
+      <p className="card-kicker"><span className="placeholder-text is-short">{BLANK}</span></p>
+      <h3><span className="placeholder-text">{BLANK}</span></h3>
+      <p className="card-detail"><span className="placeholder-text is-mid">{BLANK}</span></p>
+      <span className="card-meta card-actions">
+        <span className="lock">{BLANK}</span>
+        <span className="button ghost sm card-add">{BLANK}</span>
+      </span>
     </div>
   );
 }
@@ -154,6 +161,9 @@ export function HomePage({
   products, departments, profile, account = profile ? 'ready' : 'signed-out', isApprovedBuyer, priceOf, pricesStatus,
   cart, addLine, decLine, onLoginClick, onApplyClick, signedIn = false, catalogLoading = false,
 }) {
+  // A link to one of the rows (/#bestsellers) stays on its row when the
+  // products replace the placeholders above it.
+  useAnchorHeld(catalogLoading);
   const card = (p) => (
     <ProductCard key={p.id} p={p} profile={profile} account={account} isApprovedBuyer={isApprovedBuyer} priceOf={priceOf} pricesStatus={pricesStatus} cart={cart}
                  addLine={addLine} decLine={decLine} onLoginClick={onLoginClick} />

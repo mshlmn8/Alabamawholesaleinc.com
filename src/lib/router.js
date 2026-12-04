@@ -24,7 +24,7 @@
 // ('#access_token=…', '#error=…') are read and removed before that, by
 // takeAuthLink() in src/lib/authLink.js.
 
-import { createElement, useEffect, useLayoutEffect, useMemo, useSyncExternalStore } from 'react';
+import { createElement, useEffect, useLayoutEffect, useMemo, useRef, useSyncExternalStore } from 'react';
 import { hrefFor, legacyHashTarget, pageKeyFor, parseUrl } from './routes.js';
 import { announce, ensureLiveRegion } from './announce.js';
 
@@ -553,6 +553,31 @@ export function revealAnchor(id) {
   };
   timer = window.setTimeout(attempt, 0);
   return cancel;
+}
+
+// Keeps a link's #anchor in place while the page above it is still filling
+// in (the home page's rows, placeholders until the live catalog arrives):
+// the real content is not exactly as tall, so when `pending` ends the
+// section is put back under the header. Not after the visitor has scrolled,
+// clicked or typed meanwhile, and not on Back, Forward or a reload, which
+// restore their own position.
+export function useAnchorHeld(pending) {
+  const location = useLocation();
+  const anchor = location.restore ? null : anchorOf(location.hash);
+  const moved = useRef(false);
+  const wasPending = useRef(pending);
+  useEffect(() => {
+    moved.current = false;
+    if (!pending || !anchor) return undefined;
+    const events = ['wheel', 'touchstart', 'keydown', 'pointerdown'];
+    const stop = () => { moved.current = true; };
+    events.forEach((type) => window.addEventListener(type, stop, { passive: true }));
+    return () => events.forEach((type) => window.removeEventListener(type, stop));
+  }, [pending, anchor]);
+  useLayoutEffect(() => {
+    if (wasPending.current && !pending && anchor && !moved.current) scrollToAnchor(anchor);
+    wasPending.current = pending;
+  }, [pending, anchor]);
 }
 
 // Jumps to the top of the page at once, as a page change does (AW-037), for

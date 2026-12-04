@@ -824,10 +824,14 @@ p > .text-link { min-height: 0; min-width: 0; }
    the boxes only, at the size the cards and chips will have, with the same
    sheen a loading photo shows. */
 .card-placeholder { pointer-events: none; }
-.card-placeholder .card-block, .placeholder-line, .brand-tile-placeholder, .home-carousel.is-pending .home-carousel-stage, .dept-tile-media.is-loading { background: linear-gradient(100deg, var(--paper) 40%, #fff 50%, var(--paper) 60%) var(--paper); background-size: 200% 100%; animation: aw-sheen 1.2s linear infinite; }
-.placeholder-line { display: block; height: .875rem; margin-bottom: 10px; border-radius: 4px; }
-.placeholder-line.is-short { width: 45%; }
-.placeholder-line.is-button { width: 7.5rem; height: 2.5rem; margin: 18px 0 0; border-radius: 8px; }
+.card-placeholder .card-block, .placeholder-text, .card-placeholder .button.card-add, .brand-tile-placeholder, .home-carousel.is-pending .home-carousel-stage, .dept-tile-media.is-loading { background: linear-gradient(100deg, var(--paper) 40%, #fff 50%, var(--paper) 60%) var(--paper); background-size: 200% 100%; animation: aw-sheen 1.2s linear infinite; }
+/* A blank the height of its line of text, drawn as a bar a little shorter. */
+.placeholder-text { display: inline-block; width: 80%; clip-path: inset(3px 0 round 4px); }
+.placeholder-text.is-short { width: 45%; }
+.placeholder-text.is-mid { width: 60%; }
+.card-placeholder .button.card-add { min-width: 7.5rem; border-color: transparent; }
+/* The hero's name, Shop button and dots keep their room while it loads. */
+.home-carousel.is-pending .home-carousel-panel { visibility: hidden; }
 .brand-rail .brand-tile-placeholder { min-height: 5.75rem; }
 /* /brands: jump to a letter. The bar wraps; each letter is a 44px target. */
 .brand-jump { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 8px; padding: 0; list-style: none; }
