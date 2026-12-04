@@ -7,7 +7,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { announce } from '../lib/announce.js';
 import { dismissToast, getToast } from '../lib/toast.js';
 import { zoomSizes } from '../lib/images.js';
-import { CHECKING_AVAILABILITY_TEXT, ProductPage } from './ProductPage.jsx';
+import { canStepBack, CHECKING_AVAILABILITY_TEXT, productBackHref, ProductPage } from './ProductPage.jsx';
 
 vi.mock('../lib/announce.js', async (importOriginal) => ({ ...(await importOriginal()), announce: vi.fn() }));
 
@@ -255,22 +255,44 @@ describe('ProductPage variant choice (AW-235, AW-074)', () => {
   });
 });
 
-// The trail names the line (AW-230), and the row underneath varies and fills
-// a small line from its department (AW-231, src/lib/related.js).
-describe('ProductPage trail and related row (AW-230, AW-231)', () => {
+// Back replaces the catalog trail (AW-230), and the row underneath varies
+// and fills a small line from its department (AW-231, src/lib/related.js).
+describe('ProductPage back control and related row (AW-230, AW-231)', () => {
   const cigar = (id, extra = {}) => ({ id, sku: `AW-C${id}`, name: `Cigar ${id}`, brand: `Brand ${id}`, cat: 'TOBACCO', sub: 'Cigars & Cigarillos', variants: [], img: `/img/c${id}.jpg`, ...extra });
   const LINE = [cigar(1, { name: 'Swisher Sweets cigarillos' }), cigar(2), cigar(3), cigar(4), cigar(5), cigar(6)];
-  const crumbs = () => [...document.querySelectorAll('nav.crumbs li')].map((li) => {
-    const a = li.querySelector('a');
-    return a ? `${a.textContent} -> ${a.getAttribute('href')}` : li.textContent;
+
+  it('sends a product opened on its own back to its line, its department, or the catalog', () => {
+    expect(productBackHref({ cat: 'TOBACCO', sub: 'Cigars & Cigarillos' })).toBe('/category/tobacco/cigars-and-cigarillos');
+    expect(productBackHref({ cat: 'TOBACCO' })).toBe('/category/tobacco');
+    expect(productBackHref({})).toBe('/catalog');
+    expect(canStepBack('push', { historyLength: 2 })).toBe(true);
+    expect(canStepBack('load', { historyLength: 2, referrer: 'https://shop.example/category/tobacco', origin: 'https://shop.example' })).toBe(true);
+    expect(canStepBack('load', { historyLength: 2, referrer: 'https://www.google.com/', origin: 'https://shop.example' })).toBe(false);
+    expect(canStepBack('load', { historyLength: 1, referrer: 'https://shop.example/', origin: 'https://shop.example' })).toBe(false);
   });
 
-  it('leads back through All products, the department and the product line', () => {
+  it('replaces the trail with Back, which goes to the line when the page was opened on its own', () => {
     render(page({ products: LINE }));
-    expect(screen.getByRole('navigation', { name: 'Breadcrumb' })).toBeTruthy();
-    expect(crumbs()).toEqual(['Home -> /', 'All products -> /catalog', 'Tobacco -> /category/tobacco',
-      'Cigars & Cigarillos -> /category/tobacco/cigars-and-cigarillos', 'Swisher Sweets cigarillos']);
-    expect(document.querySelector('nav.crumbs [aria-current="page"]').textContent).toBe('Swisher Sweets cigarillos');
+    expect(screen.queryByRole('navigation', { name: 'Breadcrumb' })).toBeNull();
+    const back = screen.getByRole('link', { name: 'Back' });
+    expect(back.getAttribute('href')).toBe('/category/tobacco/cigars-and-cigarillos');
+    expect(back.querySelector('.icon')).toBeTruthy();
+  });
+
+  it('returns to the previous page of this visit instead of the line', () => {
+    const step = vi.spyOn(window.history, 'back').mockImplementation(() => {});
+    const length = vi.spyOn(window.history, 'length', 'get').mockReturnValue(2);
+    const referrer = vi.spyOn(document, 'referrer', 'get').mockReturnValue(`${window.location.origin}/category/tobacco`);
+    try {
+      render(page({ products: LINE }));
+      fireEvent.click(screen.getByRole('link', { name: 'Back' }));
+      expect(step).toHaveBeenCalledOnce();
+      expect(window.location.pathname).not.toBe('/category/tobacco/cigars-and-cigarillos');
+    } finally {
+      step.mockRestore();
+      length.mockRestore();
+      referrer.mockRestore();
+    }
   });
 
   it('heads a row from the line "More <line>", with "View all" leading to the line', () => {
