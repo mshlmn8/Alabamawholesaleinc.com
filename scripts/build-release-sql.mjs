@@ -45,18 +45,17 @@ import { fileURLToPath } from 'node:url';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
 /** The newest migration the live project has (BACKEND.md, section 2). */
-export const LIVE_BASELINE = '20260927180000_application_documents.sql';
-/** SQL that is true on a database with LIVE_BASELINE (it creates profile_documents). */
-export const BASELINE_CHECK = "to_regclass('public.profile_documents') is not null";
+export const LIVE_BASELINE = '20261205120000_clean_catalog_names.sql';
+/** SQL that is true on a database with LIVE_BASELINE (it creates clean_catalog_names). */
+export const BASELINE_CHECK = "to_regprocedure('public.clean_catalog_names()') is not null";
 /**
- * SQL that is true once the release has (partly) run. Every file before
- * `from` runs again harmlessly on a database that already has it; `from`
- * drops products.flavors, and a second run would stop there, so from it on
- * the guard stops the file first.
+ * SQL that is true once the release has run. The release's first migration
+ * creates file_catalog_corrections and leaves it in place, so a second run
+ * of this file stops at the guard instead of applying again.
  */
 export const APPLIED = {
-  from: '20261009110000_variant_model.sql',
-  check: "not exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'products' and column_name = 'flavors')",
+  from: '20261208160000_file_catalog_corrections.sql',
+  check: "to_regprocedure('public.file_catalog_corrections()') is not null",
 };
 
 export const MIGRATIONS_DIR = 'supabase/migrations';

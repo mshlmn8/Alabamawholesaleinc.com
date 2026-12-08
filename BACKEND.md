@@ -75,9 +75,8 @@ supabase/seed/products.sql
 On a project that is already running, apply only the migrations it doesn't
 have yet, in that order, then the seed, then deploy the frontend (see the
 release checklist at the end of this file). The live project has the files
-up to `20260927180000`; the thirty-six `20261008…`/`20261009…`/`20261010…`/`20261011…`/`20261012…`/`20261014…`/`20261103…`/`20261106…`
-files are new, and `supabase/release/apply-to-live-database.sql` is exactly
-those, then the seed.
+up to `20261205120000`. `supabase/release/apply-to-live-database.sql` is every
+migration after that, then the seed.
 Review them before applying them; the site keeps working without them (see
 `docs/OWNER-TODO.md` and "Before and after" in the release checklist).
 

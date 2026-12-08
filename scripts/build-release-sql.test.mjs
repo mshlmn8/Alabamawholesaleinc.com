@@ -59,14 +59,14 @@ describe('supabase/release/apply-to-live-database.sql', () => {
     const guard = RELEASE.slice(0, RELEASE.indexOf(`-- 1 of ${PENDING.length + 1}:`));
     expect(guard).toContain(`if not (${BASELINE_CHECK}) then`);
     expect(guard).toContain(`if ${APPLIED.check} then`);
-    expect(guard).toMatch(/raise exception 'This database doesn''t have the updates up to 20260927180000_application_documents\.sql/);
+    expect(guard).toMatch(/raise exception 'This database doesn''t have the updates up to 20261205120000_clean_catalog_names\.sql/);
     expect(guard).toMatch(/raise exception 'This database already has some or all of these updates/);
-    // APPLIED.from is the release's first migration that can't run twice: it
-    // drops the column the guard looks for.
+    // APPLIED.from is the release's first migration. It leaves its function
+    // in place, which is what the guard looks for on a second run.
     expect(PENDING).toContain(APPLIED.from);
-    expect(APPLIED.check).toContain("column_name = 'flavors'");
-    expect(migration(APPLIED.from)).toMatch(/alter table public\.products drop column if exists flavors;/);
-    expect(migration(LIVE_BASELINE)).toMatch(/create table if not exists public\.profile_documents/);
+    expect(APPLIED.check).toContain("file_catalog_corrections");
+    expect(migration(APPLIED.from)).toMatch(/create or replace function public\.file_catalog_corrections/);
+    expect(migration(LIVE_BASELINE)).toMatch(/create or replace function public\.clean_catalog_names/);
   });
 
   it('runs as one transaction: no statement of its own starts, ends or splits one', () => {
@@ -90,7 +90,6 @@ describe('supabase/release/apply-to-live-database.sql', () => {
     // which would append statements to the file.
     const top = RELEASE.replace(/(\$[a-zA-Z0-9_]*\$)[\s\S]*?\1/g, '$1$1').replace(/--.*$/gm, '');
     const created = [...top.matchAll(/create\s+(?:temp(?:orary)?\s+|unlogged\s+)?table\s+(?:if\s+not\s+exists\s+)?([\w.]+)/gi)].map((m) => m[1]);
-    expect(created.length).toBeGreaterThan(5);
     for (const table of created) {
       expect(top, `${table} enables row-level security`).toMatch(new RegExp(String.raw`alter\s+table\s+(?:if\s+exists\s+)?(?:only\s+)?${table.replace('.', '\\.')}\s+enable\s+row\s+level\s+security`, 'i'));
     }

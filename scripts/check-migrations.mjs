@@ -10,12 +10,13 @@
 // Passing --test runs only the named files instead of supabase/tests/*.sql.
 //
 // --from-live checks the owner's release file instead of a fresh install. It
-// builds a copy of the live project: the migrations up to LIVE_BASELINE
-// (scripts/build-release-sql.mjs), then supabase/tests/live-baseline/before-*.sql
-// (the products table as the live project has it, with made-up prices, and
-// live-like accounts, documents and orders made through the live functions).
-// Then it runs supabase/release/apply-to-live-database.sql and checks that
-// the result has the same tables, columns, functions, policies, triggers,
+// builds a copy of the live project: the migrations up to 20260927180000,
+// then supabase/tests/live-baseline/before-*.sql (the September catalog, with
+// made-up prices, and live-like accounts, documents and orders made through
+// the functions of that day), then every migration after that through
+// LIVE_BASELINE (scripts/build-release-sql.mjs), which the live project
+// already has. Then it runs supabase/release/apply-to-live-database.sql and
+// checks that the result has the same tables, columns, functions, policies, triggers,
 // constraints, indexes, grants, buckets and catalog rows as a fresh install
 // (prices aside). It checks the guard at the top of the file: an empty
 // project is refused, unchanged, and a copy that already ran the files
@@ -156,8 +157,14 @@ if (!fromLive) {
   const baselineDir = path.join(repo, 'supabase', 'tests', 'live-baseline');
   const before = sqlFiles(baselineDir).filter((f) => path.basename(f).startsWith('before-'));
   const after = sqlFiles(baselineDir).filter((f) => path.basename(f).startsWith('after-'));
-  const live = migrations.filter((f) => path.basename(f) <= LIVE_BASELINE);
-  if (path.basename(live[live.length - 1] || '') !== LIVE_BASELINE) fail('live baseline', `${LIVE_BASELINE} is not in supabase/migrations`);
+  // The September fixture was written for the schema of this migration.
+  // Everything after it, through LIVE_BASELINE, is already on the live project
+  // and runs after the fixture, in the same order the old release file used.
+  const FIXTURE_AT = '20260927180000_application_documents.sql';
+  const throughFixture = migrations.filter((f) => path.basename(f) <= FIXTURE_AT);
+  const alreadyOnLive = migrations.filter((f) => path.basename(f) > FIXTURE_AT && path.basename(f) <= LIVE_BASELINE);
+  if (path.basename(throughFixture[throughFixture.length - 1] || '') !== FIXTURE_AT) fail('fixture baseline', `${FIXTURE_AT} is not in supabase/migrations`);
+  if (path.basename(alreadyOnLive[alreadyOnLive.length - 1] || '') !== LIVE_BASELINE) fail('live baseline', `${LIVE_BASELINE} is not in supabase/migrations`);
 
   // A copy of the live project, plus any later files `byHand` (applied in the
   // SQL editor before the release file).
@@ -165,8 +172,9 @@ if (!fromLive) {
     const copy = new PGlite();
     const step = quiet ? (label, sql) => copy.exec(sql).catch((e) => fail(label, e.message)) : (label, sql) => run(copy, label, sql);
     await step('supabase stubs', SUPABASE_STUB);
-    for (const f of live) await step(`migration ${path.basename(f)}`, read(f));
+    for (const f of throughFixture) await step(`migration ${path.basename(f)}`, read(f));
     for (const f of before) await step(`live data ${path.basename(f)}`, read(f));
+    for (const f of alreadyOnLive) await step(`migration ${path.basename(f)}`, read(f));
     for (const f of byHand) await step(`by hand ${path.basename(f)}`, read(f));
     return copy;
   }
@@ -220,5 +228,5 @@ if (!fromLive) {
   if (!/already has some or all of these updates/.test(rerun.message)) fail('release file run twice', rerun.message);
   console.log('ok   a second run stops at the guard and changes nothing');
   await db.close();
-  console.log(`all passed (the release file's ${migrations.length - live.length} migrations and seed on a copy of the live project, ${tests.length} test files)`);
+  console.log(`all passed (the release file's ${migrations.length - throughFixture.length - alreadyOnLive.length} migrations and seed on a copy of the live project, ${tests.length} test files)`);
 }
