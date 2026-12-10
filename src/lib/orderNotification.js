@@ -23,6 +23,7 @@
 // Pure apart from sendOrderNotification(), which takes its fetch as an
 // option for tests.
 
+import { ALL_PRODUCTS } from '../data/products.js';
 import { currentSite } from '../data/siteFacts.js';
 import { taxableOrderLine } from './priceTaxCatalog.js';
 import { TAX_MARK, priceAddsTax } from './priceTax.js';
@@ -48,6 +49,84 @@ export const NOTIFY_TIMEOUT_MS = 10000;
 const KEEPALIVE_MAX_BYTES = 60000;
 
 const text = (value) => String(value ?? '').trim();
+
+// The note staff get when an order is sent. The headings are the owner's
+// words, in the order the warehouse is walked. A department with nothing
+// ordered is left out. Motor oil is not in the sample note; it is included
+// so those lines are not dropped.
+const ORDER_NOTE_DEPARTMENTS = [
+  ['TOBACCO', 'Tobacco products'],
+  ['NOVELTIES', 'Novelty Products'],
+  ['MERCHANDISE', 'Merchandise'],
+  ['CANDIES', 'Candies'],
+  ['FOOD STUFF', 'Food stuff'],
+  ['GROCERY', 'Grocery'],
+  ['MOTOR OIL', 'Motor oil'],
+  ['DRINKS & BAGS', 'Drinks'],
+];
+const ORDER_NOTE_LABEL = new Map(ORDER_NOTE_DEPARTMENTS);
+const CATALOG_CAT = new Map(ALL_PRODUCTS.map((product) => [Number(product.id), product.cat]));
+
+const lineCategory = (line) => {
+  const own = text(line?.cat || line?.products?.cat);
+  if (own) return own;
+  const id = Number(line?.productId ?? line?.product_id);
+  return CATALOG_CAT.get(id) || '';
+};
+
+// One product under its department: quantity and name. A variant that is not
+// already in the name is added. Tobacco and vape lines keep the tax mark.
+function noteLineText(line) {
+  const qty = Number(line.qty) || 0;
+  let name = text(line.name || line.product_name);
+  const variant = text(line.variant);
+  if (variant && !name.endsWith(` — ${variant}`)) name = name ? `${name} — ${variant}` : variant;
+  const row = `${qty} × ${name}`;
+  return priceAddsTax(taxableOrderLine({ ...line, name, cat: lineCategory(line) })) ? `${row} ${TAX_MARK}` : row;
+}
+
+// The order as a note:
+//   Store Name
+//
+//   Order Type: Pickup
+//   Notes On the Order
+//   the buyer's notes
+//
+//   • Tobacco products
+//   • 2 × Kite cigarette tobacco
+export function orderNoteText({ business = '', delivery = 'delivery', notes = '', lines = [] } = {}) {
+  const groups = new Map();
+  const other = [];
+  for (const line of lines) {
+    if ((Number(line?.qty) || 0) <= 0) continue;
+    const cat = lineCategory(line);
+    if (ORDER_NOTE_LABEL.has(cat)) {
+      if (!groups.has(cat)) groups.set(cat, []);
+      groups.get(cat).push(line);
+    } else other.push(line);
+  }
+  const bullets = [];
+  for (const [cat, label] of ORDER_NOTE_DEPARTMENTS) {
+    const rows = groups.get(cat);
+    if (!rows?.length) continue;
+    bullets.push(`• ${label}`);
+    for (const line of rows) bullets.push(`• ${noteLineText(line)}`);
+  }
+  if (other.length) {
+    bullets.push('• Other');
+    for (const line of other) bullets.push(`• ${noteLineText(line)}`);
+  }
+  const note = text(notes);
+  return [
+    text(business),
+    '',
+    `Order Type: ${delivery === 'willcall' ? 'Pickup' : 'Delivery'}`,
+    'Notes On the Order',
+    ...(note ? [note] : []),
+    '',
+    ...bullets,
+  ].join('\n').trim();
+}
 
 // The product's own name, without the ' — Variant' the cart adds to a line.
 const baseName = (line) => {
@@ -107,7 +186,7 @@ export function orderNotificationFields({ ref, orderId = null, data = {}, lines 
     delivery: DELIVERY_LABELS[delivery],
     'preferred-date': formatPreferredDate(data.preferredDate) || 'Any day',
     'ship-to': shipToText({ ...data, delivery }),
-    items: lines.map(orderLineText).join('\n'),
+    items: orderNoteText({ business, delivery, notes: data.notes, lines }),
     'line-count': String(lines.length),
     'total-units': String(units),
     notes: text(data.notes),

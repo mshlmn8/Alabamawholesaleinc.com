@@ -131,6 +131,18 @@ describe('quote workflow helpers', () => {
     expect(href.startsWith('mailto:gus@example.test?subject=Quote%20ALW-Q-5E4F3A2B1C&body=')).toBe(true);
     const body = decodeURIComponent(href.split('&body=')[1]);
     expect(body).toBe('Quote ALW-Q-5E4F3A2B1C\n\n3 × Kite (AW-KITE) at $12.50 = $37.50 + tax\n1 × Gas cans (AW-GAS), price to follow\n\nTotal: $37.50 + tax\n');
+    const orderHref = orderEmail(tradeOrder({ notes: 'Leave at the back door' }), tradeOrder().order_items, false);
+    expect(orderHref.startsWith('mailto:tess@example.test?subject=Order%20ALW-O-BBBB222233&body=')).toBe(true);
+    expect(decodeURIComponent(orderHref.split('&body=')[1])).toBe([
+      'Test Market',
+      '',
+      'Order Type: Delivery',
+      'Notes On the Order',
+      'Leave at the back door',
+      '',
+      '• Food stuff',
+      '• 2 × Argo corn starch',
+    ].join('\n'));
     expect(decodeURIComponent(approvalEmail({ email: 'a@example.test' })))
       .toBe('mailto:a@example.test?subject=Your Alabama Wholesale account&body=Your Alabama Wholesale account is approved. Sign in to see pricing.');
   });
