@@ -280,7 +280,7 @@ describe('HomePage claims', () => {
   it('promises no approval time in the application steps (AW-246)', () => {
     renderHome();
     const steps = [...document.querySelectorAll('.apply-steps > li > p')].map(text);
-    expect(steps[1]).toBe('Our team checks your license with the state before approving your account. Wholesale pricing and ordering unlock when you sign in.');
+    expect(steps[1]).toBe('The account stays pending until it’s approved. Wholesale pricing and ordering unlock when you sign in.');
     expect(document.body.textContent).not.toMatch(/business day|approved within|within 24 hours/i);
   });
 });

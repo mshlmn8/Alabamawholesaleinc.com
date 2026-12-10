@@ -100,10 +100,8 @@ const POLICIES = {
     sections: [
       { heading: 'What we collect', body: [
         { list: [
-          'Your sign-in: your business email address and a password.',
-          'Your application: your name, business name, phone, business type, the store’s street address, city, state and ZIP, federal EIN, state retail tobacco license number, resale certificate number and expected monthly volume.',
-          'License documents: the state retail tobacco license and resale certificate files you upload (PDF, JPG or PNG).',
-          'Your agreement: when you accepted the Trade terms and Privacy policy and which version, and when you confirmed you are 21 or older.',
+          'Your sign-in: your email address and a password. A new account stays pending until it is approved.',
+          'License documents: the state retail tobacco license and resale certificate files you upload (PDF, JPG or PNG), if you add them from your account.',
           'Your account record: whether the account is pending approval, approved or on hold, its pricing tier, when it was approved and by whom, a history of those changes, and notes our staff add about the account.',
           'Orders: the business and contact name, email, phone, delivery or will-call pickup, preferred date, delivery address, the items and quantities, your notes, and the updates and notes our staff add while preparing the order.',
           'Your saved cart: while you are signed in, the products, options and quantities in your cart are saved with your account, so the cart follows you to another phone or computer. No prices are saved with it.',
@@ -111,7 +109,7 @@ const POLICIES = {
       ] },
       { heading: 'Why we collect it', body: [
         { list: [
-          'To review account applications and check your licenses, because we sell to licensed retail businesses only.',
+          'To review new accounts, because an account stays pending until it is approved.',
           'To prepare and deliver your orders, and to contact you about them and about your account.',
           'To keep our tax and licensing records.',
           'To keep your account secure, so only you and our trade desk see your prices, documents and orders.',
@@ -123,7 +121,8 @@ const POLICIES = {
         { list: [
           'Supabase: our database, sign-in and private file storage. Your account, application, license documents, orders and saved cart are kept there. Supabase also sends the emails that confirm your email address and reset your password.',
           'Netlify: hosts the website and counts visitors, so we can see how many people come to the site, which pages they open, and where those visits come from. That count helps us understand the website. It does not add a cookie or an advertisement. When you place an order, the site sends a copy of it, without prices, to Netlify, which emails it to our orders inbox so staff can prepare it.',
-          'Gmail (Google): our email inboxes, including the orders inbox. Order copies and any email you send us are kept there.',
+          'FormSubmit: when someone opens an account, we email the owner a private approval link through FormSubmit. That email has the new account’s address and the link.',
+          'Gmail (Google): our email inboxes, including the orders inbox and the inbox that receives approval links. Order copies and any email you send us are kept there.',
         ] },
         'Like any website host, Supabase and Netlify see technical details of each visit, such as your IP address and browser, and keep them in their logs to run and protect their service. The site has no ads and sets no cookies of its own. We will not sell any of the information, including the visitor counts.',
       ] },
@@ -186,10 +185,10 @@ const POLICIES = {
     sections: [
       { heading: 'Who can buy', body: [
         // TODO(owner): Is a tobacco license required for every account, or only for tobacco, vapor, and nicotine? This sentence is unchanged until you decide. (AW-129)
-        'Alabama Wholesale sells to licensed retail businesses only. We do not sell to consumers. Applicants must be 21 or older and provide a federal EIN, a state retail tobacco license number for the store, and a resale certificate number. We verify these before the first order.',
+        'Alabama Wholesale sells to retail businesses, not to consumers. An account opens with an email and a password and stays pending until the owner approves it. We may ask for a license before the first order.',
       ] },
       { heading: 'Account approval', body: [
-        'Applications are reviewed by a trade rep. Wholesale pricing and ordering unlock when the account is approved. We may decline, pause or close an account whose licensing cannot be verified or is no longer valid.',
+        'New accounts stay pending until the owner approves them. Wholesale pricing and ordering unlock when the account is approved. We may decline, pause or close an account.',
       ] },
       { heading: 'Pricing and orders', body: [
         'Wholesale prices shown after sign-in apply to the approved account that is signed in and are not for publication. Orders are placed from an approved account, and the trade desk confirms pricing, availability and delivery before an order is accepted and prepared. Prices and availability can change until then.',

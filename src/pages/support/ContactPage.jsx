@@ -97,7 +97,7 @@ function AccountCallToAction({ signedIn, view, onApplyClick }) {
       <div>
         <p className="eyebrow">NEW TO ALABAMA WHOLESALE?</p>
         <h2>Open an account</h2>
-        <p>Licensed retail businesses only. See what you’ll need before you start.</p>
+        <p>Enter your email and a password. The account stays pending until it’s approved.</p>
       </div>
       <div className="contact-strip-actions">
         <button className="button" type="button" onClick={onApplyClick}>{APPLY_LABEL}</button>

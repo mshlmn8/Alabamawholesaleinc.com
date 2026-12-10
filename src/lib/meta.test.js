@@ -310,7 +310,7 @@ describe('pageMeta', () => {
   });
 
   it('writes "an Alabama Wholesale Inc account" on /apply (AW-319)', () => {
-    expect(pageMeta({ page: 'apply' }, products, departments).description).toMatch(/^What licensed retailers need to open an Alabama Wholesale Inc account/);
+    expect(pageMeta({ page: 'apply' }, products, departments).description).toMatch(/^Open an Alabama Wholesale Inc account with an email and a password/);
   });
 
   it('prints the minimum and the hours from content.js, in plain text (AW-283, AW-275)', () => {

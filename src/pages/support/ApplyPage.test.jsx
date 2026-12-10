@@ -4,7 +4,6 @@
 // colours through their classes (AW-295).
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
-import { APPLICATION_CHECKLIST } from '../../data/onboarding.js';
 import { APPLY_TITLES, pageMeta } from '../../lib/meta.js';
 import { ApplyPage, applyView } from './ApplyPage.jsx';
 
@@ -18,12 +17,10 @@ const page = (props) => render(
 describe('ApplyPage', () => {
   it('titles each checklist item without a number in front', () => {
     page();
-    const card = screen.getByRole('region', { name: 'Application checklist' });
+    const card = screen.getByRole('region', { name: 'Email and a password' });
     const titles = [...card.querySelectorAll('.checklist li > b')].map((b) => b.textContent);
-    expect(titles).toEqual(APPLICATION_CHECKLIST.map((item) => item.title));
+    expect(titles).toEqual(['Email', 'Password']);
     for (const title of titles) expect(title).not.toMatch(/^\d|·/);
-    // The form's optional uploads are on the list too, marked optional (AW-250).
-    expect(titles).toContain('Photos of your license and resale certificate (optional)');
   });
 
   it('numbers the three steps with the ordered list, not in the text', () => {
@@ -104,12 +101,12 @@ describe('ApplyPage for each account state', () => {
     page({ onApplyClick, onLoginClick });
     expect(eyebrow()).toBe('OPEN AN ACCOUNT');
     expect(h1()).toBe('Apply for an account');
-    expect(intro()).toBe('Alabama Wholesale sells exclusively to licensed retail businesses — 21+, no consumer sales. Here is what to have ready, and what happens after you apply.');
+    expect(intro()).toBe('Open an account with your email and a password. It stays pending until it’s approved. Here is what you need, and what happens next.');
     expect(strip()).toEqual(['RATHER TALK IT THROUGH?', 'Apply with a trade rep']);
     const [first, last] = startButtons();
     expect(startButtons()).toHaveLength(2);
     expect(head().contains(first)).toBe(true);
-    expect(screen.getByRole('region', { name: 'Application checklist' }).contains(last)).toBe(true);
+    expect(screen.getByRole('region', { name: 'Email and a password' }).contains(last)).toBe(true);
     fireEvent.click(first);
     expect(onApplyClick).toHaveBeenCalledTimes(1);
     const signIns = screen.getAllByRole('button', { name: 'Already have an account? Sign in' });
@@ -132,10 +129,10 @@ describe('ApplyPage for each account state', () => {
     page({ account: 'loading' });
     expect(eyebrow()).toBe('ACCOUNT');
     expect(h1()).toBe('Account status');
-    expect(intro()).toBe('Alabama Wholesale sells exclusively to licensed retail businesses — 21+, no consumer sales.');
+    expect(intro()).toBe('Open an account with your email and a password. It stays pending until it’s approved.');
     expect(strip()).toEqual(['QUESTIONS?', 'Talk to the warehouse']);
     expect(startButtons()).toHaveLength(0);
-    expect(screen.queryByRole('region', { name: 'Application checklist' })).toBeNull();
+    expect(screen.queryByRole('region', { name: 'Email and a password' })).toBeNull();
     expect(screen.getByText('Checking for your application…')).toBeTruthy();
   });
 
@@ -143,7 +140,7 @@ describe('ApplyPage for each account state', () => {
     page(as('pending'));
     expect(eyebrow()).toBe('APPLICATION UNDER REVIEW');
     expect(h1()).toBe('Your account');
-    expect(intro()).toBe('Your application is with a trade rep. Here is where it stands, and the license documents you can add while you wait.');
+    expect(intro()).toBe('Your account is pending approval. Here is where it stands. You can add license documents while you wait.');
     expect(intro()).not.toMatch(/what to have ready|business day/);
     expect(strip()).toEqual(['QUESTIONS ABOUT YOUR APPLICATION?', 'Talk to a trade rep']);
     expect(startButtons()).toHaveLength(0);
@@ -159,7 +156,7 @@ describe('ApplyPage for each account state', () => {
     expect(links).toEqual([['the catalog', '/catalog'], ['My account', '/account'], ['Quick Reorder', '/account#quick-reorder']]);
     expect(strip()).toEqual(['QUESTIONS?', 'Talk to the warehouse']);
     expect(startButtons()).toHaveLength(0);
-    expect(screen.queryByRole('region', { name: 'Application checklist' })).toBeNull();
+    expect(screen.queryByRole('region', { name: 'Email and a password' })).toBeNull();
   });
 
   it('tells an account on hold who to call, and never invites it to apply again', () => {
@@ -171,7 +168,7 @@ describe('ApplyPage for each account state', () => {
     expect(contacts).toEqual([expect.stringMatching(/^tel:/), expect.stringMatching(/^mailto:/)]);
     expect(strip()).toEqual(['ACCOUNT ON HOLD?', 'Talk to a trade rep']);
     expect(startButtons()).toHaveLength(0);
-    expect(screen.queryByRole('region', { name: 'Application checklist' })).toBeNull();
+    expect(screen.queryByRole('region', { name: 'Email and a password' })).toBeNull();
     expect(screen.getByRole('heading', { level: 2, name: 'On hold' })).toBeTruthy();
   });
 
@@ -190,11 +187,11 @@ describe('ApplyPage for each account state', () => {
     const view = page({ profile: null, account: 'no-profile', onRetry, onSignOut });
     expect(eyebrow()).toBe('ACCOUNT');
     expect(h1()).toBe('Your account');
-    expect(intro()).toBe('Alabama Wholesale sells exclusively to licensed retail businesses — 21+, no consumer sales.');
+    expect(intro()).toBe('Open an account with your email and a password. It stays pending until it’s approved.');
     expect(strip()).toEqual(['QUESTIONS?', 'Talk to the warehouse']);
     expect(startButtons()).toHaveLength(0);
     expect(screen.queryByRole('button', { name: 'Already have an account? Sign in' })).toBeNull();
-    expect(screen.queryByRole('region', { name: 'Application checklist' })).toBeNull();
+    expect(screen.queryByRole('region', { name: 'Email and a password' })).toBeNull();
     expect(screen.getByText(/didn’t load/).closest('.account-problem')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
     expect(onRetry).toHaveBeenCalledTimes(1);

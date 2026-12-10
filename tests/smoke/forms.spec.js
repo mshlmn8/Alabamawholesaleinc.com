@@ -1,9 +1,10 @@
 // Forms that check themselves before sending (AW-173): at /checkout an
 // approved buyer's empty submit names each missing answer under its field,
 // marks it invalid and focuses Business, and no request leaves the page; a
-// complete form still reaches submit_quote. The application dialog, opened
-// from checkout's Apply for a guest, explains a mistyped EIN under the field
-// instead of the browser's bubble. Kept apart from quote.spec.js, which
+// complete form still reaches submit_quote. The account dialog, opened
+// from checkout's Apply for a guest, explains a mistyped email under the field
+// instead of the browser's bubble. An approval link shows the account and
+// waits for Approve. Kept apart from quote.spec.js, which
 // other changes edit. Products come from the seeded catalog (./catalog.js);
 // the account is mocked (./account.js); every other request that leaves the
 // preview server is aborted or answered here.
@@ -92,24 +93,41 @@ test('an empty order names each missing answer under its field, focuses Business
   expect(errors).toEqual([]);
 });
 
-test('the application dialog explains a mistyped EIN under the field (AW-173)', async ({ page }) => {
+test('the account dialog explains a mistyped email under the field (AW-173)', async ({ page }) => {
   const errors = trackErrors(page);
   await page.goto('/checkout');
   await page.getByRole('region', { name: 'Sign in to place your order' }).getByRole('button', { name: 'Apply for an account' }).click();
   const dialog = page.getByRole('dialog', { name: 'Apply for an account' });
-  // The checklist first, then the form.
-  await dialog.getByRole('button', { name: 'Continue to the application' }).click();
-  await expect(dialog.getByText('All fields are required unless marked optional.')).toBeVisible();
-  const ein = dialog.getByLabel('Federal EIN');
-  await ein.fill('abc');
-  await dialog.getByRole('button', { name: 'Submit application' }).click();
-  // The first problem is the empty name; the EIN says what it expects.
-  await expect(dialog.getByLabel('Your name')).toBeFocused();
-  await expect(ein).toHaveAttribute('aria-invalid', 'true');
-  await expect(dialog.locator('#aw-su-ein-error')).toHaveText('Enter the 9-digit EIN, for example 12-3456789.');
-  await expect(dialog.locator('#aw-su-ein-error')).toBeVisible();
-  await expect(ein).toHaveAccessibleDescription('9 digits, for example 12-3456789. Enter the 9-digit EIN, for example 12-3456789.');
-  await ein.fill('12-3456789');
-  await expect(dialog.locator('#aw-su-ein-error')).toHaveText('');
+  const email = dialog.getByLabel('Email');
+  await email.fill('not-an-email');
+  await dialog.getByRole('button', { name: 'Create account' }).click();
+  await expect(email).toBeFocused();
+  await expect(email).toHaveAttribute('aria-invalid', 'true');
+  await expect(dialog.locator('#aw-su-email-error')).toHaveText('Enter an email address, for example name@yourstore.com.');
+  await expect(dialog.locator('#aw-su-email-error')).toBeVisible();
+  await email.fill('new@example.test');
+  await expect(dialog.locator('#aw-su-email-error')).toHaveText('');
+  expect(errors).toEqual([]);
+});
+
+test('an approval link names the account and approves only when Approve is pressed', async ({ page }) => {
+  const errors = trackErrors(page);
+  const calls = [];
+  await page.route(/\/rest\/v1\/rpc\/(account_approval_email|approve_account_with_token)/, (route) => {
+    const name = new URL(route.request().url()).pathname.split('/').pop();
+    calls.push(name);
+    const body = name === 'account_approval_email' ? '"buyer@example.test"' : '"approved"';
+    return route.fulfill({ status: 200, contentType: 'application/json', body });
+  });
+  const token = 'known-approval-token-0123456789abcdef';
+  await page.goto(`/approve-account?token=${token}`);
+  await expect(page.getByRole('heading', { name: 'Approve an account' })).toBeVisible();
+  await expect(page.getByText('Approve the account for buyer@example.test?')).toBeVisible();
+  await expect(page.locator('body')).not.toContainText(token);
+  expect(calls).toEqual(['account_approval_email']);
+  await page.getByRole('button', { name: 'Approve' }).click();
+  await expect(page.getByRole('heading', { name: 'Account approved' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Approve' })).toHaveCount(0);
+  expect(calls).toEqual(['account_approval_email', 'approve_account_with_token']);
   expect(errors).toEqual([]);
 });

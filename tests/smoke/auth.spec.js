@@ -348,20 +348,20 @@ test('Back on a half-typed application asks first, keeps the answers, and leaves
   await page.locator('.page-head').getByRole('button', { name: 'Apply for an account' }).click();
   const dialog = page.getByRole('dialog', { name: 'Apply for an account' });
   await expect(dialog).toBeVisible();
-  await dialog.getByLabel('Your name').fill('Typed Applicant');
+  await dialog.getByLabel('Email').fill('typed@example.test');
 
   await page.goBack();
   await expect(dialog).toBeVisible();
   const bar = dialog.getByRole('group', { name: /Discard your application\?/ });
   await expect(bar).toBeVisible();
   await expect(bar.getByRole('button', { name: 'Keep editing' })).toBeFocused();
-  await expect(dialog.getByLabel('Your name')).toHaveValue('Typed Applicant');
+  await expect(dialog.getByLabel('Email')).toHaveValue('typed@example.test');
   await expect(page).toHaveURL(/\/apply$/);
 
   // A second Back answers Keep editing; the dialog still holds its entry.
   await page.goBack();
   await expect(bar).toHaveCount(0);
-  await expect(dialog.getByLabel('Your name')).toBeFocused();
+  await expect(dialog.getByLabel('Email')).toBeFocused();
   await page.keyboard.press('Escape');
   await bar.getByRole('button', { name: 'Discard' }).click();
   await expect(dialog).toHaveCount(0);
@@ -381,7 +381,7 @@ test('a confirmation link for an application under review says what happens next
   await page.goto(`/#access_token=${jwt(exp)}&expires_at=${exp}&expires_in=3600&refresh_token=smoke-rt&token_type=bearer&type=signup`);
   const notice = page.locator('.site-notice[data-notice="link-confirmed"]');
   await expect(notice.locator('.site-notice-title')).toHaveText('Your email is confirmed');
-  await expect(notice).toContainText('Your application is waiting for review');
+  await expect(notice).toContainText('Your account is pending approval');
   await expect(page).toHaveURL(/:\d+\/$/);
   await notice.getByRole('button', { name: 'View application status' }).click();
   await expect(page).toHaveURL(/\/apply$/);

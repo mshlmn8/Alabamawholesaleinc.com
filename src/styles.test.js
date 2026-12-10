@@ -1454,11 +1454,10 @@ describe('the markup uses the design system (merged PR #12, PR #13 and lane p2 p
         seen += 1;
       }
     }
-    // Directions, the photo credit's licence and file page (AW-033), an
+    // Directions, the photo credit's licence and file page (AW-033), and an
     // admin's document when the browser blocked its tab (AW-208: View itself
-    // is a button that signs on click), and the two policies beside the
-    // application's consent box (these stay on the site).
-    expect(seen).toBe(6);
+    // is a button that signs on click).
+    expect(seen).toBe(4);
   });
 
   it('sets no inline px font size in any component (AW-162)', () => {

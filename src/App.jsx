@@ -82,11 +82,12 @@ const ContactPage = lazyPage(() => loadPage('contact', () => import('./pages/sup
 const DeliveryPage = lazyPage(() => loadPage('delivery', () => import('./pages/support/DeliveryPage.jsx')).then((m) => ({ default: m.DeliveryPage })));
 const PolicyPage = lazyPage(() => loadPage('policy', () => import('./pages/support/PolicyPage.jsx')).then((m) => ({ default: m.PolicyPage })));
 const ApplyPage = lazyPage(() => loadPage('apply', () => import('./pages/support/ApplyPage.jsx')).then((m) => ({ default: m.ApplyPage })));
+const ApproveAccountPage = lazyPage(() => loadPage('approve', () => import('./pages/support/ApproveAccountPage.jsx')).then((m) => ({ default: m.ApproveAccountPage })));
 const ResetPasswordPage = lazyPage(() => loadPage('reset', () => import('./pages/support/ResetPasswordPage.jsx')).then((m) => ({ default: m.ResetPasswordPage })));
 const AuthModal = lazy(() => loadDialog('auth', () => import('./components/AuthModal.jsx')).then((m) => ({ default: m.AuthModal })));
 // Fetched ahead once the page is idle (NEW-006): the pages and dialog a
 // visit opens most, and every support page, so they open offline too.
-const IDLE_CHUNKS = ['quote', 'account', 'auth', 'contact', 'delivery', 'policy', 'apply', 'reset'];
+const IDLE_CHUNKS = ['quote', 'account', 'auth', 'contact', 'delivery', 'policy', 'apply', 'approve', 'reset'];
 
 // Not-found routes that depend on what is in the catalog.
 const CATALOG_KINDS = ['product', 'department', 'line', 'brand'];
@@ -469,6 +470,8 @@ export default function App() {
           <ApplyPage {...accountProps} isBackendConfigured={isBackendConfigured}
                      onApplyClick={openApplication} onLoginClick={openSignin} onResetClick={openReset} />
         );
+      case 'approve-account':
+        return <ApproveAccountPage />;
       case 'reset-password':
         // Keyed by account: signing out ends a finished or half-done reset (AW-015).
         // 'Cancel and sign out' is the ordinary Sign Out (AW-253).

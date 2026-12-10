@@ -75,9 +75,9 @@ describe('Privacy policy (AW-027)', () => {
     render(<PolicyPage kind="privacy" />);
     const text = plain(section('What we collect').textContent);
     for (const item of [
-      'business email address and a password', 'federal EIN', 'state retail tobacco license number',
-      'resale certificate number', 'store’s street address', 'resale certificate files you upload',
-      'which version', '21 or older', 'pending approval, approved or on hold', 'notes our staff add',
+      'email address and a password', 'stays pending until it is approved',
+      'resale certificate files you upload',
+      'pending approval, approved or on hold', 'notes our staff add',
       'delivery address', 'the items and quantities', 'saved with your account', 'No prices',
     ]) expect(text).toContain(item);
   });
@@ -99,11 +99,12 @@ describe('Privacy policy (AW-027)', () => {
   it('names the services that handle the information: Supabase, Netlify and the Gmail inbox', () => {
     render(<PolicyPage kind="privacy" />);
     const items = [...section('Who handles it for us').querySelectorAll('li')].map((li) => li.textContent.split(':')[0]);
-    expect(items).toEqual(['Supabase', 'Netlify', 'Gmail (Google)']);
+    expect(items).toEqual(['Supabase', 'Netlify', 'FormSubmit', 'Gmail (Google)']);
     const handlers = section('Who handles it for us').textContent;
     expect(handlers).toContain('counts visitors, so we can see how many people come to the site');
     expect(handlers).toContain('The site has no ads and sets no cookies of its own.');
     expect(handlers).toContain('We will not sell any of the information, including the visitor counts.');
+    expect(handlers).toContain('private approval link through FormSubmit');
     expect(section('Why we collect it').textContent).toContain('We will not sell any of the information');
   });
 
