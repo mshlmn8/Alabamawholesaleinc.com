@@ -1,6 +1,6 @@
 // The product page (AW-235, AW-074, AW-234, AW-230, AW-231, AW-236): the
 // variant chips as one required choice, adding before a choice, the SKU that
-// follows the variant, the trail through the product line, the related row,
+// follows the variant, Back in place of the trail, the related row,
 // and the photo's larger view, with its own zoom rendition on a sharp screen
 // (LEFT-5). Products come from the seeded catalog
 // (./catalog.js); every other request that leaves the preview server is
@@ -64,12 +64,11 @@ test('the variants are one required choice, adding before a choice says so, and 
   expect(errors).toEqual([]);
 });
 
-test('the trail names the line, and a line of one gets a row from its department (AW-230, AW-231)', async ({ page }) => {
+test('Back replaces the trail, and a line of one gets a row from its department (AW-230, AW-231)', async ({ page }) => {
   const errors = trackErrors(page);
   await page.goto('/product/129');
-  const trail = page.getByRole('navigation', { name: 'Breadcrumb' });
-  await expect(trail.getByRole('link')).toHaveText(['Home', 'All products', 'Grocery', 'Other Grocery']);
-  await expect(trail.getByRole('link', { name: 'Other Grocery' })).toHaveAttribute('href', '/category/grocery/other-grocery');
+  await expect(page.getByRole('navigation', { name: 'Breadcrumb' })).toHaveCount(0);
+  await expect(page.getByRole('link', { name: 'Back' })).toHaveAttribute('href', '/category/grocery/other-grocery');
   const row = page.locator('section.section').filter({ has: page.getByRole('heading', { level: 2, name: 'More from Grocery' }) });
   await expect(row.locator('.eyebrow')).toHaveCount(0);
   await expect(row.locator('.content-card')).toHaveCount(4);
