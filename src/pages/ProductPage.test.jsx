@@ -3,7 +3,8 @@
 // variants by their axis (AW-233, AW-128). Products carry no prices; the
 // amounts are test values.
 import { fireEvent, render, screen } from '@testing-library/react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { resetSiteSettingsForTests } from '../lib/siteSettings.js';
 import { announce } from '../lib/announce.js';
 import { dismissToast, getToast } from '../lib/toast.js';
 import { zoomSizes } from '../lib/images.js';
@@ -17,6 +18,8 @@ const qty = () => screen.getByRole('group', { name: 'Quantity to add' }).querySe
 
 const pd = () => document.querySelector('.pd-price').textContent;
 const APPROVED = { id: 'a', status: 'approved' };
+
+beforeEach(() => resetSiteSettingsForTests({ client: null }));
 
 describe('ProductPage prices', () => {
   it('shows "From" the lowest variant price, then the chosen variant’s own price (AW-030)', () => {

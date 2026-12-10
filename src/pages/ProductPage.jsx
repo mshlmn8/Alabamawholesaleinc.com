@@ -101,6 +101,7 @@ import { brandLabel, catLabel, formatMoney, photoAlt } from '../lib/format.js';
 import { SIZES, zoomPicture, zoomSizes } from '../lib/images.js';
 import { Link, useLocation } from '../lib/router.js';
 import { hrefFor } from '../lib/routes.js';
+import { useSite } from '../lib/siteSettings.js';
 import { APPLY_LABEL, BASKET } from '../data/terms.js';
 import { CallOrEmail } from '../components/ContactLinks.jsx';
 import { ProductPhoto } from '../components/ProductPhoto.jsx';
@@ -196,6 +197,7 @@ export function ProductPage({
   productId, profile, account = profile ? 'ready' : 'signed-out', isApprovedBuyer, priceOf = NO_PRICES, pricesStatus = 'off', listOf = NO_PRICES, priceTier = null,
   cart, addLine, decLine, products, onLoginClick, onApplyClick, savedQty = 0, catalogStatus = 'ready', catalogSettled = true,
 }) {
+  const site = useSite();
   const [desiredQty, setDesiredQty] = useState(() => savedQty || 1);
   // What is left of the saved quantity after each add becomes the next one.
   const [prefilledFrom, setPrefilledFrom] = useState(savedQty);
@@ -473,7 +475,8 @@ export function ProductPage({
           )}
         </figure>
         <div className="pd-info">
-          {showsNicotineWarning(p) && <NicotineWarning />}
+          {/* Site settings can hide this on every product. Warehouse photos keep theirs. */}
+          {showsNicotineWarning(p) && !site.hideNicotineWarnings && <NicotineWarning />}
           {/* The tag is a chip beside the brand line, not over the photo (AW-055). */}
           <p className="pd-brand"><span>{brand ? `${brand} · ${p.sub}` : p.sub}</span><ProductTag tag={p.tag} /></p>
           <h1>{p.name}</h1>

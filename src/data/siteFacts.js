@@ -125,6 +125,8 @@ export function siteFacts(row) {
     announcements: s.announcements || defaultAnnouncements(phone),
     volumePricing: volumePricingText(phone),
     pricesUpdatedAt: pricesUpdatedAt(row),
+    // Off until staff turn it on in Site settings. A missing column is off.
+    hideNicotineWarnings: row?.hide_nicotine_warnings === true,
   });
 }
 

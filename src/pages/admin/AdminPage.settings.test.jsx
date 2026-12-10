@@ -97,12 +97,26 @@ describe('Admin -> Site settings (AW-030)', () => {
       email: null,
       hours: [{ days: 'Mon–Fri', time: expect.any(String) }, { days: 'Sat–Sun', time: 'Closed' }],
       street: null, city: null, state: null, zip: null,
+      hide_nicotine_warnings: false,
     });
     expect(document.querySelector('.admin-status-text').textContent).toBe(SETTINGS_SAVED);
     expect(currentSite().phone).toBe('(205) 555-0129');
     expect(currentSite().announcements[0]).toBe('Closed Monday for the holiday');
     expect(within(group('Phone and email')).getByLabelText('Public phone').value).toBe('(205) 555-0129');
     expect(screen.getByRole('button', { name: 'Save site settings' }).disabled).toBe(true);
+  });
+
+  it('saves a switch that hides the nicotine warning on every product', async () => {
+    fake.respond = (request) => (request.table === 'site_settings' && request.op === 'update'
+      ? { data: [{ ...EMPTY, ...request.patch }], error: null }
+      : undefined);
+    await open();
+    const box = within(group('Nicotine warnings')).getByRole('checkbox', { name: 'Hide the nicotine warning on every product' });
+    expect(box.checked).toBe(false);
+    await act(async () => { fireEvent.click(box); });
+    await save();
+    expect(saves()[0].patch.hide_nicotine_warnings).toBe(true);
+    expect(currentSite().hideNicotineWarnings).toBe(true);
   });
 
   it('puts a group back to the site’s own values', async () => {

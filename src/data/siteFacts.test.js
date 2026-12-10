@@ -31,6 +31,8 @@ describe('siteFacts without a row', () => {
     expect(DEFAULT_SITE.hours.map((row) => [row.days, row.long])).toEqual(HOURS.map((row) => [row.days, row.long]));
     expect(siteFacts({})).toEqual(DEFAULT_SITE);
     expect(DEFAULT_SITE.pricesUpdatedAt).toBeNull();
+    expect(DEFAULT_SITE.hideNicotineWarnings).toBe(false);
+    expect(siteFacts({ hide_nicotine_warnings: true }).hideNicotineWarnings).toBe(true);
     expect(siteFacts({ phone: null, email: null })).toEqual(DEFAULT_SITE);
   });
 
