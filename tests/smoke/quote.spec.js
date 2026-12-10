@@ -168,7 +168,15 @@ test.describe('an approved buyer', () => {
       subject: 'New order ALW-O-5E4F3A2B1C from Test Market LLC',
       reference: 'ALW-O-5E4F3A2B1C', business: 'Test Market LLC', contact: 'Test Buyer', email: 'buyer@example.test', phone: '205-555-0100',
       delivery: 'Will-call pickup', 'ship-to': 'Will-call pickup at 613 Graymont Ave N, Birmingham, AL 35203', 'preferred-date': 'Any day',
-      items: '2 × Kite cigarette tobacco | SKU: AW-KITE + tax', 'line-count': '1', 'total-units': '2',
+      items: [
+        'Test Market LLC',
+        '',
+        'Order Type: Pickup',
+        'Notes On the Order',
+        '',
+        '• Tobacco products',
+        '• 2 × Kite cigarette tobacco + tax',
+      ].join('\n'), 'line-count': '1', 'total-units': '2',
       'admin-link': `${new URL(page.url()).origin}/admin/orders/${SAVED.id}/print`,
     });
     expect(errors).toEqual([]);

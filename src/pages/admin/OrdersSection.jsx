@@ -12,6 +12,7 @@ import { supabase } from '../../lib/supabase.js';
 import { Link } from '../../lib/router.js';
 import { formatMoney } from '../../lib/format.js';
 import { MAX_QTY } from '../../lib/quantity.js';
+import { orderNoteText } from '../../lib/orderNotification.js';
 import { taxableOrderLine } from '../../lib/priceTaxCatalog.js';
 import { moneyWithTax, priceAddsTax } from '../../lib/priceTax.js';
 import { MISSING_FUNCTION_CODES, lineTotal, tierUnitPrice, toCents, fromCents } from '../../lib/pricing.js';
@@ -151,9 +152,19 @@ function pricedLineAddsTax(line) {
 }
 
 // "Email the quote" (AW-024): a mailto: with the lines and the total, to send
-// from the desk's own mail.
+// from the desk's own mail. An order is the same note the orders inbox gets:
+// the store, pickup or delivery, the notes, then the lines under each department.
 export function orderEmail(order, lines, quote = isQuote(order)) {
-  const label = quote ? 'Quote' : 'Order';
+  if (!quote) {
+    const body = orderNoteText({
+      business: order.profiles?.business || order.business,
+      delivery: order.delivery,
+      notes: order.notes,
+      lines,
+    });
+    return `mailto:${order.email}?subject=${encodeURIComponent(`Order ${order.ref_num}`)}&body=${encodeURIComponent(body)}`;
+  }
+  const label = 'Quote';
   const rows = lines.filter(l => Number(l.qty) > 0).map(l => {
     const priced = String(l.unit_price ?? '').trim() !== '' && toCents(l.unit_price) != null;
     return priced

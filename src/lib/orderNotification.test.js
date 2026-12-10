@@ -8,7 +8,7 @@ import { netlifyForms, netlifyHoneypot } from '../../scripts/netlify-forms.mjs';
 import { COMPANY } from '../data/content.js';
 import {
   HONEYPOT_FIELD, NOTIFY_TIMEOUT_MS, ORDER_NOTIFICATION_FIELDS, ORDER_NOTIFICATION_FORM,
-  encodeOrderNotification, orderLineText, orderNotificationFields, sendOrderNotification,
+  encodeOrderNotification, orderLineText, orderNoteText, orderNotificationFields, sendOrderNotification,
 } from './orderNotification.js';
 
 const UUID = '3f2c9a1e-5b7d-4c11-8e2f-0a1b2c3d4e5f';
@@ -38,7 +38,18 @@ describe('orderNotificationFields', () => {
       delivery: 'Next-day delivery (on route)',
       'preferred-date': 'Tuesday, January 15, 2030',
       'ship-to': '1 Alpha Way, Hoover, AL 35216',
-      items: '2 × Kite cigarette tobacco | SKU: AW-KITE + tax\n4 × Swisher Sweets cigarillos | Variant: Red | SKU: AW-SS-RED | Sell unit: box of 30 + tax',
+      items: [
+        'Alpha Food Mart',
+        '',
+        'Order Type: Delivery',
+        'Notes On the Order',
+        'Back door',
+        'before 10',
+        '',
+        '• Tobacco products',
+        '• 2 × Kite cigarette tobacco + tax',
+        '• 4 × Swisher Sweets cigarillos — Red + tax',
+      ].join('\n'),
       'line-count': '2',
       'total-units': '6',
       notes: 'Back door\nbefore 10',
@@ -60,6 +71,30 @@ describe('orderNotificationFields', () => {
       lines: LINES.map((line) => ({ ...line, price: 12.5 })),
     });
     expect(Object.values(fields).join(' ')).not.toMatch(/\$|12\.5|TL-SECRET/);
+  });
+
+  it('groups the sent order under the departments, and leaves an empty department out', () => {
+    const note = orderNoteText({
+      business: 'Store Name',
+      delivery: 'willcall',
+      notes: '',
+      lines: [
+        { name: 'Yoo-hoo', qty: 1, cat: 'DRINKS & BAGS' },
+        { name: 'Kite cigarette tobacco', qty: 2, productId: 14 },
+        { name: 'Removed', qty: 0, cat: 'CANDIES' },
+      ],
+    });
+    expect(note).toBe([
+      'Store Name',
+      '',
+      'Order Type: Pickup',
+      'Notes On the Order',
+      '',
+      '• Tobacco products',
+      '• 2 × Kite cigarette tobacco + tax',
+      '• Drinks',
+      '• 1 × Yoo-hoo',
+    ].join('\n'));
   });
 
   it('writes a line as quantity, product, variant, SKU and sell unit, leaving out what it hasn’t', () => {
