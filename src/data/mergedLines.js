@@ -1,9 +1,10 @@
 // Office rows folded into one parent product (20261202200000,
-// 20261202310000, 20261202320000, 20261202330000, 20261202340000). An old
-// /product/:id address and a saved order for the child open the parent.
-// `variant` is the choice that single row became. A child that already had
-// several flavors has no single choice; the saved flavor is used when it
-// still matches a label on the parent.
+// 20261202300000, 20261202310000, 20261202320000, 20261202330000,
+// 20261202340000). An old /product/:id address and a saved order for the
+// child open the parent. `variant` is the choice that single row became.
+// A child that already had several flavors has no single choice; the saved
+// flavor is used when it still matches a label on the parent. Seneca
+// filtered cigars (#1731) stay their own product.
 
 export const MERGED_LINES = Object.freeze({
   // Black & Mild 25 count → #854
@@ -183,6 +184,10 @@ export const MERGED_LINES = Object.freeze({
   1449: Object.freeze({ productId: 992, variant: null }),
   // The carded single-edge blades were removed. The display is the product.
   2087: Object.freeze({ productId: 2472, variant: null }),
+  // Seneca 100s, king size and 10-count cigars → #625. Filtered cigars stay.
+  655: Object.freeze({ productId: 625, variant: null }),
+  1321: Object.freeze({ productId: 625, variant: null }),
+  1524: Object.freeze({ productId: 625, variant: '10 count Full Flav' }),
 });
 
 export function mergedLine(id) {
