@@ -41,14 +41,13 @@ describe('footer links (AW-285)', () => {
     ]);
   });
 
-  it('keeps the account and help links together, with My account, Quick reorder and Help, and no shop links', () => {
+  it('keeps the account and help links together, with My account and Help, and no shop links', () => {
     render(footer());
     expect(column('Account & help')).toEqual([
       { text: APPLY_LABEL, href: null },
       { text: 'Application checklist', href: '/apply' },
       { text: 'Sign in', href: null },
       { text: 'My account', href: '/account' },
-      { text: 'Quick reorder', href: '/account#quick-reorder' },
       { text: 'Help', href: null },
       { text: 'Contact & visit', href: '/contact' },
       { text: 'Delivery & service area', href: '/delivery' },

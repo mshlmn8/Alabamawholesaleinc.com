@@ -24,7 +24,7 @@ import { useState, useEffect, useRef } from 'react';
 import { IMG } from '../data/theme.js';
 import { APPLY_LABEL, BASKET, SIGN_IN_LABEL, basketBadge, basketButtonLabel } from '../data/terms.js';
 import { useMediaQuery, MOBILE_QUERY } from '../lib/useMediaQuery.js';
-import { Link, navigate, useRoute } from '../lib/router.js';
+import { Link, useRoute } from '../lib/router.js';
 import { MobileMenu } from './MobileMenu.jsx';
 import { AdminUnseenBadge } from './AdminUnseenBadge.jsx';
 import { HeaderSearch } from './HeaderSearch.jsx';
@@ -44,10 +44,6 @@ function Logo() {
   return <img key={attempt} ref={ref} src={IMG.logo} alt="" width="236" height="86" onLoad={onLoad} onError={onError} />;
 }
 
-// Quick Reorder is a section of My account (AW-086).
-const QUICK_REORDER = '/account#quick-reorder';
-// A left click with no modifier key, which a Link follows in the app.
-const plainClick = (e) => e.button === 0 && !(e.metaKey || e.ctrlKey || e.shiftKey || e.altKey);
 
 export function Header({ cartCount, onCart, products, departments, user, isAdmin, adminUnseen = 0, onLoginClick, onSignupClick, onLogout, signingOut = false, onHelp }) {
   const [megaOpen, setMegaOpen] = useState(false);
@@ -104,17 +100,6 @@ export function Header({ cartCount, onCart, products, departments, user, isAdmin
   const runNav = (action) => {
     closeMenus();
     action();
-  };
-  // A guest's Quick Reorder opens My account with the sign-in dialog over
-  // it (AW-086): the page first, so the dialog's history entry sits on top
-  // of /account and Back closes it there. Signing in then lands on the
-  // section (AccountPage reveals it once the account has loaded).
-  const followReorder = (e) => {
-    closeMenus();
-    if (user || !plainClick(e)) return;
-    e.preventDefault();
-    navigate(QUICK_REORDER);
-    onLoginClick();
   };
   const closeMega = () => {
     setMegaOpen(false);
@@ -198,7 +183,7 @@ export function Header({ cartCount, onCart, products, departments, user, isAdmin
           onClose={() => setMenuOpen(false)} onFollowLink={closeMenus} departments={departments} user={user} isAdmin={isAdmin} adminUnseen={adminUnseen}
           signingOut={signingOut}
           go={{
-            logout: () => onLogout(), signin: () => runNav(onLoginClick), signup: () => runNav(onSignupClick), help: () => runNav(onHelp), reorder: followReorder,
+            logout: () => onLogout(), signin: () => runNav(onLoginClick), signup: () => runNav(onSignupClick), help: () => runNav(onHelp),
           }}
         />
       )}
@@ -238,7 +223,6 @@ export function Header({ cartCount, onCart, products, departments, user, isAdmin
         </nav>
         <div className="aw-service-nav">
           <a className="aw-call" href={`tel:${site.phoneRaw}`}>{`Call ${site.phone}`}</a>
-          <Link to={QUICK_REORDER} onClick={followReorder} aria-current={currentFor(raw, '/account')}>Quick reorder</Link>
           <button type="button" onClick={() => runNav(onHelp)}>Help <Icon name="help" /></button>
         </div>
       </div>

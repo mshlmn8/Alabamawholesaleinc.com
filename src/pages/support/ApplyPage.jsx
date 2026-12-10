@@ -54,8 +54,7 @@ function ApplyIntro({ view }) {
     return (
       <p>
         Your account is active. Browse <Link className="text-link" to="/catalog">the catalog</Link> with your pricing,
-        see your orders in <Link className="text-link" to="/account">My account</Link>, or reorder by SKU
-        with <Link className="text-link" to="/account#quick-reorder">Quick Reorder</Link>.
+        or see your orders in <Link className="text-link" to="/account">My account</Link>.
       </p>
     );
   }

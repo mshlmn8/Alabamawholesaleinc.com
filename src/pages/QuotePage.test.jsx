@@ -1017,7 +1017,7 @@ describe('QuotePage order email (AW-024)', () => {
       delivery: 'Next-day delivery (on route)',
       'preferred-date': 'Tuesday, January 15, 2030',
       'ship-to': '1 Alpha Way, Hoover, AL 35216',
-      items: '2 × Kite cigarette tobacco | SKU: AW-KITE + tax\n4 × Swisher Sweets cigarillos | Variant: Red | SKU: AW-SS-RED | Sell unit: box of 30 + tax',
+      items: '2 × Kite cigarette tobacco + tax\n4 × Swisher Sweets cigarillos | Variant: Red | Sell unit: box of 30 + tax',
       'line-count': '2',
       'total-units': '6',
       notes: 'Back door',

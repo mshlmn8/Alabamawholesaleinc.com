@@ -104,11 +104,12 @@ describe('Header current page (AW-221)', () => {
     expect(current(nav())).toEqual([]);
   });
 
-  it('marks Quick Reorder on the account page, and nothing on the home page', () => {
+  it('marks nothing in the bar on the home page or the account page', () => {
     renderHeader();
     expect(current(nav())).toEqual([]);
     go('/account');
-    expect(current(nav())).toEqual([['Quick reorder', 'page']]);
+    expect(current(nav())).toEqual([]);
+    expect(within(nav()).queryByRole('link', { name: 'Quick reorder' })).toBeNull();
   });
 
   it('marks the line and its department in the Categories menu', () => {
@@ -133,14 +134,15 @@ describe('MobileMenu current page (AW-221)', () => {
     expect(current().map(([, value]) => value)).toEqual(['true']);
   });
 
-  it('marks the full catalog and Quick Reorder on their pages, signed in or not', () => {
+  it('marks the full catalog on its page, and offers no reorder link on the account page', () => {
     go('/catalog');
     const { unmount } = renderMenu();
     expect(current()).toEqual([['View full catalog', 'page']]);
     unmount();
     go('/account');
     renderMenu({ business: 'Acme Market' });
-    expect(current()).toEqual([['Quick reorder', 'page']]);
+    expect(screen.queryByRole('link', { name: 'Quick reorder' })).toBeNull();
+    expect(current()).toEqual([]);
   });
 });
 
@@ -171,7 +173,6 @@ describe('Footer (AW-066, AW-221)', () => {
     expect(help.getAllByRole('link').map((a) => [a.textContent, a.getAttribute('href')])).toEqual([
       ['My account', '/account'],
       ['Account status', '/apply'],
-      ['Quick reorder', '/account#quick-reorder'],
       ['Contact & visit', '/contact'],
       ['Delivery & service area', '/delivery'],
     ]);

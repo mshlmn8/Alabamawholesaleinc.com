@@ -157,8 +157,8 @@ export function orderEmail(order, lines, quote = isQuote(order)) {
   const rows = lines.filter(l => Number(l.qty) > 0).map(l => {
     const priced = String(l.unit_price ?? '').trim() !== '' && toCents(l.unit_price) != null;
     return priced
-      ? `${l.qty} × ${l.product_name} (${l.sku}) at ${formatMoney(l.unit_price)} = ${moneyWithTax(formatMoney(lineTotal(l.unit_price, l.qty)), taxableOrderLine(l))}`
-      : `${l.qty} × ${l.product_name} (${l.sku}), price to follow`;
+      ? `${l.qty} × ${l.product_name} at ${formatMoney(l.unit_price)} = ${moneyWithTax(formatMoney(lineTotal(l.unit_price, l.qty)), taxableOrderLine(l))}`
+      : `${l.qty} × ${l.product_name}, price to follow`;
   });
   const total = linesTotal(lines);
   const addsTax = lines.some(pricedLineAddsTax);
@@ -940,7 +940,7 @@ function OrderCard({
           {suggested && <p className="order-edit-note">Empty prices are suggested from the list price and the account’s tier. Check them before saving.</p>}
           {draft.map((line, index) => (
             <div className="order-edit-line" key={line.id}>
-              <span className="order-edit-name"><span>{line.product_name}</span> <span className="sku">{`(${line.sku})`}</span></span>
+              <span className="order-edit-name"><span>{line.product_name}</span></span>
               <label><span>Qty</span>
                 <input ref={index === 0 ? qtyRef : undefined} aria-label={`Quantity for ${line.product_name}`} type="text" inputMode="numeric" value={line.qty}
                   onChange={setLine(index, 'qty')} />
@@ -957,7 +957,7 @@ function OrderCard({
         <ul className="order-items">
           {items.map(it => (
             <li key={it.id}>
-              <span><span>{`${it.qty} × ${it.product_name}`}</span> <span className="sku">{`(${it.sku})`}</span><span>{it.unit_price != null ? ` · ${moneyWithTax(`${formatMoney(it.unit_price)} each`, taxableOrderLine(it))}` : ''}</span></span>
+              <span><span>{`${it.qty} × ${it.product_name}`}</span><span>{it.unit_price != null ? ` · ${moneyWithTax(`${formatMoney(it.unit_price)} each`, taxableOrderLine(it))}` : ''}</span></span>
               <span className="line-total">{it.unit_price != null ? moneyWithTax(formatMoney(lineTotal(it.unit_price, it.qty)), taxableOrderLine(it)) : '—'}</span>
             </li>
           ))}

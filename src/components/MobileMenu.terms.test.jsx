@@ -13,7 +13,7 @@ describe('MobileMenu account labels (AW-131)', () => {
   it('lists the apply action once, as the bottom button, for guests', () => {
     render(menu());
     const group = screen.getByRole('navigation', { name: 'Account and help' });
-    expect([...group.querySelectorAll('a, button')].map((el) => el.textContent)).toEqual(['Sign in', 'Quick reorder', 'Help']);
+    expect([...group.querySelectorAll('a, button')].map((el) => el.textContent)).toEqual(['Sign in', 'Help']);
     const apply = screen.getAllByRole('button', { name: 'Apply for an account' });
     expect(apply).toHaveLength(1);
     expect(apply[0].closest('.menu-contact')).not.toBeNull();
@@ -22,11 +22,11 @@ describe('MobileMenu account labels (AW-131)', () => {
     expect(screen.queryByRole('button', { name: /Sign up/i })).toBeNull();
   });
 
-  it('says My account, Quick reorder and Sign out to a signed-in buyer, with no apply button', () => {
+  it('says My account and Sign out to a signed-in buyer, with no apply button', () => {
     render(menu({ user: { name: '', business: '' } }));
     const group = screen.getByRole('navigation', { name: 'Account and help' });
     // (My account's line for the business name is empty here, AW-267.)
-    expect([...group.querySelectorAll('a, button')].map((el) => el.textContent.trim())).toEqual(['My account', 'Quick reorder', 'Sign out', 'Help']);
+    expect([...group.querySelectorAll('a, button')].map((el) => el.textContent.trim())).toEqual(['My account', 'Sign out', 'Help']);
     expect(screen.queryByRole('button', { name: 'Apply for an account' })).toBeNull();
     expect(screen.getByRole('link', { name: 'New arrivals' })).toBeTruthy();
   });

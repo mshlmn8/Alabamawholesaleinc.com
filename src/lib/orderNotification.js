@@ -56,13 +56,12 @@ const baseName = (line) => {
   return variant && name.endsWith(` — ${variant}`) ? name.slice(0, -(variant.length + 3)) : name;
 };
 
-// One line of the order, as staff pick it: quantity, product, variant, SKU
-// and what quantity 1 is ('2 × Kite cigarette tobacco | Variant: Cherry |
-// SKU: AW-KITE-CHERRY | Sell unit: case').
+// One line of the order, as staff pick it: quantity, product, variant and
+// what quantity 1 is ('2 × Kite cigarette tobacco | Variant: Cherry |
+// Sell unit: case').
 export function orderLineText(line) {
   const parts = [`${Number(line.qty) || 0} × ${baseName(line)}`];
   if (text(line.variant)) parts.push(`Variant: ${text(line.variant)}`);
-  if (text(line.sku)) parts.push(`SKU: ${text(line.sku)}`);
   if (text(line.sellUnit)) parts.push(`Sell unit: ${text(line.sellUnit)}`);
   const row = parts.join(' | ');
   return priceAddsTax(taxableOrderLine(line)) ? `${row} ${TAX_MARK}` : row;

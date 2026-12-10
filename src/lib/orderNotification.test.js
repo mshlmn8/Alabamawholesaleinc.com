@@ -38,7 +38,7 @@ describe('orderNotificationFields', () => {
       delivery: 'Next-day delivery (on route)',
       'preferred-date': 'Tuesday, January 15, 2030',
       'ship-to': '1 Alpha Way, Hoover, AL 35216',
-      items: '2 × Kite cigarette tobacco | SKU: AW-KITE + tax\n4 × Swisher Sweets cigarillos | Variant: Red | SKU: AW-SS-RED | Sell unit: box of 30 + tax',
+      items: '2 × Kite cigarette tobacco + tax\n4 × Swisher Sweets cigarillos | Variant: Red | Sell unit: box of 30 + tax',
       'line-count': '2',
       'total-units': '6',
       notes: 'Back door\nbefore 10',
@@ -63,10 +63,10 @@ describe('orderNotificationFields', () => {
   });
 
   it('writes a line as quantity, product, variant, SKU and sell unit, leaving out what it hasn’t', () => {
-    expect(orderLineText(LINES[1])).toBe('4 × Swisher Sweets cigarillos | Variant: Red | SKU: AW-SS-RED | Sell unit: box of 30 + tax');
+    expect(orderLineText(LINES[1])).toBe('4 × Swisher Sweets cigarillos | Variant: Red | Sell unit: box of 30 + tax');
     expect(orderLineText({ name: 'Plain', qty: 1 })).toBe('1 × Plain');
     // A name that doesn't end in its variant keeps its whole name.
-    expect(orderLineText({ name: 'Gum', variant: 'Mint', qty: 3, sku: 'AW-GUM-MINT' })).toBe('3 × Gum | Variant: Mint | SKU: AW-GUM-MINT');
+    expect(orderLineText({ name: 'Gum', variant: 'Mint', qty: 3, sku: 'AW-GUM-MINT' })).toBe('3 × Gum | Variant: Mint');
   });
 });
 

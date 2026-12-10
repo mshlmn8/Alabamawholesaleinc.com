@@ -150,13 +150,13 @@ describe('ApplyPage for each account state', () => {
     expect(screen.getByRole('heading', { level: 2, name: 'Pending approval' })).toBeTruthy();
   });
 
-  it('points an approved account at the catalog, My account and Quick Reorder', () => {
+  it('points an approved account at the catalog and My account', () => {
     page(as('approved'));
     expect(eyebrow()).toBe('ACCOUNT ACTIVE');
     expect(h1()).toBe('Your account');
     expect(intro()).toMatch(/^Your account is active\. /);
     const links = within(head().querySelector('h1 + p')).getAllByRole('link').map((a) => [a.textContent, a.getAttribute('href')]);
-    expect(links).toEqual([['the catalog', '/catalog'], ['My account', '/account'], ['Quick Reorder', '/account#quick-reorder']]);
+    expect(links).toEqual([['the catalog', '/catalog'], ['My account', '/account']]);
     expect(strip()).toEqual(['QUESTIONS?', 'Talk to the warehouse']);
     expect(startButtons()).toHaveLength(0);
     expect(screen.queryByRole('region', { name: 'Application checklist' })).toBeNull();

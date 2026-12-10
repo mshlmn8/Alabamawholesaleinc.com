@@ -12,9 +12,6 @@ import { ModalLayer } from './ModalLayer.jsx';
 import { Icon } from './Icon.jsx';
 import { AdminUnseenBadge } from './AdminUnseenBadge.jsx';
 
-// Quick Reorder is a section of My account (AW-086).
-const QUICK_REORDER = '/account#quick-reorder';
-
 export function MobileMenu({ onClose, onFollowLink, departments, user, isAdmin, adminUnseen = 0, signingOut = false, go }) {
   const { raw } = useRoute();
   const site = useSite();
@@ -51,15 +48,10 @@ export function MobileMenu({ onClose, onFollowLink, departments, user, isAdmin, 
                   <span className="menu-account">My account{' '}<small className="menu-sub">{user.business || user.name || ''}</small></span>
                 </Link>
                 {isAdmin && <Link to="/admin" onClick={onFollowLink}><span>Admin</span><AdminUnseenBadge count={adminUnseen} /></Link>}
-                <Link to={QUICK_REORDER} onClick={onFollowLink} aria-current={currentFor(raw, '/account')}>Quick reorder</Link>
                 <button type="button" onClick={go.logout} disabled={signingOut}><span>{signingOut ? 'Signing out…' : 'Sign out'}</span></button>
               </>
             ) : (
-              <>
-                <button type="button" onClick={go.signin}>{SIGN_IN_LABEL}</button>
-                {/* My account's section, with the sign-in dialog over it (AW-086). */}
-                <Link to={QUICK_REORDER} onClick={go.reorder} aria-current={currentFor(raw, '/account')}>Quick reorder</Link>
-              </>
+              <button type="button" onClick={go.signin}>{SIGN_IN_LABEL}</button>
             )}
             <button type="button" onClick={go.help}>Help</button>
           </nav>
