@@ -1,7 +1,7 @@
 // An order's pick list or packing slip (AW-110): /admin/orders/:id/print
 // ?doc=pick|slip. One order, its lines sorted by department, sub-line and
-// name (printSheet.js), with an empty box to tick by hand, the SKU, the
-// quantity and the sell unit. No prices on either sheet. The packing slip
+// name (printSheet.js), with an empty box to tick by hand, the quantity
+// and the sell unit. No prices on either sheet. The packing slip
 // goes with the order, so it carries the store's name and address and the
 // customer's notes; staff notes never print. The print stylesheet
 // (src/index.css, @media print) hides the site around it.
@@ -83,7 +83,6 @@ export function PrintSheet({ orderId, doc: requested, listHref, onBack }) {
             <thead>
               <tr>
                 <th scope="col" className="print-tick-cell">{sheet.tick}</th>
-                <th scope="col">SKU</th>
                 <th scope="col" className="print-num">Qty</th>
                 <th scope="col">Unit</th>
                 <th scope="col" className="print-product">Product</th>
@@ -91,11 +90,10 @@ export function PrintSheet({ orderId, doc: requested, listHref, onBack }) {
             </thead>
             {groups.map((group) => (
               <tbody key={group.key || 'other'}>
-                <tr className="print-group"><th scope="rowgroup" colSpan={5}>{group.label}</th></tr>
+                <tr className="print-group"><th scope="rowgroup" colSpan={4}>{group.label}</th></tr>
                 {group.lines.map((line) => (
                   <tr key={line.id}>
                     <td className="print-tick-cell"><span className="print-tick" aria-hidden="true" /></td>
-                    <td className="print-sku">{line.sku}</td>
                     <td className="print-num">{line.qty}</td>
                     <td>{line.unit || '—'}</td>
                     <td>

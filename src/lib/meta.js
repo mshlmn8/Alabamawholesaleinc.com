@@ -69,7 +69,7 @@ export function sentencesOf(text) {
 
 // Whole sentences, in order, within `max` characters: a sentence that would
 // go past it is left out and the ones after it are still tried, so a short
-// 'SKU AW-SS.' can follow a long first sentence. Only a first sentence too
+// later sentence can follow a long first sentence. Only a first sentence too
 // long on its own is clipped, as nothing shorter says what the page is.
 export function fitSentences(sentences, max = DESCRIPTION_MAX) {
   const list = sentences.map((s) => String(s || '').replace(/\s+/g, ' ').trim()).filter(Boolean);
@@ -277,7 +277,6 @@ function pageText(route, products, departments, facts = DEFAULT_SITE) {
       description: fitSentences([
         ...sentencesOf(p.description || generated),
         p.sub ? `Wholesale ${lineInSentence(p.sub)} for licensed retailers.` : '',
-        p.sku ? `SKU ${p.sku}.` : '',
       ]),
       image: imageOf(p, p.name),
       breadcrumbs: trailOf(catalogCrumbs({ category: p.cat, sub: p.sub || null, product: p }), pathFor(route)),
@@ -286,7 +285,7 @@ function pageText(route, products, departments, facts = DEFAULT_SITE) {
   // After a save, /checkout shows the receipt (App sets route.received,
   // AW-022); before, its heading. Customers place orders (AW-024).
   if (route.page === 'checkout') return { title: `${route.received ? BASKET.received : BASKET.page} · ${site}`, description: `Review your order and place it with ${site}. Minimum order ${formatMoney(ORDER_MINIMUM)}.` };
-  if (route.page === 'account') return { title: `My account · ${site}`, description: `Your ${site} account: order history, reorders and quick entry by SKU.` };
+  if (route.page === 'account') return { title: `My account · ${site}`, description: `Your ${site} account: order history, reorders and wholesale prices.` };
   // route.unseen: orders placed since the admin last opened Orders (AW-111,
   // App's useAdminUnseen), as '(2) ' in front. route.gated: the page shows
   // its sign-in or staff-only gate, not a section (App's adminGate, NEW-020),
@@ -299,7 +298,7 @@ function pageText(route, products, departments, facts = DEFAULT_SITE) {
     return { title: `${unseen}${adminTitle(route)} · Admin · ${site}`, description };
   }
   // Support pages (src/pages/support/).
-  if (route.page === 'catalog') return { title: `All products · Wholesale catalog · ${site}`, description: clip(`Every department and product line ${site} stocks — ${products.length} wholesale SKUs for licensed retailers, from the Birmingham warehouse.`) };
+  if (route.page === 'catalog') return { title: `All products · Wholesale catalog · ${site}`, description: clip(`Every department and product line ${site} stocks — ${products.length} wholesale products for licensed retailers, from the Birmingham warehouse.`) };
   if (route.page === 'brands') {
     return {
       title: `Brands · ${site}`,

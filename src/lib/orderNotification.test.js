@@ -98,10 +98,10 @@ describe('orderNotificationFields', () => {
   });
 
   it('writes a line as quantity, product, variant, SKU and sell unit, leaving out what it hasn’t', () => {
-    expect(orderLineText(LINES[1])).toBe('4 × Swisher Sweets cigarillos | Variant: Red | SKU: AW-SS-RED | Sell unit: box of 30 + tax');
+    expect(orderLineText(LINES[1])).toBe('4 × Swisher Sweets cigarillos | Variant: Red | Sell unit: box of 30 + tax');
     expect(orderLineText({ name: 'Plain', qty: 1 })).toBe('1 × Plain');
     // A name that doesn't end in its variant keeps its whole name.
-    expect(orderLineText({ name: 'Gum', variant: 'Mint', qty: 3, sku: 'AW-GUM-MINT' })).toBe('3 × Gum | Variant: Mint | SKU: AW-GUM-MINT');
+    expect(orderLineText({ name: 'Gum', variant: 'Mint', qty: 3, sku: 'AW-GUM-MINT' })).toBe('3 × Gum | Variant: Mint');
   });
 });
 

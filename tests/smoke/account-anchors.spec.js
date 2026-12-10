@@ -1,9 +1,9 @@
 // Links to a section of My account land on it the first time (NEW-032,
 // AW-086): My account loads on demand, so on a first visit its code arrives
 // after the navigation, when the section is there to scroll to. The
-// header's Quick reorder (the phone menu's on a phone) lands on
-// #quick-reorder, and a pending account's 'View account status' on
-// #documents, each with its heading focused and in view. Production build,
+// A pending account's 'View account status' lands on #documents, with its
+// heading focused and in view. The header and phone menu no longer offer
+// a reorder-by-code link. Production build,
 // so the page really loads on demand. Every Supabase request is answered
 // here or aborted; the sign-in uses test values the mock accepts, and
 // nothing leaves the browser.
@@ -75,26 +75,25 @@ async function expectLandedOn(page, sectionId, heading) {
   expect(top).toBeLessThan(await page.evaluate(() => window.innerHeight / 2));
 }
 
-test('Quick reorder from another page lands on the section the first time, signed in (NEW-032, AW-086)', async ({ page, context }, testInfo) => {
+test('the header and phone menu do not offer a reorder-by-code link', async ({ page, context }, testInfo) => {
   const errors = trackErrors(page);
   await context.addInitScript(([key, value]) => {
     try { localStorage.setItem(key, value); } catch { /* storage blocked */ }
   }, [AUTH_KEY, JSON.stringify(sessionOf(APPROVED))]);
   await mockSupabase(page, APPROVED);
-  const accountCode = [];
-  page.on('request', (r) => { if (/\/assets\/AccountPage-[\w-]+\.js$/.test(r.url()) && r.resourceType() === 'script') accountCode.push(r.url()); });
   await page.goto('/category/candies');
   await expect(page.getByRole('heading', { level: 1, name: 'Candies' })).toBeVisible();
-  await page.mouse.wheel(0, 900);
   if (testInfo.project.name === 'phone') {
     await page.getByRole('button', { name: 'Menu' }).click();
-    await page.getByRole('dialog').getByRole('link', { name: 'Quick reorder' }).click();
+    await expect(page.getByRole('dialog').getByRole('link', { name: 'Quick reorder' })).toHaveCount(0);
+    await expect(page.getByRole('dialog')).not.toContainText(/SKU/i);
   } else {
-    await page.getByRole('banner').getByRole('link', { name: 'Quick reorder' }).click();
+    await expect(page.getByRole('banner').getByRole('link', { name: 'Quick reorder' })).toHaveCount(0);
+    await expect(page.getByRole('banner')).not.toContainText(/SKU/i);
   }
-  await expectLandedOn(page, 'quick-reorder', 'Reorder by SKU');
-  // My account's code was loaded by this click, not before it.
-  expect(accountCode).toHaveLength(1);
+  await page.goto('/account');
+  await expect(page.getByRole('heading', { level: 2, name: 'Reorder by SKU' })).toHaveCount(0);
+  await expect(page.locator('main')).not.toContainText(/\bSKU\b/);
   expect(errors).toEqual([]);
 });
 

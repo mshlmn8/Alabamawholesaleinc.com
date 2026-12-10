@@ -112,14 +112,14 @@ describe('the sheets', () => {
       Business: 'Test Market LLC', Contact: 'Tess', Phone: '205-555-0100', Method: 'Delivery to 2 Test Way, Hoover, AL 35244',
       Requested: 'Oct 10, 2026', Placed: expect.stringMatching(/^Oct 8, 2026, \d{1,2}:00 [AP]M$/),
     });
-    expect([...container.querySelectorAll('thead th')].map((th) => th.textContent)).toEqual(['Picked', 'SKU', 'Qty', 'Unit', 'Product']);
+    expect([...container.querySelectorAll('thead th')].map((th) => th.textContent)).toEqual(['Picked', 'Qty', 'Unit', 'Product']);
     expect(container.querySelectorAll('tbody tr:not(.print-group) .print-tick')).toHaveLength(7);
     for (const tick of container.querySelectorAll('.print-tick')) {
       expect(tick.textContent).toBe('');
       expect(tick.getAttribute('aria-hidden')).toBe('true');
     }
     const text = container.textContent;
-    expect(text).not.toMatch(/\$|9\.99|120\.5/);
+    expect(text).not.toMatch(/\$|9\.99|120\.5|\bSKU\b|AW-KITE/);
     expect(text).not.toMatch(/[☐☑✓✔□■↗→⊞⌄]/);
     expect(text).toContain('Leave at the back door');
     expect(text).not.toContain('never printed');
@@ -135,7 +135,7 @@ describe('the sheets', () => {
     expect(screen.getByRole('heading', { level: 2 }).textContent).toBe('Packing slip ALW-O-BBBB222233');
     expect(container.querySelector('.print-company').textContent).toBe('Alabama Wholesale Inc · 613 Graymont Ave N, Birmingham, AL 35203 · (205) 458-4788');
     expect(container.querySelector('thead th').textContent).toBe('Packed');
-    expect(container.textContent).not.toMatch(/\$/);
+    expect(container.textContent).not.toMatch(/\$|\bSKU\b|AW-KITE/);
     act(() => { screen.getByRole('button', { name: 'Print' }).click(); });
     expect(print).toHaveBeenCalledTimes(1);
     print.mockRestore();

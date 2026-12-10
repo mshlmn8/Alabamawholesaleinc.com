@@ -130,7 +130,7 @@ describe('quote workflow helpers', () => {
     ]);
     expect(href.startsWith('mailto:gus@example.test?subject=Quote%20ALW-Q-5E4F3A2B1C&body=')).toBe(true);
     const body = decodeURIComponent(href.split('&body=')[1]);
-    expect(body).toBe('Quote ALW-Q-5E4F3A2B1C\n\n3 × Kite (AW-KITE) at $12.50 = $37.50 + tax\n1 × Gas cans (AW-GAS), price to follow\n\nTotal: $37.50 + tax\n');
+    expect(body).toBe('Quote ALW-Q-5E4F3A2B1C\n\n3 × Kite at $12.50 = $37.50 + tax\n1 × Gas cans, price to follow\n\nTotal: $37.50 + tax\n');
     const orderHref = orderEmail(tradeOrder({ notes: 'Leave at the back door' }), tradeOrder().order_items, false);
     expect(orderHref.startsWith('mailto:tess@example.test?subject=Order%20ALW-O-BBBB222233&body=')).toBe(true);
     expect(decodeURIComponent(orderHref.split('&body=')[1])).toBe([
@@ -181,7 +181,7 @@ describe('Admin orders with the quote workflow', () => {
     fireEvent.change(qty, { target: { value: '3' } });
     fireEvent.change(price, { target: { value: '12.5' } });
     expect(within(guest).getByText('Total of the priced lines: $67.60 + tax')).toBeTruthy();
-    expect(decodeURIComponent(within(guest).getByRole('link', { name: /^Email the quote/ }).getAttribute('href'))).toMatch(/3 × Kite cigarette tobacco \(AW-KITE\) at \$12\.50 = \$37\.50/);
+    expect(decodeURIComponent(within(guest).getByRole('link', { name: /^Email the quote/ }).getAttribute('href'))).toMatch(/3 × Kite cigarette tobacco at \$12\.50 = \$37\.50/);
     await act(async () => { fireEvent.click(within(guest).getByRole('button', { name: 'Save prices' })); });
     expect(rpcCalls('admin_price_order')[0]).toEqual(['admin_price_order', {
       p_order_id: 'o-guest',

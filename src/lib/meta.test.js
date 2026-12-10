@@ -154,7 +154,7 @@ describe('pageMeta', () => {
     const shirts = [{ id: 9, name: 'White V-neck shirts', brand: 'Assorted', cat: 'MERCHANDISE', sub: 'Apparel', sku: 'AW-V', description: '', img: null, picture: null }];
     const meta = pageMeta({ page: 'product', productId: 9 }, shirts, departments);
     expect(meta.title).toBe('White V-neck shirts · Alabama Wholesale Inc');
-    expect(meta.description).toBe('White V-neck shirts from our Merchandise department. Wholesale apparel for licensed retailers. SKU AW-V.');
+    expect(meta.description).toBe('White V-neck shirts from our Merchandise department. Wholesale apparel for licensed retailers.');
   });
 
   it('names a product’s brand only when its name doesn’t, and fits the description by whole sentences (AW-319)', () => {
@@ -167,15 +167,15 @@ describe('pageMeta', () => {
     const meta = (id) => pageMeta({ page: 'product', productId: id }, rows, departments);
     expect(meta(1)).toMatchObject({
       title: "Mint candy lumps · Candyman's · Alabama Wholesale Inc",
-      description: 'Mint candy lumps in the counter jar. Wholesale sweets & gummies for licensed retailers. SKU AW-MINT.',
+      description: 'Mint candy lumps in the counter jar. Wholesale sweets & gummies for licensed retailers.',
     });
     expect(meta(2)).toMatchObject({
       title: 'Coke · Coca-Cola · Alabama Wholesale Inc',
-      description: 'Coke by Coca-Cola from our Drinks & Bags department. Wholesale sodas for licensed retailers. SKU AW-COKE.',
+      description: 'Coke by Coca-Cola from our Drinks & Bags department. Wholesale sodas for licensed retailers.',
     });
     expect(meta(3)).toMatchObject({
       title: "Hershey's bars · Alabama Wholesale Inc",
-      description: "Hershey's chocolate bars. Wholesale chocolate bars for licensed retailers. SKU AW-HERSHEY.",
+      description: "Hershey's chocolate bars. Wholesale chocolate bars for licensed retailers.",
     });
   });
 
@@ -206,7 +206,7 @@ describe('pageMeta', () => {
     expect(pageMeta({ page: 'category', category: 'GROCERY', sub: 'Other Grocery', query: EMPTY }, other, departmentsFor(other)).description)
       .toBe('Wholesale grocery from our Grocery department: 1 product. Sign in for account pricing.');
     expect(pageMeta({ page: 'product', productId: 8 }, other, departmentsFor(other)).description)
-      .toBe('Home air fresheners. Wholesale grocery for licensed retailers. SKU AW-HOME.');
+      .toBe('Home air fresheners. Wholesale grocery for licensed retailers.');
   });
 
   it('counts only products outside the legal review toward the lines a department description names (AW-001)', () => {

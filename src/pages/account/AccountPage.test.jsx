@@ -54,7 +54,7 @@ describe('AccountPage', () => {
     const onSignIn = vi.fn();
     const onApplyClick = vi.fn();
     render(<AccountPage profile={null} account="signed-out" onSignIn={onSignIn} onApplyClick={onApplyClick} />);
-    expect(SIGNED_OUT_TEXT).toBe('An account shows your order history, lets you reorder by SKU with Quick Reorder, and shows your wholesale prices once it is approved.');
+    expect(SIGNED_OUT_TEXT).toBe('An account shows your order history and your wholesale prices once it is approved.');
     expect(screen.getByText(SIGNED_OUT_TEXT).tagName).toBe('P');
     expect(screen.getByRole('navigation', { name: 'Breadcrumb' })).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Sign in' }));
@@ -117,48 +117,50 @@ describe('AccountPage', () => {
   });
 });
 
-// A guest's Quick Reorder, then sign-in; a reload of /account#documents
-// (AW-086).
+// A reload of /account#documents (AW-086). The documents panel reads auth.
 describe('AccountPage sections a link points at', () => {
-  const quickReorder = () => screen.getByRole('heading', { level: 2, name: 'Reorder by SKU' });
+  const auth = { session: null, loading: false, isBackendConfigured: false };
+  const wrap = ({ children }) => <AuthContext.Provider value={auth}>{children}</AuthContext.Provider>;
+  const pending = { ...PROFILE, status: 'pending' };
+  const documents = () => screen.getByRole('heading', { level: 2, name: 'License documents' });
 
-  it('brings Quick Reorder into view and focuses its heading once the account has loaded', async () => {
-    act(() => navigate('/account#quick-reorder'));
-    const view = render(<AccountPage profile={null} account="loading" />);
-    view.rerender(<AccountPage profile={PROFILE} account="ready" products={[]} />);
-    await waitFor(() => expect(document.activeElement).toBe(quickReorder()));
+  it('brings the license documents into view and focuses the heading once the account has loaded', async () => {
+    act(() => navigate('/account#documents'));
+    const view = render(<AccountPage profile={null} account="loading" />, { wrapper: wrap });
+    view.rerender(<AccountPage profile={pending} account="ready" products={[]} />);
+    await waitFor(() => expect(document.activeElement).toBe(documents()));
     expect(Element.prototype.scrollIntoView).toHaveBeenCalled();
     // Once: later updates leave focus where the buyer puts it.
     act(() => document.body.focus());
-    quickReorder().blur();
-    view.rerender(<AccountPage profile={{ ...PROFILE }} account="ready" products={[]} />);
+    documents().blur();
+    view.rerender(<AccountPage profile={{ ...pending }} account="ready" products={[]} />);
     await act(() => new Promise((resolve) => setTimeout(resolve, 10)));
     expect(document.activeElement).toBe(document.body);
   });
 
   it('waits for a dialog over the page to close, so it lands after the dialog hands focus back', async () => {
-    act(() => navigate('/account#quick-reorder'));
+    act(() => navigate('/account#documents'));
     const cover = document.body.appendChild(document.createElement('div'));
     cover.setAttribute('inert', '');
-    const view = render(<AccountPage profile={null} account="loading" />, { container: cover.appendChild(document.createElement('div')) });
-    view.rerender(<AccountPage profile={PROFILE} account="ready" products={[]} />);
+    const view = render(<AccountPage profile={null} account="loading" />, { wrapper: wrap, container: cover.appendChild(document.createElement('div')) });
+    view.rerender(<AccountPage profile={pending} account="ready" products={[]} />);
     await act(() => new Promise((resolve) => setTimeout(resolve, 10)));
-    expect(document.activeElement).not.toBe(quickReorder());
+    expect(document.activeElement).not.toBe(documents());
     cover.removeAttribute('inert');
-    await waitFor(() => expect(document.activeElement).toBe(quickReorder()));
+    await waitFor(() => expect(document.activeElement).toBe(documents()));
     view.unmount();
     cover.remove();
   });
 
   it('leaves a page that was ready from the start, or another address, to the router', async () => {
-    act(() => navigate('/account#quick-reorder'));
-    const view = render(<AccountPage profile={PROFILE} account="ready" products={[]} />);
+    act(() => navigate('/account#documents'));
+    const view = render(<AccountPage profile={pending} account="ready" products={[]} />, { wrapper: wrap });
     await act(() => new Promise((resolve) => setTimeout(resolve, 10)));
     expect(document.activeElement).toBe(document.body);
     view.unmount();
     act(() => navigate('/account#order-history'));
-    const other = render(<AccountPage profile={null} account="loading" />);
-    other.rerender(<AccountPage profile={PROFILE} account="ready" products={[]} />);
+    const other = render(<AccountPage profile={null} account="loading" />, { wrapper: wrap });
+    other.rerender(<AccountPage profile={pending} account="ready" products={[]} />);
     await act(() => new Promise((resolve) => setTimeout(resolve, 10)));
     expect(document.activeElement).toBe(document.body);
   });

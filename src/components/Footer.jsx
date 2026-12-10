@@ -9,7 +9,7 @@
 //
 // AW-285: the shop links (all products, the departments, new arrivals,
 // bestsellers) are one column and the account and help links another, with
-// My account, Quick reorder and Help. There is no FAQ page yet (AW-279 waits
+// My account and Help. There is no FAQ page yet (AW-279 waits
 // on the owner), so Help stands in for one. The blurb names every
 // department, from the catalog. The licensed-only statement is LICENSED_ONLY,
 // the same words as the trade-only strip, and the year is the current one.
@@ -112,7 +112,6 @@ export function Footer({ departments, signedIn = false, onLoginClick, onApplyCli
             {!signedIn && <button type="button" onClick={onLoginClick}>{SIGN_IN_LABEL}</button>}
             {/* A guest's My account says what an account gives (AW-285, AW-086). */}
             {!signedIn && <Link className="footer-link" to="/account" aria-current={current('/account')}>My account</Link>}
-            <Link className="footer-link" to="/account#quick-reorder">Quick reorder</Link>
             <button type="button" onClick={onHelp}>Help</button>
             <Link className="footer-link" to="/contact" aria-current={current('/contact')}>Contact &amp; visit</Link>
             <Link className="footer-link" to="/delivery" aria-current={current('/delivery')}>Delivery &amp; service area</Link>

@@ -72,7 +72,7 @@ describe('Header account labels (AW-131)', () => {
     expect(screen.getByRole('link', { name: 'My account' }).getAttribute('href')).toBe('/account');
     expect(screen.getByRole('button', { name: 'Sign out' })).toBeTruthy();
     expect(screen.getByRole('link', { name: 'New arrivals' })).toBeTruthy();
-    expect(screen.getByRole('link', { name: 'Quick reorder' })).toBeTruthy();
-    expect(document.querySelector('.aw-header').textContent).not.toMatch(/Sign (In|Out|Up)|My Account|New Arrivals|Quick Reorder/);
+    expect(screen.queryByRole('link', { name: 'Quick reorder' })).toBeNull();
+    expect(document.querySelector('.aw-header').textContent).not.toMatch(/Sign (In|Out|Up)|My Account|New Arrivals|Quick Reorder|SKU/);
   });
 });

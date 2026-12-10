@@ -1,5 +1,5 @@
-// Account dashboard: profile summary, quick reorder by SKU, and order
-// history with a Reorder action per order.
+// Account dashboard: profile summary and order history with a Reorder
+// action per order.
 //
 // While the session and profile load it says so instead of showing the
 // signed-out view (AW-186); a profile that fails to load gets Try again and
@@ -13,9 +13,9 @@
 // link to #documents. Approved and suspended accounts keep a link to /apply.
 //
 // Signed out, it says what an account gives and offers Sign in and
-// Apply (AW-086). The header's Quick Reorder links to #quick-reorder; a guest
-// gets the sign-in dialog over this page, and once the account has loaded
-// the section is brought into view with its heading focused.
+// Apply (AW-086). A link to #documents that arrives before the account
+// does is brought into view with its heading focused once the account
+// has loaded.
 //
 // Order history is OrderHistory (AW-104, AW-105): it gives up on a stalled
 // request (AW-194), says when the buyer is offline and loads on reconnect
@@ -31,25 +31,24 @@ import { CallOrEmail } from '../../components/ContactLinks.jsx';
 import { ApplicationDocuments } from '../../components/DocumentUploads.jsx';
 import { accountStatusLabel, roleLabel } from '../../lib/accountLabels.js';
 import { isStaffRole } from '../../lib/accountStatus.js';
-import { QuickReorder } from './QuickReorder.jsx';
 import { OrderHistory } from './OrderHistory.jsx';
 
 // Order history that didn't load (AW-084, AW-326) lives with the history now.
 export { ORDERS_LOAD_ERROR, ORDER_HISTORY_ERRORS, OrdersLoadError } from './OrderHistory.jsx';
 
-// The sections a link can open My account at (AW-086): Quick Reorder from
-// the header, the license documents from the application dialog.
-const REVEALED_SECTIONS = ['quick-reorder', 'documents'];
+// The section a link can open My account at (AW-086): the license documents
+// from the application dialog.
+const REVEALED_SECTIONS = ['documents'];
 // What an account gives, for a visitor who is signed out (AW-086).
-export const SIGNED_OUT_TEXT = 'An account shows your order history, lets you reorder by SKU with Quick Reorder, and shows your wholesale prices once it is approved.';
+export const SIGNED_OUT_TEXT = 'An account shows your order history and your wholesale prices once it is approved.';
 
 export function AccountPage({
   profile, account = profile ? 'ready' : 'signed-out', onSignIn, onApplyClick, onRetry, retrying = false, onSignOut, onSignOutEverywhere,
-  signingOut = false, products = [], addLines, onOpenCart, isApprovedBuyer, isBackendConfigured = true, priceOf, pricesStatus, priceTier = null,
+  signingOut = false, products = [], addLines, onOpenCart, isBackendConfigured = true, pricesStatus, priceTier = null,
 }) {
-  // A link to #quick-reorder or #documents that arrived before the account
-  // did (a guest's Quick Reorder, then sign-in; a reload): when the account
-  // turns ready, the section comes into view with its heading focused, once.
+  // A link to #documents that arrived before the account did (a reload, or
+  // sign-in from the application): when the account turns ready, the section
+  // comes into view with its heading focused, once.
   // A page that was ready from the start had that from the router, and a
   // saved scroll position (Back, a reload) is left alone.
   const location = useLocation();
@@ -145,17 +144,6 @@ export function AccountPage({
           <p className="result-note">Ends your sessions on every computer and phone, including this one. Sign out, at the top of this page, only signs out this browser.</p>
         </div>
       )}
-
-      <section className="section" id="quick-reorder">
-        <div className="section-head">
-          <div>
-            <p className="eyebrow">QUICK REORDER</p>
-            <h2>Reorder by SKU</h2>
-          </div>
-        </div>
-        <QuickReorder products={products} addLines={addLines} onOpenCart={onOpenCart} isApprovedBuyer={isApprovedBuyer}
-                      priceOf={priceOf} pricesStatus={pricesStatus} />
-      </section>
 
       {/* Keyed: another account starts from nothing (AW-326). */}
       <OrderHistory key={profile.id} userId={profile.id} products={products} addLines={addLines} onOpenCart={onOpenCart} />
