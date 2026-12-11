@@ -9,7 +9,7 @@
 // file has no amount yet, so the price keeps "+ tax". A product in neither
 // list is not taxed.
 
-import table from '../data/stateExcise.json';
+import table from '../data/stateExcise.json' with { type: 'json' };
 import { variantSlug } from './lines.js';
 import { priceAddsTax } from './priceTax.js';
 
