@@ -52,8 +52,8 @@ import { announce } from '../lib/announce.js';
 import { shownVariant } from '../lib/lines.js';
 import { focusLineSoon } from '../lib/focus.js';
 import { formatMoney } from '../lib/format.js';
-import { moneyWithTax } from '../lib/priceTax.js';
-import { lineTotal, priceLabel } from '../lib/pricing.js';
+import { presentLineTotal, presentMoney, priceLabel } from '../lib/pricing.js';
+import { taxKind } from '../lib/stateExcise.js';
 import { Link } from '../lib/router.js';
 import { Thumb } from './Thumb.jsx';
 import { QuantityInput } from './QuantityInput.jsx';
@@ -97,7 +97,7 @@ function VariantChoice({ item: it, onChooseVariant }) {
 function variantPriceText(range, item) {
   if (range?.unit == null) return '';
   const figure = range.from ? `From ${formatMoney(range.unit)}` : `${formatMoney(range.unit)} each`;
-  return moneyWithTax(figure, item);
+  return taxKind(item) === 'mark' ? `${figure} + tax` : figure;
 }
 
 export function CartLine({ item: it, layout = 'drawer', showPrice, pricesStatus = 'ready', onSetQty, onRemove, onChoose, onChooseVariant }) {
@@ -116,7 +116,7 @@ export function CartLine({ item: it, layout = 'drawer', showPrice, pricesStatus 
   let detail;
   if (gone) detail = [`Quantity ${it.qty}`, checkout ? '' : 'No longer available'];
   else if (it.needsVariant) detail = [showPrice ? variantPriceText(it.variantPrice, it) : ''];
-  else detail = [priced ? moneyWithTax(`${formatMoney(it.price)} each`, it) : noPrice];
+  else detail = [priced ? presentMoney(it.price, it, it.variant, { each: true }) : noPrice];
   return (
     <li className={className} data-line-key={it.lineKey}>
       {/* No photo yet: the picture mark (AW-029). A product no catalog knows gets an empty tile. */}
@@ -137,7 +137,7 @@ export function CartLine({ item: it, layout = 'drawer', showPrice, pricesStatus 
         <QuantityInput className="qty" value={it.qty} onChange={(n) => onSetQty?.(n)} label={`Quantity of ${it.name}`} groupLabel={`${it.name} quantity`}
                        itemName={it.name} />
       )}
-      {priced && !it.needsVariant && <b className="line-total">{moneyWithTax(formatMoney(lineTotal(it.price, it.qty)), it)}</b>}
+      {priced && !it.needsVariant && <b className="line-total">{presentLineTotal(it.price, it, it.qty, it.variant)}</b>}
       <button className="text-link drawer-remove" type="button" onClick={onRemove} aria-label={`Remove ${it.name}`}>Remove</button>
     </li>
   );

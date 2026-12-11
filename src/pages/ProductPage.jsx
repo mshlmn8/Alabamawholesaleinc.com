@@ -94,8 +94,9 @@ import { useRef, useState } from 'react';
 import {
   informativeVariant, isVariantAvailable, lineKey, optionCountLabel, requiresVariantChoice, shownVariant, variantAxis, variantList,
 } from '../lib/lines.js';
-import { addedWithTax, moneyWithTax } from '../lib/priceTax.js';
-import { PRICE_FAILED_SENTENCE, pctText, priceDidNotLoad, priceLabel, tierName, variantPriceRange } from '../lib/pricing.js';
+import { addedWithTax } from '../lib/priceTax.js';
+import { PRICE_FAILED_SENTENCE, finalUnit, pctText, presentMoney, presentRange, priceDidNotLoad, priceLabel, tierName, variantPriceRange } from '../lib/pricing.js';
+import { LOCAL_EXCISE_NOTE, showsExciseNote, taxKind } from '../lib/stateExcise.js';
 import { CHECKING_ACCOUNT_TEXT, PRICES_NEED_PROFILE, PRICE_LOCK, accountStatus } from '../lib/accountStatus.js';
 import { brandLabel, catLabel, formatMoney, photoAlt } from '../lib/format.js';
 import { SIZES, zoomPicture, zoomSizes } from '../lib/images.js';
@@ -264,8 +265,8 @@ export function ProductPage({
   if (isApprovedBuyer) {
     const pending = choiceRequired && !selected;
     shown = pending
-      ? variantPriceRange(variants.filter(available).map(v => priceOf(p.id, v)))
-      : { unit: priceOf(p.id, selected), from: false };
+      ? presentRange(p, variants.filter(available).map(v => [v, priceOf(p.id, v)]))
+      : { unit: finalUnit(priceOf(p.id, selected), p, selected), from: false, text: presentMoney(priceOf(p.id, selected), p, selected) };
     if (shown.unit != null && !shown.from) {
       const lists = pending ? variantPriceRange(variants.filter(available).map(v => listOf(p.id, v))) : { unit: listOf(p.id, selected), from: false };
       list = lists.from ? null : lists.unit;
@@ -382,7 +383,9 @@ export function ProductPage({
     // A line already near the limit takes only what fits (AW-013).
     const count = added.capped ? Math.max(0, added.qty - qty) : desiredQty;
     const text = count > 0
-      ? addedWithTax(`Added ${count.toLocaleString('en-US')} × ${what} to your ${target}.`, p)
+      ? (taxKind(p, selected) === 'amount'
+        ? `Added ${count.toLocaleString('en-US')} × ${what} to your ${target}.`
+        : addedWithTax(`Added ${count.toLocaleString('en-US')} × ${what} to your ${target}.`, p))
       : `Your ${target} already has ${added.qty.toLocaleString('en-US')} × ${what}.`;
     showToast({ text: added.capped ? `${text} ${maxPerLineText()}` : text, action: { id: 'open-cart', label: BASKET.view } });
     setDesiredQty(1);
@@ -401,9 +404,9 @@ export function ProductPage({
     <div key="price" className={lockedPrice ? 'pd-price is-locked' : 'pd-price'}>
       {lockedPrice || (
         <>
-          <b>{moneyWithTax(priceLabel(shown.unit, pricesStatus, { from: shown.from }), p)}</b>
+          <b>{shown.unit != null ? shown.text : priceLabel(null, pricesStatus)}</b>
           {tierCaption ? <span>{tierCaption}</span> : null}
-          {showSaving && <span className="pd-save">list <s>{formatMoney(list)}</s> · you save <strong>{pctText(discountPct)}</strong></span>}
+          {showSaving && <span className="pd-save">list <s>{formatMoney(finalUnit(list, p, selected))}</s> · you save <strong>{pctText(discountPct)}</strong></span>}
         </>
       )}
     </div>
@@ -425,6 +428,9 @@ export function ProductPage({
   const priceOrNone = noneAvailable
     ? <div key="price" className="pd-price is-locked pd-cant-order"><p>{CANT_ORDER_TEXT} <CallOrEmail after=" to ask about it." /></p></div>
     : priceSlot;
+  const exciseNote = isApprovedBuyer && shown.unit != null && showsExciseNote(p, selected)
+    ? <p className="excise-note pd-excise-note">{LOCAL_EXCISE_NOTE}</p>
+    : null;
   // The price leads on a desktop and follows the add row in the compact
   // layout (AW-150).
   const priceFirst = !compact || noneAvailable;
@@ -498,9 +504,11 @@ export function ProductPage({
               desktop, the add row first in the compact layout (AW-150);
               or the one sentence when nothing can be ordered (NEW-052). */}
           {priceFirst && priceOrNone}
+          {priceFirst && exciseNote}
           {addBlock}
           {inCartNote}
           {!priceFirst && priceOrNone}
+          {!priceFirst && exciseNote}
           {/* The description and the flavor note after the price and the add
               row, so those are in the first screen (AW-163). Staff can show
               no description (AW-023, "Show no description"): then neither the

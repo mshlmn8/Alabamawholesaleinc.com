@@ -24,8 +24,9 @@ import { BASKET } from '../../data/terms.js';
 import { linesFromOrder } from '../../lib/lines.js';
 import { formatMoney } from '../../lib/format.js';
 import { taxableOrderLine } from '../../lib/priceTaxCatalog.js';
-import { moneyWithTax, priceAddsTax } from '../../lib/priceTax.js';
-import { lineTotal } from '../../lib/pricing.js';
+import { moneyWithTax } from '../../lib/priceTax.js';
+import { presentLineTotal, toCents, totalLabel } from '../../lib/pricing.js';
+import { taxKind } from '../../lib/stateExcise.js';
 import { announce } from '../../lib/announce.js';
 import { REQUEST_TIMEOUT_MS, isOffline, isTimeoutError, timeoutSignal } from '../../lib/network.js';
 import { useOnlineStatus } from '../../lib/useOnlineStatus.js';
@@ -42,6 +43,41 @@ const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
 // Typing in the order-number box filters after a short pause (Enter at once).
 const SEARCH_DELAY_MS = 350;
 const PRICE_PENDING = 'Price on confirmation';
+
+// An order line keeps its product id. When the bundled catalog says that id
+// is taxed, the stand-in supplies the department the tax check reads.
+function orderLineProduct(item) {
+  const standIn = taxableOrderLine(item);
+  if (!standIn || standIn === item) return item;
+  return { ...item, ...standIn, product_id: item.product_id, productId: item.productId ?? item.product_id };
+}
+
+// The figure on the card. When the saved subtotal is the wholesale sum of
+// the lines, the buyer sees that sum plus the state excise. Otherwise the
+// saved subtotal stays, with "+ tax" when a line is taxed.
+function orderFigure(order, items) {
+  if (order.subtotal == null) return PRICE_PENDING;
+  const complete = items.length > 0 && items.every((it) => toCents(it.unit_price) != null);
+  const merchandise = complete
+    ? items.reduce((sum, it) => sum + toCents(it.unit_price) * Math.round(Number(it.qty) || 0), 0)
+    : null;
+  if (merchandise != null && merchandise === toCents(order.subtotal)) {
+    return totalLabel(items.map((it) => {
+      const product = orderLineProduct(it);
+      return {
+        price: it.unit_price,
+        qty: it.qty,
+        variant: it.variant,
+        productId: it.product_id ?? it.productId,
+        name: it.product_name,
+        cat: product.cat,
+        sub: product.sub,
+      };
+    }), order.subtotal, 'ready');
+  }
+  const taxed = items.some((it) => taxKind(orderLineProduct(it), it.variant) !== 'none');
+  return taxed ? moneyWithTax(formatMoney(order.subtotal), { cat: 'TOBACCO' }) : formatMoney(order.subtotal);
+}
 const NO_MATCH = 'No orders match';
 const NO_ORDERS = 'No orders yet';
 
@@ -306,8 +342,7 @@ function OrderCard({ order: o, headingId, onReorder, onOpenCart, note, noteHasLi
   const items = o.order_items || [];
   const shown = open ? items : items.slice(0, ITEMS_SHOWN);
   const listId = `${headingId}-items`;
-  const addsTax = items.some((it) => priceAddsTax(taxableOrderLine(it)));
-  const facts = [placedDate(o.created_at), plural(o.total_units ?? 0, 'unit'), o.subtotal != null ? moneyWithTax(formatMoney(o.subtotal), addsTax ? { cat: 'TOBACCO' } : null) : PRICE_PENDING]
+  const facts = [placedDate(o.created_at), plural(o.total_units ?? 0, 'unit'), orderFigure(o, items)]
     .filter(Boolean).join(' · ');
   const delivery = [shipLine(o), requestedDate(o)].filter(Boolean).join(' · ');
   return (
@@ -333,7 +368,7 @@ function OrderCard({ order: o, headingId, onReorder, onOpenCart, note, noteHasLi
         {shown.map((it) => (
           <li key={it.id}>
             <span>{`${it.qty} × ${it.product_name}`}</span>
-            <span className={`line-total${it.unit_price == null ? ' is-pending' : ''}`}>{it.unit_price != null ? moneyWithTax(formatMoney(lineTotal(it.unit_price, it.qty)), taxableOrderLine(it)) : PRICE_PENDING}</span>
+            <span className={`line-total${it.unit_price == null ? ' is-pending' : ''}`}>{it.unit_price != null ? presentLineTotal(it.unit_price, orderLineProduct(it), it.qty, it.variant) : PRICE_PENDING}</span>
           </li>
         ))}
       </ul>

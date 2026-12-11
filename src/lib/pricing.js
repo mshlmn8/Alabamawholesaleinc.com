@@ -7,12 +7,14 @@
 // does. This module is the adapter over it; src/lib/prices.jsx loads it for
 // the signed-in account (usePrices()).
 //
-// Money is added up in whole cents, so "each" x quantity on screen is always
-// the line the server saves, and the estimate is the saved subtotal (AW-077).
+// Money is added up in whole cents, so "each" x quantity on screen is the
+// same line the server saves (AW-077). The order saves the wholesale
+// subtotal. The price a buyer reads adds the flat state excise on top.
 
 import { formatMoney } from './format.js';
 import { variantSlug } from './lines.js';
-import { moneyWithTax, priceAddsTax } from './priceTax.js';
+import { moneyWithTax } from './priceTax.js';
+import { stateExciseCents, taxKind } from './stateExcise.js';
 
 // "No such function": the live database before 20261009100000 has no
 // my_prices(). PostgREST answers PGRST202; Postgres itself says 42883.
@@ -50,6 +52,47 @@ export function lineTotal(unit, qty) {
   const cents = toCents(unit);
   if (cents == null) return null;
   return fromCents(cents * Math.round(Number(qty) || 0));
+}
+
+// The wholesale unit plus the state excise for that item. The amount is
+// null when the unit has no price. City and county excise is not included.
+export function finalUnit(unit, product, variant = null) {
+  const cents = toCents(unit);
+  if (cents == null) return null;
+  const extra = stateExciseCents(product, variant);
+  return extra == null ? fromCents(cents) : fromCents(cents + extra);
+}
+
+// A price the buyer reads. `unit` is the wholesale price, before state excise.
+export function presentMoney(unit, product, variant = null, { from = false, each = false } = {}) {
+  const final = finalUnit(unit, product, variant);
+  if (final == null) return '';
+  let text = formatMoney(final);
+  if (from) text = `From ${text}`;
+  else if (each) text = `${text} each`;
+  if (taxKind(product, variant) !== 'mark') return text;
+  return text.endsWith(' + tax') ? text : `${text} + tax`;
+}
+
+// "From" the lowest final price when the variants differ. `pairs` are
+// [variant label, wholesale unit].
+export function presentRange(product, pairs) {
+  const list = pairs || [];
+  const range = variantPriceRange(list.map(([variant, unit]) => finalUnit(unit, product, variant)));
+  if (range.unit == null) return { unit: null, from: false, text: '' };
+  const mark = list.some(([variant]) => taxKind(product, variant) === 'mark')
+    && list.every(([variant]) => taxKind(product, variant) !== 'amount');
+  const text = `${range.from ? `From ${formatMoney(range.unit)}` : formatMoney(range.unit)}${mark ? ' + tax' : ''}`;
+  return { ...range, text };
+}
+
+// A line's total the buyer reads: wholesale plus state excise, times the
+// quantity. "+ tax" stays when the item is taxed and the file has no amount.
+export function presentLineTotal(unit, product, qty, variant = product?.variant ?? null) {
+  const total = lineTotal(finalUnit(unit, product, variant), qty);
+  if (total == null) return '';
+  const text = formatMoney(total);
+  return taxKind(product, variant) === 'mark' ? `${text} + tax` : text;
 }
 
 // The sum of the priced lines ({ price, qty }), in cents. Unpriced lines
@@ -237,16 +280,24 @@ export function tierPriceNote(priceTier) {
 // counts toward it (one that can be ordered as it stands: not waiting for
 // its variant, AW-103) has a price yet, it says why instead of showing $0.00;
 // with no such line at all it is a dash (NEW-063), never $0.00.
-// The figure is the merchandise subtotal the order saves. Tobacco and vape
-// lines add "+ tax" after it: that tax is not inside the figure.
+// The figure adds the state excise onto each taxed unit. The order still
+// saves the wholesale subtotal. A taxed item with no amount in the file
+// keeps "+ tax" after the figure.
 export const NO_TOTAL = '—';
 export function totalLabel(items, total, status) {
   const orderable = (items || []).filter((it) => !it.unavailable && !it.needsVariant);
   if (!orderable.length) return NO_TOTAL;
   if (orderable.some((it) => it.price != null)) {
-    const money = formatMoney(total);
-    const addsTax = orderable.some((it) => it.price != null && priceAddsTax(it));
-    return addsTax ? moneyWithTax(money, { cat: 'TOBACCO' }) : money;
+    let cents = 0;
+    let mark = false;
+    for (const it of orderable) {
+      const unit = toCents(finalUnit(it.price, it, it.variant));
+      if (unit == null) continue;
+      cents += unit * Math.round(Number(it.qty) || 0);
+      if (taxKind(it, it.variant) === 'mark') mark = true;
+    }
+    const money = formatMoney(fromCents(cents));
+    return mark ? moneyWithTax(money, { cat: 'TOBACCO' }) : money;
   }
   if (status === 'loading') return 'Loading prices…';
   if (status === 'error') return 'Prices didn’t load';

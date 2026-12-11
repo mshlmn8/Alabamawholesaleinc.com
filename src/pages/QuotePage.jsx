@@ -110,6 +110,7 @@ import { PRICE_LOCK, TRADE_ACCOUNT_PANELS, orderGate } from '../lib/accountStatu
 import { QTY_RANGE_TEXT, isOrderableQty } from '../lib/quantity.js';
 import { formatMoneyShort } from '../lib/format.js';
 import { totalLabel } from '../lib/pricing.js';
+import { LOCAL_EXCISE_NOTE, showsExciseNote } from '../lib/stateExcise.js';
 import { Link, focusPageHeading, scrollToTop } from '../lib/router.js';
 import { DELIVERY_LABELS, buildReceipt } from '../lib/receipt.js';
 import { announce } from '../lib/announce.js';
@@ -701,6 +702,7 @@ export function QuotePage({
               </button>
             </div>
           )}
+          {showsExciseNote(items) && <p className="excise-note">{LOCAL_EXCISE_NOTE}</p>}
           {/* The buyer's way to the minimum and free delivery (AW-238), with
               "You can still submit this order." below the minimum while the
               button can be used (AW-076, NEW-059). The counts are under the

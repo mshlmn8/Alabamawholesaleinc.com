@@ -1162,6 +1162,7 @@ button.filter-signin span { color: var(--link-color); font-weight: 600; text-dec
 /* The flavor note follows the description, before the fine print (AW-163). */
 .pd-info .pd-flavor-note { margin: 8px 0; }
 .pd-price { margin: 16px 0; padding: 14px 0; border-block: 1px solid var(--line); }
+.pd-excise-note { margin: 8px 0 0; }
 .pd-price b { font: 700 2.125rem/1 var(--display); color: var(--purple); }
 .pd-price span { display: block; font-size: var(--text-xs); letter-spacing: var(--track-label); color: var(--muted); text-transform: uppercase; margin-top: 6px; }
 /* The tier, the list price and the saving, then the SKU (AW-265). */
@@ -1962,7 +1963,7 @@ input[type=search]::-webkit-search-cancel-button { -webkit-appearance: none; }
 .drawer-total { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 4px 12px; font-size: var(--text-base); font-weight: 700; color: var(--purple); margin-bottom: 12px; }
 .drawer-total-note { flex: 1 1 auto; text-align: right; font-size: var(--text-sm); font-weight: 600; color: var(--muted); }
 /* Lines left out of the estimated total, under it (AW-103). */
-.total-note { margin: -6px 0 12px; font-size: var(--text-sm); line-height: 1.5; color: var(--muted); }
+.total-note, .excise-note { margin: -6px 0 12px; font-size: var(--text-sm); line-height: 1.5; color: var(--muted); }
 .drawer-signin { display: flex; margin: 8px auto 0; }
 .drawer-fine { border-top: 0; margin-top: 12px; padding-top: 0; }
 /* The cart's summary (AW-238): lines and units, then the approved buyer's

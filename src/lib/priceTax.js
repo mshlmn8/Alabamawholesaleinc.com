@@ -1,8 +1,8 @@
-// Tobacco and vape prices are the merchandise price. Tax is extra: a real
-// price shows "+ tax", and that tax is added after the price in the cart, at
-// checkout, and on the order. The catalog has no single rate (Alabama tax
-// differs by the product), so the amount is not folded into the unit price
-// or the subtotal the order saves.
+// Alabama state excise is a flat dollar amount per unit, from the office tax
+// file (src/lib/stateExcise.js). A product in that file shows wholesale plus
+// that amount. "+ tax" remains only when an item is taxed and the file has
+// no amount. Sales tax is not added. The order still saves the wholesale
+// subtotal, so the office software is the one that charges the excise.
 
 export const TAX_MARK = '+ tax';
 

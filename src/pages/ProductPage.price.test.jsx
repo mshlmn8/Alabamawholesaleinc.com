@@ -4,6 +4,7 @@
 // test values.
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
+import { LOCAL_EXCISE_NOTE } from '../lib/stateExcise.js';
 import { ProductPage } from './ProductPage.jsx';
 
 vi.mock('../lib/announce.js', async (importOriginal) => ({ ...(await importOriginal()), announce: vi.fn() }));
@@ -23,6 +24,13 @@ const qtyNote = () => document.querySelector('.pd-line-total')?.textContent ?? n
 const qtyInput = () => screen.getByRole('group', { name: 'Quantity to add' }).querySelector('input');
 
 describe('ProductPage price context (AW-265)', () => {
+  it('names the local excise once under a taxed price, and not on grocery', () => {
+    const view = render(page(KITE, approved()));
+    expect(document.querySelector('.excise-note').textContent).toBe(LOCAL_EXCISE_NOTE);
+    view.rerender(page(SNICKERS, approved()));
+    expect(document.querySelector('.excise-note')).toBeNull();
+  });
+
   it('names the tier, strikes through the list price and says what is saved', () => {
     render(page(KITE, approved()));
     expect(lines()).toEqual(['$32.35 + tax', 'Silver price', 'list $34.05 · you save 5%']);

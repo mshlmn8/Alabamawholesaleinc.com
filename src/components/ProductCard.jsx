@@ -68,8 +68,9 @@ import { useEffect, useId, useRef, useState } from 'react';
 import {
   isVariantAvailable, lineKey, optionCountLabel, parseLineKey, requiresVariantChoice, variantList,
 } from '../lib/lines.js';
-import { addedWithTax, moneyWithTax } from '../lib/priceTax.js';
-import { PRICE_FAILED_SENTENCE, priceDidNotLoad, priceLabel, variantPriceRange } from '../lib/pricing.js';
+import { addedWithTax } from '../lib/priceTax.js';
+import { PRICE_FAILED_SENTENCE, presentMoney, presentRange, priceDidNotLoad, priceLabel } from '../lib/pricing.js';
+import { taxKind } from '../lib/stateExcise.js';
 import { PRICE_LOCK, accountStatus } from '../lib/accountStatus.js';
 import { SIZES } from '../lib/images.js';
 import { Link } from '../lib/router.js';
@@ -135,8 +136,8 @@ export function ProductCard({
   let shown = { unit: null, from: false };
   if (isApprovedBuyer) {
     shown = choiceRequired
-      ? variantPriceRange(variants.filter(v => isVariantAvailable(p, v)).map(v => priceOf(p.id, v)))
-      : { unit: priceOf(p.id, onlyVariant), from: false };
+      ? presentRange(p, variants.filter(v => isVariantAvailable(p, v)).map(v => [v, priceOf(p.id, v)]))
+      : { unit: priceOf(p.id, onlyVariant), from: false, text: presentMoney(priceOf(p.id, onlyVariant), p, onlyVariant) };
   }
   const target = BASKET.noun;
   const lockText = isApprovedBuyer ? '' : cardLockText(profile, account);
@@ -166,7 +167,8 @@ export function ProductCard({
     }
     setAdds(n => n + 1);
     // Seen and heard once; the stepper announces its own steps.
-    showToast({ text: addedWithTax(`Added ${p.name} to your ${target}.`, p), action: { id: 'open-cart', label: BASKET.view } });
+    const addedText = `Added ${p.name} to your ${target}.`;
+    showToast({ text: taxKind(p, onlyVariant) === 'amount' ? addedText : addedWithTax(addedText, p), action: { id: 'open-cart', label: BASKET.view } });
   };
   const remove = () => {
     pendingFocus.current = 'add';
@@ -203,7 +205,7 @@ export function ProductCard({
           <span className="card-price-failed">{PRICE_FAILED_SENTENCE}</span>
         ) : isApprovedBuyer ? (
           <span className="card-price">
-            <b>{moneyWithTax(priceLabel(shown.unit, pricesStatus, { from: shown.from }), p)}</b>
+            <b>{shown.unit != null ? (shown.text || presentMoney(shown.unit, p, onlyVariant, { from: shown.from })) : priceLabel(null, pricesStatus)}</b>
           </span>
         ) : (
           // Its line stays while the account loads, so the rows of a grid

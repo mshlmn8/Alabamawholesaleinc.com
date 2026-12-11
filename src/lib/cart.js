@@ -11,7 +11,7 @@ import { ALL_PRODUCTS as BUNDLED_PRODUCTS } from '../data/products.js';
 import {
   canonicalVariant, isVariantAvailable, lineKey, parseLineKey, requiresVariantChoice, normalizeCart, normalizeOrder, resolveCartItems,
 } from './lines.js';
-import { sumLines, variantPriceRange } from './pricing.js';
+import { finalUnit, sumLines, variantPriceRange } from './pricing.js';
 import { formatMoney } from './format.js';
 import { MAX_QTY, addableQty, clampQty } from './quantity.js';
 import {
@@ -122,7 +122,7 @@ export const priceCartItems = (cart, products, priceOf = NO_PRICES, options) =>
     ...item,
     price: item.unavailable ? null : (priceOf(item.productId, item.variant) ?? null),
     ...(item.needsVariant
-      ? { variantPrice: variantPriceRange((item.variants || []).filter((v) => v.available).map((v) => priceOf(item.productId, v.label))) }
+      ? { variantPrice: variantPriceRange((item.variants || []).filter((v) => v.available).map((v) => finalUnit(priceOf(item.productId, v.label), item, v.label))) }
       : {}),
   }));
 

@@ -32,6 +32,7 @@ import { BASKET, cartDeviceNote } from '../data/terms.js';
 import { announce } from '../lib/announce.js';
 import { LINE_CONTROL, focusLineSoon, keepFocusNear, neighbourKey } from '../lib/focus.js';
 import { totalLabel } from '../lib/pricing.js';
+import { LOCAL_EXCISE_NOTE, showsExciseNote } from '../lib/stateExcise.js';
 import { variantExcludedText } from '../lib/cart.js';
 import { Link, focusPageHeading } from '../lib/router.js';
 import { MOBILE_QUERY, useMediaQuery } from '../lib/useMediaQuery.js';
@@ -125,6 +126,7 @@ export function CartDrawer({
               : <span className="drawer-total-note">{note}</span>}
           </div>}
           {excluded && <p className="total-note">{excluded}</p>}
+          {isApprovedBuyer && showsExciseNote(items) && <p className="excise-note">{LOCAL_EXCISE_NOTE}</p>}
           {items.length > 0 && isSuspended && (
             <p className="notice drawer-paused">Ordering is paused on this account. <CallOrEmail after=" and a trade rep will help you sort it out." /></p>
           )}
