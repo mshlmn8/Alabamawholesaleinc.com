@@ -69,6 +69,7 @@ import {
   isVariantAvailable, lineKey, optionCountLabel, parseLineKey, requiresVariantChoice, variantList,
 } from '../lib/lines.js';
 import { addedWithTax } from '../lib/priceTax.js';
+import { accountShipTo, cityExciseCents, cityExciseLabel, sharedCityExciseCents } from '../lib/cityVaporTax.js';
 import { PRICE_FAILED_SENTENCE, presentMoney, presentRange, priceDidNotLoad, priceLabel } from '../lib/pricing.js';
 import { taxKind } from '../lib/stateExcise.js';
 import { PRICE_LOCK, accountStatus } from '../lib/accountStatus.js';
@@ -139,6 +140,12 @@ export function ProductCard({
       ? presentRange(p, variants.filter(v => isVariantAvailable(p, v)).map(v => [v, priceOf(p.id, v)]))
       : { unit: priceOf(p.id, onlyVariant), from: false, text: presentMoney(priceOf(p.id, onlyVariant), p, onlyVariant) };
   }
+  const cityCents = isApprovedBuyer && shown.unit != null && !soldOut
+    ? (choiceRequired
+      ? sharedCityExciseCents(p, variants.filter(v => isVariantAvailable(p, v)), accountShipTo(profile))
+      : cityExciseCents(p, onlyVariant, accountShipTo(profile)))
+    : null;
+  const cityLabel = cityExciseLabel(cityCents);
   const target = BASKET.noun;
   const lockText = isApprovedBuyer ? '' : cardLockText(profile, account);
   // Where focus goes once the control has changed: 'input' or 'plus' (the
@@ -206,6 +213,7 @@ export function ProductCard({
         ) : isApprovedBuyer ? (
           <span className="card-price">
             <b>{shown.unit != null ? (shown.text || presentMoney(shown.unit, p, onlyVariant, { from: shown.from })) : priceLabel(null, pricesStatus)}</b>
+            {cityLabel && <span className="city-excise">{cityLabel}</span>}
           </span>
         ) : (
           // Its line stays while the account loads, so the rows of a grid

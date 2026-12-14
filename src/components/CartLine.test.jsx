@@ -2,6 +2,8 @@
 import { useState } from 'react';
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { formatMoney } from '../lib/format.js';
+import { stateExciseCents } from '../lib/stateExcise.js';
 import { CartLine } from './CartLine.jsx';
 
 const item = { lineKey: '14', productId: 14, variant: null, needsVariant: false, name: 'Kite', sku: 'AW-KITE', cat: 'TOBACCO', qty: 40, img: null, price: 12.34 };
@@ -15,6 +17,17 @@ const detailLine = (text) => screen.getByText((_, el) => el.matches('.info > sma
 afterEach(() => vi.useRealTimers());
 
 describe('CartLine', () => {
+  it('shows city excise beside the state price for a Jasper ship-to', () => {
+    const vape = {
+      lineKey: '632', productId: 632, variant: null, needsVariant: false, name: 'Pod Salt', sku: '632',
+      cat: 'NOVELTIES', sub: 'Vape Pods', qty: 3, img: null, price: 10,
+    };
+    const state = stateExciseCents(vape);
+    renderLine({ item: vape, layout: 'checkout', showPrice: true, shipTo: { city: 'Jasper', state: 'AL' }, ...handlers() });
+    expect(document.querySelector('.line-total').textContent).toBe(formatMoney((10 + state / 100) * 3));
+    expect(document.querySelector('.city-excise').textContent).toBe(`City excise ${formatMoney(state / 100)} each · ${formatMoney((state * 3) / 100)}`);
+  });
+
   it('drawer layout: "each" price after the SKU and a line total (AW-103)', () => {
     const h = handlers();
     renderLine({ item, layout: 'drawer', showPrice: true, ...h });

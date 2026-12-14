@@ -4,13 +4,17 @@
 // test values.
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
-import { LOCAL_EXCISE_NOTE } from '../lib/stateExcise.js';
+import { formatMoney } from '../lib/format.js';
+import { presentMoney } from '../lib/pricing.js';
+import { LOCAL_EXCISE_NOTE, stateExciseCents } from '../lib/stateExcise.js';
 import { ProductPage } from './ProductPage.jsx';
 
 vi.mock('../lib/announce.js', async (importOriginal) => ({ ...(await importOriginal()), announce: vi.fn() }));
 
 const SNICKERS = { id: 162, sku: 'AW-SNICKERS', name: 'Snickers bars', brand: 'Snickers', cat: 'CANDIES', sub: 'Chocolate Bars', variants: ['Regular', 'King size'], variantAxis: 'Variety' };
 const KITE = { id: 14, sku: 'AW-KITE', name: 'Kite cigarette tobacco', brand: 'Kite', cat: 'TOBACCO', sub: 'Cigarettes', variants: [] };
+const VAPE = { id: 632, sku: '632', name: 'Pod Salt', brand: 'Pod Salt', cat: 'NOVELTIES', sub: 'Vape Pods', variants: [] };
+const gadsden = { id: 'a', status: 'approved', store_city: 'Gadsden', state: 'AL' };
 const SILVER = { tier: 'silver', label: 'Silver (5% off)', discountPct: 5 };
 const approved = (props) => ({
   profile: { id: 'a', status: 'approved' }, isApprovedBuyer: true, pricesStatus: 'ready', priceTier: SILVER,
@@ -24,6 +28,22 @@ const qtyNote = () => document.querySelector('.pd-line-total')?.textContent ?? n
 const qtyInput = () => screen.getByRole('group', { name: 'Quantity to add' }).querySelector('input');
 
 describe('ProductPage price context (AW-265)', () => {
+  it('shows a city excise line equal to the state amount for a Gadsden ship-to', () => {
+    const state = stateExciseCents(VAPE);
+    const view = render(page(VAPE, approved({ profile: gadsden })));
+    const price = document.querySelector('.pd-price b').textContent;
+    expect(price).toBe(presentMoney(32.35, VAPE));
+    expect(price).not.toBe(presentMoney(32.35 + state / 100, VAPE));
+    expect(document.querySelector('.city-excise').textContent).toBe(`City excise ${formatMoney(state / 100)}`);
+    expect(document.querySelector('.excise-note')).toBeNull();
+    view.rerender(page(VAPE, approved({ profile: { ...gadsden, store_city: 'Birmingham' } })));
+    expect(document.querySelector('.city-excise')).toBeNull();
+    expect(document.querySelector('.pd-price b').textContent).toBe(price);
+    expect(document.querySelector('.excise-note').textContent).toBe(LOCAL_EXCISE_NOTE);
+    view.rerender(page(KITE, approved({ profile: gadsden })));
+    expect(document.querySelector('.city-excise')).toBeNull();
+  });
+
   it('names the local excise once under a taxed price, and not on grocery', () => {
     const view = render(page(KITE, approved()));
     expect(document.querySelector('.excise-note').textContent).toBe(LOCAL_EXCISE_NOTE);

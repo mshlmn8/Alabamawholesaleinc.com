@@ -52,6 +52,7 @@ import { announce } from '../lib/announce.js';
 import { shownVariant } from '../lib/lines.js';
 import { focusLineSoon } from '../lib/focus.js';
 import { formatMoney } from '../lib/format.js';
+import { cityExciseCents, cityExciseLabel } from '../lib/cityVaporTax.js';
 import { presentLineTotal, presentMoney, priceLabel } from '../lib/pricing.js';
 import { taxKind } from '../lib/stateExcise.js';
 import { Link } from '../lib/router.js';
@@ -100,7 +101,7 @@ function variantPriceText(range, item) {
   return taxKind(item) === 'mark' ? `${figure} + tax` : figure;
 }
 
-export function CartLine({ item: it, layout = 'drawer', showPrice, pricesStatus = 'ready', onSetQty, onRemove, onChoose, onChooseVariant }) {
+export function CartLine({ item: it, layout = 'drawer', showPrice, pricesStatus = 'ready', shipTo = null, onSetQty, onRemove, onChoose, onChooseVariant }) {
   const checkout = layout === 'checkout';
   const gone = !!it.unavailable;
   const priced = showPrice && it.price != null && !gone;
@@ -117,6 +118,7 @@ export function CartLine({ item: it, layout = 'drawer', showPrice, pricesStatus 
   if (gone) detail = [`Quantity ${it.qty}`, checkout ? '' : 'No longer available'];
   else if (it.needsVariant) detail = [showPrice ? variantPriceText(it.variantPrice, it) : ''];
   else detail = [priced ? presentMoney(it.price, it, it.variant, { each: true }) : noPrice];
+  const cityLabel = priced && !it.needsVariant ? cityExciseLabel(cityExciseCents(it, it.variant, shipTo), it.qty) : '';
   return (
     <li className={className} data-line-key={it.lineKey}>
       {/* No photo yet: the picture mark (AW-029). A product no catalog knows gets an empty tile. */}
@@ -126,6 +128,7 @@ export function CartLine({ item: it, layout = 'drawer', showPrice, pricesStatus 
       <span className="info">
         {linked ? <Link className="line-name" to={productPage} onClick={onChoose}>{it.name}</Link> : <b>{it.name}</b>}
         <small><TextParts parts={detail.filter(Boolean)} /></small>
+        {cityLabel && <small className="city-excise">{cityLabel}</small>}
         {it.needsVariant && <small>{`${it.qty} ${it.qty === 1 ? 'unit' : 'units'} · choose a ${noun}`}</small>}
         {checkout && gone && <small className="line-flag">No longer available. Remove it to continue.</small>}
       </span>

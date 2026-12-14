@@ -1,7 +1,9 @@
 // Alabama state excise is a flat dollar amount per wholesale unit, from the
 // office tax file, matched to each product's item number. Sales tax is not
-// added: these customers buy for resale. City and county excise is not in
-// the file, so the price includes the state amount only.
+// added: these customers buy for resale. City vapor excise is not in the
+// file. Gadsden, Jasper, and Oxford show an equal city line beside this
+// state amount (src/lib/cityVaporTax.js). The price includes the state
+// amount only.
 //
 // src/data/stateExcise.json holds cents by product id. A variant key
 // ("625:10-count-light-flav") is used when that flavor's item is taxed

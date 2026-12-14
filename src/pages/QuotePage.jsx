@@ -108,6 +108,7 @@ import { cartChanges, describeCartChanges, variantExcludedText } from '../lib/ca
 import { cartCounts, countsLabel, deliveryProgress, meterReady } from '../lib/cartSummary.js';
 import { PRICE_LOCK, TRADE_ACCOUNT_PANELS, orderGate } from '../lib/accountStatus.js';
 import { QTY_RANGE_TEXT, isOrderableQty } from '../lib/quantity.js';
+import { checkoutShipTo, cityExciseTotalLabel } from '../lib/cityVaporTax.js';
 import { formatMoneyShort } from '../lib/format.js';
 import { totalLabel } from '../lib/pricing.js';
 import { LOCAL_EXCISE_NOTE, showsExciseNote } from '../lib/stateExcise.js';
@@ -328,6 +329,8 @@ export function QuotePage({
   const excluded = isApprovedBuyer ? variantExcludedText(items, pricesStatus) : '';
   const invalidQty = orderable.some(it => !isOrderableQty(it.qty));
   const willCall = data.delivery === 'willcall';
+  const cityPlace = isApprovedBuyer ? checkoutShipTo(data) : null;
+  const cityTotal = cityExciseTotalLabel(items, cityPlace);
   const minDate = todayInBirmingham();
   // The approved buyer's meter asks for the rest of the minimum (AW-283): only
   // when every line has a price (meterReady, as CartSummary decides; not
@@ -593,7 +596,7 @@ export function QuotePage({
           <fieldset className="checkout-fieldset" disabled={sending}>
           <ul className="checkout-lines" aria-label={BASKET.items} ref={linesRef}>
             {items.map(it => (
-              <CartLine key={it.lineKey} item={it} layout="checkout" showPrice={isApprovedBuyer} pricesStatus={pricesStatus}
+              <CartLine key={it.lineKey} item={it} layout="checkout" showPrice={isApprovedBuyer} pricesStatus={pricesStatus} shipTo={cityPlace}
                         onSetQty={(n) => setLine(it.lineKey, n)} onChooseVariant={chooseVariant}
                         onRemove={() => removeItem(it)} />
             ))}
@@ -691,6 +694,7 @@ export function QuotePage({
             <span>{`Estimated total · ${totalUnits} ${totalUnits === 1 ? 'unit' : 'units'}`}</span>
             <span>{totalLabel(items, total, pricesStatus)}</span>
           </div>
+          {cityTotal && <div className="drawer-total city-excise-total"><span>City excise</span><span>{cityTotal}</span></div>}
           {excluded && <p className="total-note">{excluded}</p>}
           {/* The buyer's prices didn't load (NEW-010): load them again here,
               beside the total they make. It stays enabled while they load,
