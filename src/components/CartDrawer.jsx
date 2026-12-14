@@ -31,6 +31,7 @@ import { useEffect, useRef } from 'react';
 import { BASKET, cartDeviceNote } from '../data/terms.js';
 import { announce } from '../lib/announce.js';
 import { LINE_CONTROL, focusLineSoon, keepFocusNear, neighbourKey } from '../lib/focus.js';
+import { accountShipTo, cityExciseTotalLabel } from '../lib/cityVaporTax.js';
 import { totalLabel } from '../lib/pricing.js';
 import { LOCAL_EXCISE_NOTE, showsExciseNote } from '../lib/stateExcise.js';
 import { variantExcludedText } from '../lib/cart.js';
@@ -86,6 +87,8 @@ export function CartDrawer({
   if (isSuspended) note = 'Account on hold';
   // The card's and checkout's words for it (accountStatus.js PRICE_LOCK).
   else if (pendingBuyer) note = PRICE_LOCK.pending.short;
+  const shipTo = isApprovedBuyer ? accountShipTo(profile) : null;
+  const cityTotal = cityExciseTotalLabel(items, shipTo);
   const summary = items.length > 0 && (
     <CartSummary items={items} total={total} isApprovedBuyer={isApprovedBuyer} isSuspended={isSuspended} pricesStatus={pricesStatus} />
   );
@@ -108,7 +111,7 @@ export function CartDrawer({
           {items.length > 0 && (
             <ul className="drawer-lines" aria-label={basket.items} ref={listRef}>
               {items.map(it => (
-                <CartLine key={it.lineKey} item={it} layout="drawer" showPrice={isApprovedBuyer} pricesStatus={pricesStatus}
+                <CartLine key={it.lineKey} item={it} layout="drawer" showPrice={isApprovedBuyer} pricesStatus={pricesStatus} shipTo={shipTo}
                           onSetQty={(n) => setLine(it.lineKey, n)} onChooseVariant={chooseVariant}
                           onRemove={(event) => remove(it, event)} onChoose={onClose} />
               ))}
@@ -125,6 +128,7 @@ export function CartDrawer({
               ? <span>{totalLabel(items, total, pricesStatus)}</span>
               : <span className="drawer-total-note">{note}</span>}
           </div>}
+          {cityTotal && <div className="drawer-total city-excise-total"><span>City excise</span><span>{cityTotal}</span></div>}
           {excluded && <p className="total-note">{excluded}</p>}
           {isApprovedBuyer && showsExciseNote(items) && <p className="excise-note">{LOCAL_EXCISE_NOTE}</p>}
           {items.length > 0 && isSuspended && (

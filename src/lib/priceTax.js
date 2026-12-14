@@ -24,6 +24,16 @@ function isNicotineVape(name, sub) {
   return true;
 }
 
+// Consumable nicotine vapor: disposables, pods, and vape juice. A cart line
+// names the flavor after " — ", which is not part of the product name.
+export function isConsumableVapor(product) {
+  if (!product) return false;
+  const raw = String(product.name || product.product_name || '');
+  const name = raw.split(' — ')[0];
+  const sub = String(product.sub || '');
+  return isNicotineVape(name, sub);
+}
+
 // The tobacco department, nicotine vapes, and hookah tobacco. Hemp, rolling
 // papers, cones, cigarette tubes, and nicotine pouches are not taxed. A
 // filtered cigar that was filed under tubes still is. Hookah charcoal is not.

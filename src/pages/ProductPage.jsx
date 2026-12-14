@@ -95,6 +95,7 @@ import {
   informativeVariant, isVariantAvailable, lineKey, optionCountLabel, requiresVariantChoice, shownVariant, variantAxis, variantList,
 } from '../lib/lines.js';
 import { addedWithTax } from '../lib/priceTax.js';
+import { accountShipTo, cityExciseCents, cityExciseLabel, sharedCityExciseCents } from '../lib/cityVaporTax.js';
 import { PRICE_FAILED_SENTENCE, finalUnit, pctText, presentMoney, presentRange, priceDidNotLoad, priceLabel, tierName, variantPriceRange } from '../lib/pricing.js';
 import { LOCAL_EXCISE_NOTE, showsExciseNote, taxKind } from '../lib/stateExcise.js';
 import { CHECKING_ACCOUNT_TEXT, PRICES_NEED_PROFILE, PRICE_LOCK, accountStatus } from '../lib/accountStatus.js';
@@ -428,7 +429,15 @@ export function ProductPage({
   const priceOrNone = noneAvailable
     ? <div key="price" className="pd-price is-locked pd-cant-order"><p>{CANT_ORDER_TEXT} <CallOrEmail after=" to ask about it." /></p></div>
     : priceSlot;
-  const exciseNote = isApprovedBuyer && shown.unit != null && showsExciseNote(p, selected)
+  const cityCents = isApprovedBuyer && shown.unit != null && !noneAvailable
+    ? ((choiceRequired && !selected)
+      ? sharedCityExciseCents(p, variants.filter(available), accountShipTo(profile))
+      : cityExciseCents(p, selected, accountShipTo(profile)))
+    : null;
+  const cityNote = cityCents != null
+    ? <p className="city-excise pd-city-excise">{cityExciseLabel(cityCents)}</p>
+    : null;
+  const exciseNote = isApprovedBuyer && shown.unit != null && showsExciseNote(p, selected) && cityNote == null
     ? <p className="excise-note pd-excise-note">{LOCAL_EXCISE_NOTE}</p>
     : null;
   // The price leads on a desktop and follows the add row in the compact
@@ -504,10 +513,12 @@ export function ProductPage({
               desktop, the add row first in the compact layout (AW-150);
               or the one sentence when nothing can be ordered (NEW-052). */}
           {priceFirst && priceOrNone}
+          {priceFirst && cityNote}
           {priceFirst && exciseNote}
           {addBlock}
           {inCartNote}
           {!priceFirst && priceOrNone}
+          {!priceFirst && cityNote}
           {!priceFirst && exciseNote}
           {/* The description and the flavor note after the price and the add
               row, so those are in the first screen (AW-163). Staff can show

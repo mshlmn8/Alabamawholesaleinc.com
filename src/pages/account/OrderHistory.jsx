@@ -25,6 +25,7 @@ import { linesFromOrder } from '../../lib/lines.js';
 import { formatMoney } from '../../lib/format.js';
 import { taxableOrderLine } from '../../lib/priceTaxCatalog.js';
 import { moneyWithTax } from '../../lib/priceTax.js';
+import { cityExciseCents, cityExciseLabel, cityExciseTotalLabel, orderShipTo } from '../../lib/cityVaporTax.js';
 import { presentLineTotal, toCents, totalLabel } from '../../lib/pricing.js';
 import { taxKind } from '../../lib/stateExcise.js';
 import { announce } from '../../lib/announce.js';
@@ -51,6 +52,25 @@ function orderLineProduct(item) {
   if (!standIn || standIn === item) return item;
   return { ...item, ...standIn, product_id: item.product_id, productId: item.productId ?? item.product_id };
 }
+
+// The catalog row supplies the department the city vapor check reads. The
+// order line keeps its own id, name, and variant.
+function cityLineProduct(item, products) {
+  const standIn = orderLineProduct(item);
+  const id = Number(item.product_id ?? item.productId);
+  const live = Number.isFinite(id) ? (products || []).find((p) => Number(p.id) === id) : null;
+  return {
+    ...standIn,
+    ...(live ? { name: live.name, sub: live.sub, cat: live.cat } : {}),
+    name: (live && live.name) || item.product_name || standIn.name,
+    id: item.product_id ?? item.productId ?? standIn.id,
+    productId: item.product_id ?? item.productId,
+    variant: item.variant,
+    qty: itQty(item),
+  };
+}
+
+const itQty = (item) => Math.round(Number(item?.qty) || 0);
 
 // The figure on the card. When the saved subtotal is the wholesale sum of
 // the lines, the buyer sees that sum plus the state excise. Otherwise the
@@ -318,7 +338,7 @@ export function OrderHistory({ userId, products = [], addLines, onOpenCart }) {
           <p className="result-note order-count">{loading ? 'Loading…' : countText(rows.length, total, { filtered })}</p>
           <div className="order-list" aria-busy={loading || undefined}>
             {rows.map((o) => (
-              <OrderCard key={o.id} order={o} headingId={`${uid}-order-${o.id}`} onReorder={reorder} onOpenCart={onOpenCart}
+              <OrderCard key={o.id} order={o} products={products} headingId={`${uid}-order-${o.id}`} onReorder={reorder} onOpenCart={onOpenCart}
                          note={reorderNote?.orderId === o.id ? reorderMessage(reorderNote, target) : null} noteHasLines={reorderNote?.lines > 0}
                          viewLabel={`View ${target}`} />
             ))}
@@ -337,11 +357,13 @@ export function OrderHistory({ userId, products = [], addLines, onOpenCart }) {
   );
 }
 
-function OrderCard({ order: o, headingId, onReorder, onOpenCart, note, noteHasLines, viewLabel }) {
+function OrderCard({ order: o, products = [], headingId, onReorder, onOpenCart, note, noteHasLines, viewLabel }) {
   const [open, setOpen] = useState(false);
   const items = o.order_items || [];
   const shown = open ? items : items.slice(0, ITEMS_SHOWN);
   const listId = `${headingId}-items`;
+  const place = orderShipTo(o);
+  const cityTotal = cityExciseTotalLabel(items.map((it) => cityLineProduct(it, products)), place);
   const facts = [placedDate(o.created_at), plural(o.total_units ?? 0, 'unit'), orderFigure(o, items)]
     .filter(Boolean).join(' · ');
   const delivery = [shipLine(o), requestedDate(o)].filter(Boolean).join(' · ');
@@ -354,6 +376,7 @@ function OrderCard({ order: o, headingId, onReorder, onOpenCart, note, noteHasLi
           </h3>
           <p className="order-status"><span className={`status-pill ${statusTone(o.status)}`.trim()}>{buyerStatus(o)}</span></p>
           <small>{facts}</small>
+          {cityTotal && <small className="city-excise">{`City excise ${cityTotal}`}</small>}
           {delivery && <small className="order-ship">{delivery}</small>}
         </div>
         <div className="order-actions">
@@ -365,12 +388,18 @@ function OrderCard({ order: o, headingId, onReorder, onOpenCart, note, noteHasLi
         </div>
       </div>
       <ul className="order-items" id={listId}>
-        {shown.map((it) => (
-          <li key={it.id}>
-            <span>{`${it.qty} × ${it.product_name}`}</span>
-            <span className={`line-total${it.unit_price == null ? ' is-pending' : ''}`}>{it.unit_price != null ? presentLineTotal(it.unit_price, orderLineProduct(it), it.qty, it.variant) : PRICE_PENDING}</span>
-          </li>
-        ))}
+        {shown.map((it) => {
+          const city = place ? cityExciseLabel(cityExciseCents(cityLineProduct(it, products), it.variant, place), it.qty) : '';
+          return (
+            <li key={it.id}>
+              <span>
+                <span>{`${it.qty} × ${it.product_name}`}</span>
+                <span className={city ? 'city-excise' : undefined}>{city}</span>
+              </span>
+              <span className={`line-total${it.unit_price == null ? ' is-pending' : ''}`}>{it.unit_price != null ? presentLineTotal(it.unit_price, orderLineProduct(it), it.qty, it.variant) : PRICE_PENDING}</span>
+            </li>
+          );
+        })}
       </ul>
       {items.length > ITEMS_SHOWN && (
         <div className="order-items-toggle">

@@ -10,6 +10,8 @@
 // Money is added up in whole cents, so "each" x quantity on screen is the
 // same line the server saves (AW-077). The order saves the wholesale
 // subtotal. The price a buyer reads adds the flat state excise on top.
+// City vapor excise for Gadsden, Jasper, and Oxford is a separate line
+// (src/lib/cityVaporTax.js), not part of that price.
 
 import { formatMoney } from './format.js';
 import { variantSlug } from './lines.js';
@@ -55,7 +57,7 @@ export function lineTotal(unit, qty) {
 }
 
 // The wholesale unit plus the state excise for that item. The amount is
-// null when the unit has no price. City and county excise is not included.
+// null when the unit has no price. City vapor excise is not included.
 export function finalUnit(unit, product, variant = null) {
   const cents = toCents(unit);
   if (cents == null) return null;
