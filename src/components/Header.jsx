@@ -218,8 +218,8 @@ export function Header({ cartCount, onCart, products, departments, user, isAdmin
           </div>
         )}
         <nav className="aw-discovery-nav" aria-label="Main navigation">
-          <Link to="/#new-arrivals" onClick={closeMenus}><span className="aw-new-dot" aria-hidden="true"></span>New arrivals</Link>
-          <Link to="/#bestsellers" onClick={closeMenus}>Bestsellers</Link>
+          <Link to="/new-arrivals" onClick={closeMenus} aria-current={currentFor(raw, '/new-arrivals')}>New arrivals</Link>
+          <Link to="/bestsellers" onClick={closeMenus} aria-current={currentFor(raw, '/bestsellers')}>Bestsellers</Link>
         </nav>
         <div className="aw-service-nav">
           <a className="aw-call" href={`tel:${site.phoneRaw}`}>{`Call ${site.phone}`}</a>
