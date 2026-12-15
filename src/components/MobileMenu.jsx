@@ -36,8 +36,8 @@ export function MobileMenu({ onClose, onFollowLink, departments, user, isAdmin, 
           </nav>
           <nav className="menu-group" aria-label="Discover">
             <h3>Discover</h3>
-            <Link to="/#new-arrivals" onClick={onFollowLink}><span><span className="aw-new-dot" aria-hidden="true"></span>New arrivals</span></Link>
-            <Link to="/#bestsellers" onClick={onFollowLink}>Bestsellers</Link>
+            <Link to="/new-arrivals" onClick={onFollowLink} aria-current={currentFor(raw, '/new-arrivals')}>New arrivals</Link>
+            <Link to="/bestsellers" onClick={onFollowLink} aria-current={currentFor(raw, '/bestsellers')}>Bestsellers</Link>
           </nav>
           <nav className="menu-group" aria-label="Account and help">
             <h3>Account</h3>

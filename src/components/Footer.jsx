@@ -83,8 +83,8 @@ export function Footer({ departments, signedIn = false, onLoginClick, onApplyCli
       <Link className="footer-link" to="/catalog" aria-current={current('/catalog')}>All products</Link>
       <Link className="footer-link" to="/brands" aria-current={current('/brands')}>Brands</Link>
       {departments.map(c => <Link key={c.key} className="footer-link" to={{ page: 'category', category: c.key }} aria-current={current({ page: 'category', category: c.key })}>{c.label}</Link>)}
-      <Link className="footer-link" to="/#new-arrivals">New arrivals</Link>
-      <Link className="footer-link" to="/#bestsellers">Bestsellers</Link>
+      <Link className="footer-link" to="/new-arrivals" aria-current={current('/new-arrivals')}>New arrivals</Link>
+      <Link className="footer-link" to="/bestsellers" aria-current={current('/bestsellers')}>Bestsellers</Link>
     </>
   );
   return (

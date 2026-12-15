@@ -112,6 +112,21 @@ describe('Header current page (AW-221)', () => {
     expect(within(nav()).queryByRole('link', { name: 'Quick reorder' })).toBeNull();
   });
 
+  it('opens New arrivals and Bestsellers on their own pages, with no marker dot', () => {
+    renderHeader();
+    const arrivals = within(nav()).getByRole('link', { name: 'New arrivals' });
+    const bestsellers = within(nav()).getByRole('link', { name: 'Bestsellers' });
+    expect(arrivals.getAttribute('href')).toBe('/new-arrivals');
+    expect(bestsellers.getAttribute('href')).toBe('/bestsellers');
+    expect(document.querySelector('.aw-new-dot')).toBeNull();
+    fireEvent.click(arrivals);
+    expect(arrivals.getAttribute('aria-current')).toBe('page');
+    expect(bestsellers.hasAttribute('aria-current')).toBe(false);
+    fireEvent.click(bestsellers);
+    expect(bestsellers.getAttribute('aria-current')).toBe('page');
+    expect(arrivals.hasAttribute('aria-current')).toBe(false);
+  });
+
   it('marks the line and its department in the Categories menu', () => {
     go('/category/novelties/disposable-vapes');
     renderHeader();
@@ -143,6 +158,20 @@ describe('MobileMenu current page (AW-221)', () => {
     renderMenu({ business: 'Acme Market' });
     expect(screen.queryByRole('link', { name: 'Quick reorder' })).toBeNull();
     expect(current()).toEqual([]);
+  });
+
+  it('opens New arrivals and Bestsellers on their own pages, with no marker dot', () => {
+    go('/');
+    renderMenu();
+    const arrivals = screen.getByRole('link', { name: 'New arrivals' });
+    const bestsellers = screen.getByRole('link', { name: 'Bestsellers' });
+    expect(arrivals.getAttribute('href')).toBe('/new-arrivals');
+    expect(bestsellers.getAttribute('href')).toBe('/bestsellers');
+    expect(document.querySelector('.aw-new-dot')).toBeNull();
+    go('/new-arrivals');
+    expect(current()).toEqual([['New arrivals', 'page']]);
+    go('/bestsellers');
+    expect(current()).toEqual([['Bestsellers', 'page']]);
   });
 });
 
@@ -184,7 +213,8 @@ describe('Footer (AW-066, AW-221)', () => {
     expect(current()).toEqual([['Novelties & Vapes', 'page']]);
     go('/category/novelties/disposable-vapes');
     expect(current()).toEqual([['Novelties & Vapes', 'true']]);
-    for (const [url, text] of [['/catalog', 'All products'], ['/contact', 'Contact & visit'], ['/delivery', 'Delivery & service area'],
+    for (const [url, text] of [['/catalog', 'All products'], ['/new-arrivals', 'New arrivals'], ['/bestsellers', 'Bestsellers'],
+      ['/contact', 'Contact & visit'], ['/delivery', 'Delivery & service area'],
       ['/apply', 'Application checklist'], ['/shipping', 'Delivery policy'], ['/privacy', 'Privacy'], ['/terms', 'Trade terms']]) {
       go(url);
       expect(current(), url).toEqual([[text, 'page']]);
